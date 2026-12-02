@@ -1,5 +1,9 @@
 export { cn } from "cn"
 
+export function getFirstName(fullName: string) {
+  return fullName.trim().split(/\s+/)[0] ?? ""
+}
+
 export function getInitials(name: string, maxLength = 2) {
   return name
     .split(" ")

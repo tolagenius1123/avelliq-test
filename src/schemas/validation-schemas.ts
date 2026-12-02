@@ -14,6 +14,8 @@ import {
   CARD_SECURITY_CODE_PATTERN,
   PHONE_PATTERN,
   SSN_LAST_FOUR_PATTERN,
+  VERIFICATION_CODE_LENGTH,
+  VERIFICATION_CODE_PATTERN,
   ZIP_CODE_PATTERN,
 } from "@/lib/patterns"
 
@@ -64,6 +66,13 @@ function isAtLeastAge(value: string | undefined, age: number) {
   return birthDate <= cutoff
 }
 
+export const forgotPasswordValidationSchema = yup.object({ emailAddress })
+
+export const resetPasswordValidationSchema = yup.object({
+  password: newPassword,
+  confirmPassword,
+})
+
 export const loginValidationSchema = yup.object({
   emailAddress,
   password: yup.string().required("Password is required."),
@@ -86,6 +95,13 @@ const professionalAccountSchema = yup.object({
   password: newPassword,
   agreeToTerms: acceptance(
     "Please accept the terms and consent to a background check to continue."
+  ),
+})
+
+const professionalVerifySchema = yup.object({
+  verificationCode: requiredText(`Enter the ${VERIFICATION_CODE_LENGTH} digit code from your email.`).matches(
+    VERIFICATION_CODE_PATTERN,
+    `Enter the ${VERIFICATION_CODE_LENGTH} digit code from your email.`
   ),
 })
 
@@ -124,6 +140,7 @@ const professionalSecuritySchema = yup.object({
 
 export const PROFESSIONAL_SIGN_UP_SCHEMAS = {
   account: professionalAccountSchema,
+  verify: professionalVerifySchema,
   personal: professionalPersonalSchema,
   professional: professionalDetailsSchema,
   security: professionalSecuritySchema,
@@ -161,19 +178,47 @@ export const careRequestValidationSchema = yup.object({
   specialRequirements: yup.string().trim().max(1000, "Keep this under 1000 characters.").default(""),
 })
 
+const scheduleDate = yup
+  .string()
+  .required("Choose a date.")
+  .test("not-in-past", "Choose today or a future date.", isTodayOrLater)
+
+const END_TIME_REQUIRED = "Choose an end time."
+const END_AFTER_START = "End time must be after the start time."
+const isAfter = (startTime: string) => (value?: string) => Boolean(value && value > startTime)
+
 const bookingScheduleSchema = yup.object({
-  date: yup
-    .string()
-    .required("Choose a date.")
-    .test("not-in-past", "Choose today or a future date.", isTodayOrLater),
+  date: scheduleDate,
   startTime: yup.string().required("Choose a start time."),
   endTime: yup
     .string()
-    .required("Choose an end time.")
+    .required(END_TIME_REQUIRED)
     .when("startTime", ([startTime], schema) =>
-      schema.test("after-start", "End time must be after the start time.", (value) =>
-        Boolean(value && value > startTime)
-      )
+      schema.test("after-start", END_AFTER_START, isAfter(startTime))
+    ),
+})
+
+export const BLOCK_TYPES = ["full-day", "specific-hours"] as const
+
+export const blockTimeValidationSchema = yup.object({
+  blockType: yup.string().required().oneOf(BLOCK_TYPES),
+  date: scheduleDate,
+  startTime: yup
+    .string()
+    .default("")
+    .when("blockType", {
+      is: "specific-hours",
+      then: (schema) => schema.required("Choose a start time."),
+    }),
+  endTime: yup
+    .string()
+    .default("")
+    .when(["blockType", "startTime"], ([blockType, startTime], schema) =>
+      blockType === "specific-hours"
+        ? schema
+            .required(END_TIME_REQUIRED)
+            .test("after-start", END_AFTER_START, isAfter(startTime))
+        : schema
     ),
 })
 
@@ -218,12 +263,16 @@ export type BookingFormValues = yup.InferType<typeof bookingScheduleSchema> &
 
 export type LoginFormValues = yup.InferType<typeof loginValidationSchema>
 export type ClientSignUpFormValues = yup.InferType<typeof clientSignUpValidationSchema>
+export type ForgotPasswordFormValues = yup.InferType<typeof forgotPasswordValidationSchema>
+export type ResetPasswordFormValues = yup.InferType<typeof resetPasswordValidationSchema>
 export type ProfessionalSignUpFormValues = yup.InferType<typeof professionalAccountSchema> &
+  yup.InferType<typeof professionalVerifySchema> &
   yup.InferType<typeof professionalPersonalSchema> &
   yup.InferType<typeof professionalDetailsSchema> &
   yup.InferType<typeof professionalSecuritySchema>
 
 export type CareRequestFormValues = yup.InferType<typeof careRequestValidationSchema>
+export type BlockTimeFormValues = yup.InferType<typeof blockTimeValidationSchema>
 
 export const createCareRequestInitialValues = (serviceType = ""): CareRequestFormValues => ({
   serviceType,
@@ -270,4 +319,21 @@ export const PROFESSIONAL_SIGN_UP_INITIAL_VALUES: ProfessionalSignUpFormValues =
   ssnLastFour: "",
   password: "",
   agreeToTerms: false,
+  verificationCode: "",
+}
+
+export const FORGOT_PASSWORD_INITIAL_VALUES: ForgotPasswordFormValues = {
+  emailAddress: "",
+}
+
+export const RESET_PASSWORD_INITIAL_VALUES: ResetPasswordFormValues = {
+  password: "",
+  confirmPassword: "",
+}
+
+export const BLOCK_TIME_INITIAL_VALUES: BlockTimeFormValues = {
+  blockType: "full-day",
+  date: "",
+  startTime: "",
+  endTime: "",
 }

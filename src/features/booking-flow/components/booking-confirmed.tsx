@@ -2,15 +2,15 @@ import { CalendarDays, Check, CircleCheck, type LucideIcon } from "lucide-react"
 import Link from "next/link"
 
 import { buttonVariants } from "@/components/ui/button"
+import { useAuthenticatedUser } from "@/features/auth/hooks/use-auth-queries"
 import { bookingDetailsHref } from "@/features/bookings/lib/routes"
 import { formatCareAddress } from "@/features/bookings/lib/summary"
 import { TIME_ZONE } from "@/features/bookings/lib/time-zone"
 import type { Booking } from "@/features/bookings/types"
 import { DashboardCard } from "@/features/dashboard/components/dashboard-card"
-import { CURRENT_USER } from "@/features/dashboard/data/mock"
 import { profileHref } from "@/features/professionals/lib/routes"
 import { formatHours, formatLongDate, formatTimeRange, getHoursBetween } from "@/lib/date"
-import { cn } from "@/lib/utils"
+import { cn, getFirstName } from "@/lib/utils"
 
 import { STEP_BACK_CLASS, STEP_NAVIGATION_CLASS, STEP_NEXT_CLASS } from "./step-navigation"
 
@@ -30,6 +30,7 @@ const NEXT_STEPS: { icon: LucideIcon; title: string; description: string }[] = [
 export function BookingConfirmed({ booking }: { booking: Booking }) {
   const { id, professional, start, end, care } = booking
   const duration = formatHours(getHoursBetween(start, end))
+  const { displayName } = useAuthenticatedUser()
 
   return (
     <DashboardCard className="gap-6 rounded-[16px] p-4 @md/page:p-6">
@@ -38,7 +39,7 @@ export function BookingConfirmed({ booking }: { booking: Booking }) {
           <Check aria-hidden="true" strokeWidth={1.5} className="size-9" />
         </span>
         <h2 className="font-heading text-2xl leading-[1.2] font-medium text-primary">
-          You&apos;re all set, {CURRENT_USER.firstName}.
+          You&apos;re all set, {getFirstName(displayName)}.
         </h2>
         <p className="text-base leading-[1.4] text-muted-foreground">
           Your booking with {professional.name} is confirmed.

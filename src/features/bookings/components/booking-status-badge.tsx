@@ -5,6 +5,9 @@ import { cn } from "@/lib/utils"
 
 import type { BookingStatus } from "../types"
 
+/** Professionals also see jobs that are under way. */
+export type BookingBadgeStatus = BookingStatus | "in-progress"
+
 interface StatusStyle {
   label: string
   shortLabel: string
@@ -14,7 +17,7 @@ interface StatusStyle {
 
 const CANCELLED_CLASS = "border-error bg-white text-error"
 
-const STATUS: Record<BookingStatus, StatusStyle> = {
+const STATUS: Record<BookingBadgeStatus, StatusStyle> = {
   confirmed: {
     label: "Confirmed",
     shortLabel: "Confirmed",
@@ -26,6 +29,12 @@ const STATUS: Record<BookingStatus, StatusStyle> = {
     shortLabel: "Awaiting",
     className: "bg-warning/15 text-warning",
     compactClassName: "bg-background text-primary",
+  },
+  "in-progress": {
+    label: "In progress",
+    shortLabel: "In progress",
+    className: "bg-warning/15 text-warning",
+    compactClassName: "bg-warning/15 text-warning",
   },
   completed: {
     label: "Completed",
@@ -42,7 +51,7 @@ const STATUS: Record<BookingStatus, StatusStyle> = {
 }
 
 interface BookingStatusBadgeProps {
-  status: BookingStatus
+  status: BookingBadgeStatus
   compact?: boolean
   withIcon?: boolean
 }

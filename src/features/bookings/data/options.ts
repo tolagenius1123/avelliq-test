@@ -1,5 +1,3 @@
-import type { Booking } from "../types"
-
 export const BOOKINGS_PAGE_SIZE = 5
 
 export type BookingTab = "all" | "upcoming" | "completed" | "cancelled"
@@ -30,7 +28,7 @@ export const BOOKING_SORTS: { value: BookingSort; label: string }[] = [
   { value: "oldest", label: "Oldest first" },
 ]
 
-export const getServiceOptions = (bookings: Booking[]) =>
+export const getServiceOptions = (bookings: { service: string }[]) =>
   [ALL_SERVICES, ...new Set(bookings.map(({ service }) => service))].map((service) => ({
     value: service,
     label: service,

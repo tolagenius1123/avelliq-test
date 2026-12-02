@@ -15,4 +15,17 @@ export interface AuthScreenContent {
 
 export type ProfessionalSignUpStage = "personal" | "professional" | "security"
 
-export type ProfessionalSignUpStep = "account" | ProfessionalSignUpStage
+export type ProfessionalSignUpStep = "account" | "verify" | ProfessionalSignUpStage
+
+export type UserRole = "CLIENT" | "PROFESSIONAL" | "AGENCY"
+
+export type ProfessionalApplicationStatus = "PENDING_REVIEW" | "APPROVED" | "REJECTED"
+
+export interface AuthUser {
+  id: string
+  email: string
+  role: UserRole
+  displayName: string
+  emailVerified: boolean
+  applicationStatus: ProfessionalApplicationStatus | null
+}

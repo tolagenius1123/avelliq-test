@@ -1,8 +1,6 @@
 "use client"
 
-import { useState } from "react"
-
-import { paginate } from "@/lib/pagination"
+import { useFilteredList } from "@/hooks/use-filtered-list"
 
 import { ALL_SERVICES, BOOKING_TABS, BOOKINGS_PAGE_SIZE } from "../data/options"
 import { filterBookings, matchesTab, type BookingFilters } from "../lib/filter-bookings"
@@ -17,13 +15,12 @@ const INITIAL_FILTERS: BookingFilters = {
 }
 
 export function useBookingList(bookings: Booking[], now: Date) {
-  const [filters, setFilters] = useState(INITIAL_FILTERS)
-  const [page, setPage] = useState(1)
-
-  const update = (changes: Partial<BookingFilters>) => {
-    setFilters((current) => ({ ...current, ...changes }))
-    setPage(1)
-  }
+  const { filters, update, setPage, slice } = useFilteredList({
+    items: bookings,
+    initialFilters: INITIAL_FILTERS,
+    pageSize: BOOKINGS_PAGE_SIZE,
+    filter: (items, current) => filterBookings(items, current, now),
+  })
 
   return {
     filters,
@@ -33,7 +30,7 @@ export function useBookingList(bookings: Booking[], now: Date) {
       value,
       label: `${label} (${bookings.filter((booking) => matchesTab(booking, value)).length})`,
     })),
-    slice: paginate(filterBookings(bookings, filters, now), page, BOOKINGS_PAGE_SIZE),
+    slice,
     reset: () => update({ ...INITIAL_FILTERS, tab: filters.tab, sort: filters.sort }),
   }
 }

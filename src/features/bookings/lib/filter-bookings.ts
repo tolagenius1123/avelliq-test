@@ -28,26 +28,34 @@ function matchesQuery({ id, professional }: Booking, query: string) {
   return [id, professional.name].some((text) => text.toLowerCase().includes(term))
 }
 
-function isInDateRange({ start }: Booking, value: BookingDateRange, now: Date) {
+interface Scheduled {
+  start: Date
+  end: Date
+}
+
+export function isInDateRange({ start }: Scheduled, value: BookingDateRange, now: Date) {
   const range = DATE_RANGES.find((candidate) => candidate.value === value)
   const offset = getDayDifference(now, start)
   return range !== undefined && offset >= range.from && offset <= range.to
 }
 
-const byStart = (first: Booking, second: Booking) => first.start.getTime() - second.start.getTime()
+const byStart = (first: Scheduled, second: Scheduled) =>
+  first.start.getTime() - second.start.getTime()
 
-function sortBookings(bookings: Booking[], sort: BookingSort, now: Date) {
-  const oldestFirst = [...bookings].sort(byStart)
+/** "Upcoming first" puts items still ahead first, open ones before the rest, then the most recent past. */
+export function sortByTimeline<T extends Scheduled>(
+  items: T[],
+  sort: BookingSort,
+  now: Date,
+  isOpen: (item: T) => boolean
+) {
+  const oldestFirst = [...items].sort(byStart)
   if (sort === "oldest") return oldestFirst
   if (sort === "newest") return oldestFirst.reverse()
 
   const ahead = oldestFirst.filter(({ end }) => end > now)
   const behind = oldestFirst.filter(({ end }) => end <= now)
-  return [
-    ...ahead.filter(isUpcoming),
-    ...ahead.filter((booking) => !isUpcoming(booking)),
-    ...behind.reverse(),
-  ]
+  return [...ahead.filter(isOpen), ...ahead.filter((item) => !isOpen(item)), ...behind.reverse()]
 }
 
 export function filterBookings(bookings: Booking[], filters: BookingFilters, now: Date) {
@@ -60,5 +68,5 @@ export function filterBookings(bookings: Booking[], filters: BookingFilters, now
       isInDateRange(booking, dateRange, now)
   )
 
-  return sortBookings(matches, sort, now)
+  return sortByTimeline(matches, sort, now, isUpcoming)
 }

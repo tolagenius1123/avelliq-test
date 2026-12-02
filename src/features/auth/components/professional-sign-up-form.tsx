@@ -4,15 +4,25 @@ import { useEffect, useRef } from "react"
 
 import { FormikForm } from "@/components/form/formik/formik-form"
 import { SubmitButton } from "@/components/form/submit-button"
-import { Button } from "@/components/ui/button"
 
 import { useProfessionalSignUp } from "../hooks/use-professional-sign-up"
 import { AuthEntry } from "./auth-entry"
 import { PROFESSIONAL_SIGN_UP_FIELDS } from "./professional-sign-up-fields"
+import { ResendCodePrompt } from "./resend-code-prompt"
 import { SignUpProgress } from "./sign-up-progress"
+import { SignUpStepActions } from "./sign-up-step-actions"
 
 export function ProfessionalSignUpForm() {
-  const { formik, step, isSecurityComplete, goToStep, goBack } = useProfessionalSignUp()
+  const {
+    formik,
+    step,
+    isSecurityComplete,
+    goToStep,
+    goBack,
+    resendCode,
+    isResending,
+    resendSecondsLeft,
+  } = useProfessionalSignUp()
   const titleRef = useRef<HTMLLegendElement>(null)
   const previousStep = useRef(step)
 
@@ -34,13 +44,33 @@ export function ProfessionalSignUpForm() {
           <SubmitButton
             size="pill"
             isLoading={isSubmitting}
-            loadingLabel="Verifying email..."
+            loadingLabel="Sending code..."
             className="w-full"
           >
             Verify Email & Continue
           </SubmitButton>
         </FormikForm>
       </AuthEntry>
+    )
+  }
+
+  if (step === "verify") {
+    return (
+      <FormikForm formik={formik} aria-label="Verify your email" className="@container flex flex-col gap-6">
+        <StepFields titleRef={titleRef} />
+        <ResendCodePrompt
+          secondsLeft={resendSecondsLeft}
+          isResending={isResending}
+          disabled={isSubmitting}
+          onResend={resendCode}
+        />
+        <SignUpStepActions
+          isSubmitting={isSubmitting}
+          submitLabel="Verify & Continue"
+          loadingLabel="Verifying code..."
+          onBack={goBack}
+        />
+      </FormikForm>
     )
   }
 
@@ -60,25 +90,12 @@ export function ProfessionalSignUpForm() {
         className="@container flex flex-col gap-6"
       >
         <StepFields titleRef={titleRef} />
-        <div className="flex flex-col-reverse gap-3 @md:flex-row @md:gap-4">
-          <Button
-            variant="outline-primary"
-            size="pill-lg"
-            disabled={isSubmitting}
-            onClick={goBack}
-            className="border @md:w-28"
-          >
-            Back
-          </Button>
-          <SubmitButton
-            size="pill-lg"
-            isLoading={isSubmitting}
-            loadingLabel="Creating account..."
-            className="@md:flex-1"
-          >
-            {isReadyToCreate ? "Create Professional Account" : "Continue"}
-          </SubmitButton>
-        </div>
+        <SignUpStepActions
+          isSubmitting={isSubmitting}
+          submitLabel={isReadyToCreate ? "Create Professional Account" : "Continue"}
+          loadingLabel="Creating account..."
+          onBack={goBack}
+        />
       </FormikForm>
     </>
   )

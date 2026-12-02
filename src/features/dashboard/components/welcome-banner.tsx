@@ -8,14 +8,15 @@ import { buttonVariants } from "@/components/ui/button"
 import { ROUTES } from "@/config/site"
 import { useNow } from "@/hooks/use-now"
 import { getDayPeriod } from "@/lib/date"
-import { cn } from "@/lib/utils"
+import { useAuthenticatedUser } from "@/features/auth/hooks/use-auth-queries"
+import { cn, getFirstName } from "@/lib/utils"
 
-import { CURRENT_USER } from "../data/mock"
 import { CurrentPlaceAndDate } from "./current-place-and-date"
 import { DashboardPageHeader } from "./dashboard-page-header"
 
 export function WelcomeBanner() {
   const now = useNow()
+  const { displayName } = useAuthenticatedUser()
 
   return (
     <DashboardPageHeader
@@ -23,7 +24,7 @@ export function WelcomeBanner() {
       isTitlePending={!now}
       title={
         <>
-          {now ? `Good ${getDayPeriod(now)}` : "Welcome"}, {CURRENT_USER.firstName}{" "}
+          {now ? `Good ${getDayPeriod(now)}` : "Welcome"}, {getFirstName(displayName)}{" "}
           <Image src={wave} alt="" loading="eager" className="inline-block size-7 align-[-0.1em]" />
         </>
       }

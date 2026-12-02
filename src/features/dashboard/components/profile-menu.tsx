@@ -1,9 +1,8 @@
 "use client"
 
 import { ChevronDown, LogOut, Settings } from "lucide-react"
-import Link from "next/link"
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -12,14 +11,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { ROUTES } from "@/config/site"
+import { useAuthenticatedUser, useLogout } from "@/features/auth/hooks/use-auth-queries"
 import { notifyComingSoon } from "@/lib/coming-soon"
 import { getInitials } from "@/lib/utils"
 
-import { CURRENT_USER } from "../data/mock"
-
 export function ProfileMenu() {
-  const { fullName, avatar } = CURRENT_USER
+  const { displayName: fullName } = useAuthenticatedUser()
+  const { mutate: logout, isPending: isLoggingOut } = useLogout()
 
   return (
     <DropdownMenu>
@@ -33,7 +31,6 @@ export function ProfileMenu() {
         }
       >
         <Avatar className="size-7.5">
-          <AvatarImage src={avatar.src} alt="" />
           <AvatarFallback className="text-xs">{getInitials(fullName)}</AvatarFallback>
         </Avatar>
         <span className="hidden sm:inline">{fullName}</span>
@@ -45,7 +42,7 @@ export function ProfileMenu() {
           Settings
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem render={<Link href={ROUTES.signIn} />}>
+        <DropdownMenuItem disabled={isLoggingOut} onClick={() => logout()}>
           <LogOut aria-hidden="true" />
           Logout
         </DropdownMenuItem>

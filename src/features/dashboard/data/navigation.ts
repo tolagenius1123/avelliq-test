@@ -1,29 +1,90 @@
 import {
   Calendar,
+  CalendarDays,
   CircleHelp,
+  ClipboardPlus,
   CreditCard,
   LayoutGrid,
   MessageSquareMore,
   Search,
   Settings,
+  Star,
 } from "lucide-react"
 
 import { ROUTES } from "@/config/site"
 
-import type { DashboardNavItem } from "../types"
+import type { DashboardNavigation } from "../types"
 
-export const DASHBOARD_MENUS = {
-  main: [
-    { title: "Dashboard", icon: LayoutGrid, href: ROUTES.dashboard },
-    { title: "Find Care", icon: Search, href: ROUTES.findCare },
-    { title: "My bookings", icon: Calendar, href: ROUTES.bookings },
-    { title: "Message", icon: MessageSquareMore, href: ROUTES.messages },
+const CLIENT_NAVIGATION: DashboardNavigation = {
+  rootHref: ROUTES.dashboard,
+  sections: [
+    {
+      items: [
+        { title: "Dashboard", icon: LayoutGrid, href: ROUTES.dashboard },
+        { title: "Find Care", icon: Search, href: ROUTES.findCare },
+        { title: "My bookings", icon: Calendar, href: ROUTES.bookings },
+        { title: "Message", icon: MessageSquareMore, href: ROUTES.messages },
+      ],
+    },
+    {
+      label: "Report",
+      items: [
+        { title: "Payment", icon: CreditCard },
+        { title: "Settings", icon: Settings },
+        { title: "Help & Support", icon: CircleHelp, href: ROUTES.contact },
+      ],
+    },
   ],
-  report: [
-    { title: "Payment", icon: CreditCard },
-    { title: "Settings", icon: Settings },
-    { title: "Help & Support", icon: CircleHelp, href: ROUTES.contact },
-  ],
-} satisfies Record<string, DashboardNavItem[]>
+}
 
-export type DashboardMenu = keyof typeof DASHBOARD_MENUS
+const PROFESSIONAL_NAVIGATION: DashboardNavigation = {
+  rootHref: ROUTES.professionalDashboard,
+  sections: [
+    {
+      items: [
+        {
+          title: "Dashboard",
+          icon: LayoutGrid,
+          href: ROUTES.professionalDashboard,
+        },
+        {
+          title: "My bookings",
+          icon: Calendar,
+          href: ROUTES.professionalBookings,
+        },
+        {
+          title: "Calendar",
+          icon: CalendarDays,
+          href: ROUTES.professionalCalendar,
+        },
+        {
+          title: "Care Request",
+          icon: ClipboardPlus,
+          href: ROUTES.professionalCareRequests,
+        },
+        { title: "Message", icon: MessageSquareMore },
+      ],
+    },
+    {
+      label: "Finance & Support",
+      items: [
+        {
+          title: "Earnings",
+          icon: CreditCard,
+          href: ROUTES.professionalEarnings,
+        },
+        { title: "Reviews", icon: Star },
+        { title: "Settings", icon: Settings },
+        { title: "Help & Support", icon: CircleHelp, href: ROUTES.contact },
+      ],
+    },
+  ],
+}
+
+export const DASHBOARD_NAVIGATION = {
+  client: CLIENT_NAVIGATION,
+  professional: PROFESSIONAL_NAVIGATION,
+} satisfies Record<string, DashboardNavigation>
+
+/** Passed from server layouts by key, because the icon components cannot cross into client components. */
+export type DashboardNavigationKey = keyof typeof DASHBOARD_NAVIGATION

@@ -1,11 +1,17 @@
+"use client"
+
+import { useFormikContext } from "formik"
 import type { ComponentType, Ref } from "react"
 
 import { FieldRow } from "@/components/form/field-row"
 import { FormikCheckboxField } from "@/components/form/formik/formik-checkbox-field"
 import { FormikInputField } from "@/components/form/formik/formik-input-field"
+import { FormikOtpField } from "@/components/form/formik/formik-otp-field"
 import { FormikPasswordField } from "@/components/form/formik/formik-password-field"
 import { FormikSelectField } from "@/components/form/formik/formik-select-field"
 import { SERVICE_OPTIONS } from "@/features/services/data/service-options"
+import { VERIFICATION_CODE_LENGTH } from "@/lib/patterns"
+import type { ProfessionalSignUpFormValues } from "@/schemas/validation-schemas"
 
 import { AVAILABILITY_OPTIONS, EXPERIENCE_OPTIONS, US_STATE_OPTIONS } from "../data/options"
 import type { ProfessionalSignUpStep } from "../types"
@@ -36,6 +42,25 @@ function AccountFields({ titleRef }: StepFieldsProps) {
         Choose a strong, unique password. Review your details and the agreement before creating your
         account.
       </p>
+    </FormSection>
+  )
+}
+
+function VerifyEmailFields({ titleRef }: StepFieldsProps) {
+  const { values } = useFormikContext<ProfessionalSignUpFormValues>()
+
+  return (
+    <FormSection title="Verify Your Email" titleRef={titleRef}>
+      <p className="-mt-2 text-sm leading-[1.4] text-muted-foreground">
+        We sent a {VERIFICATION_CODE_LENGTH} digit code to{" "}
+        <span className="font-semibold wrap-break-word text-ink-strong">{values.emailAddress}</span>. It
+        expires in 10 minutes.
+      </p>
+      <FormikOtpField
+        name="verificationCode"
+        label="Verification Code"
+        length={VERIFICATION_CODE_LENGTH}
+      />
     </FormSection>
   )
 }
@@ -134,6 +159,7 @@ export const PROFESSIONAL_SIGN_UP_FIELDS: Record<
   ComponentType<StepFieldsProps>
 > = {
   account: AccountFields,
+  verify: VerifyEmailFields,
   personal: PersonalFields,
   professional: ProfessionalFields,
   security: SecurityFields,

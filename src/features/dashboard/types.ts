@@ -15,9 +15,21 @@ export interface DashboardNavItem {
   href?: string
 }
 
+export interface DashboardNavSection {
+  label?: string
+  items: DashboardNavItem[]
+}
+
+export interface DashboardNavigation {
+  /** Only matched exactly, so it is not active on every nested page. */
+  rootHref: string
+  sections: DashboardNavSection[]
+}
+
 export interface DashboardStat {
-  icon: StaticImageData
+  icon: StaticImageData | LucideIcon
   label: string
-  value: number
+  /** Counts are padded to two digits; preformatted values such as amounts are shown as given. */
+  value: number | string
   hint: string
 }

@@ -62,6 +62,18 @@ export function addDays(date: Date, days: number) {
   return result
 }
 
+export function startOfDay(date: Date) {
+  const result = new Date(date)
+  result.setHours(0, 0, 0, 0)
+  return result
+}
+
+export function startOfHour(date: Date) {
+  const result = new Date(date)
+  result.setMinutes(0, 0, 0)
+  return result
+}
+
 export function addHours(date: Date, hours: number) {
   const result = new Date(date)
   result.setHours(result.getHours() + hours)
@@ -95,6 +107,18 @@ export function formatRelativeDay(date: Date, today: Date) {
   if (isSameDay(date, today)) return "Today"
   if (isSameDay(date, addDays(today, 1))) return "Tomorrow"
   return weekdayFormat.format(date)
+}
+
+const relativeTimeFormat = new Intl.RelativeTimeFormat(LOCALE, { numeric: "auto" })
+const MINUTES_PER_HOUR = 60
+const HOURS_PER_DAY = 24
+
+export function formatTimeAgo(date: Date, now: Date) {
+  const minutes = Math.round((now.getTime() - date.getTime()) / (HOUR_MS / MINUTES_PER_HOUR))
+  if (minutes < MINUTES_PER_HOUR) return relativeTimeFormat.format(-minutes, "minute")
+  const hours = Math.round(minutes / MINUTES_PER_HOUR)
+  if (hours < HOURS_PER_DAY) return relativeTimeFormat.format(-hours, "hour")
+  return relativeTimeFormat.format(-Math.round(hours / HOURS_PER_DAY), "day")
 }
 
 export function getDayPeriod(date: Date) {

@@ -8,18 +8,28 @@ const PROMPTS: Record<AuthMode, { question: string; action: string; target: Auth
   "sign-up": { question: "Already have an account?", action: "Sign In", target: "sign-in" },
 }
 
-export function AuthSwitchPrompt({ mode, role }: { mode: AuthMode; role: AuthRole }) {
-  const { question, action, target } = PROMPTS[mode]
+interface AuthLinkPromptProps {
+  question: string
+  action: string
+  href: string
+}
 
+export function AuthLinkPrompt({ question, action, href }: AuthLinkPromptProps) {
   return (
     <p className="text-center text-sm leading-5 text-muted-foreground">
       {question}{" "}
       <Link
-        href={authHref(target, role)}
+        href={href}
         className="rounded-sm font-semibold text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         {action}
       </Link>
     </p>
   )
+}
+
+export function AuthSwitchPrompt({ mode, role }: { mode: AuthMode; role: AuthRole }) {
+  const { question, action, target } = PROMPTS[mode]
+
+  return <AuthLinkPrompt question={question} action={action} href={authHref(target, role)} />
 }
