@@ -28,7 +28,7 @@ export function SignUpProgress({
         </p>
         <p className="text-muted-foreground">Getting started</p>
       </div>
-      <ol className="grid grid-cols-3 gap-2">
+      <ol className="grid grid-cols-2 gap-2">
         {PROFESSIONAL_SIGN_UP_STAGES.map(({ stage, label }, index) => (
           <li key={stage} className="group flex flex-col gap-2">
             <span

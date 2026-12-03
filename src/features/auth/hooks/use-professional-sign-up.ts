@@ -24,6 +24,8 @@ const STEPS: ProfessionalSignUpStep[] = [
   ...PROFESSIONAL_SIGN_UP_STAGES.map(({ stage }) => stage),
 ]
 
+const FINAL_STEP = STEPS[STEPS.length - 1]
+
 const RESEND_COOLDOWN_SECONDS = 60
 const SEND_CODE_ERROR_MESSAGE = "We couldn't send your verification code. Please try again."
 const VERIFY_CODE_ERROR_MESSAGE = "We couldn't verify that code. Please try again."
@@ -53,7 +55,7 @@ export function useProfessionalSignUp() {
     initialValues: PROFESSIONAL_SIGN_UP_INITIAL_VALUES,
     validationSchema: PROFESSIONAL_SIGN_UP_SCHEMAS[step],
     onSubmit: async (values, helpers) => {
-      if (step === "security") return createAccount(values, helpers)
+      if (step === FINAL_STEP) return createAccount(values, helpers)
 
       if (step === "account") {
         verificationToken.current = null
@@ -105,7 +107,8 @@ export function useProfessionalSignUp() {
   return {
     formik,
     step,
-    isSecurityComplete: PROFESSIONAL_SIGN_UP_SCHEMAS.security.isValidSync(formik.values),
+    isFinalStep: step === FINAL_STEP,
+    isFinalStepComplete: PROFESSIONAL_SIGN_UP_SCHEMAS[FINAL_STEP].isValidSync(formik.values),
     goToStep,
     goBack,
     resendCode,

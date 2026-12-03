@@ -1,10 +1,11 @@
 "use client"
 
 import { useFormikContext } from "formik"
-import type { ComponentType, Ref } from "react"
+import { useEffect, type ComponentType, type Ref } from "react"
 
 import { FieldRow } from "@/components/form/field-row"
 import { FormikCheckboxField } from "@/components/form/formik/formik-checkbox-field"
+import { FormikComboboxField } from "@/components/form/formik/formik-combobox-field"
 import { FormikInputField } from "@/components/form/formik/formik-input-field"
 import { FormikOtpField } from "@/components/form/formik/formik-otp-field"
 import { FormikPasswordField } from "@/components/form/formik/formik-password-field"
@@ -14,6 +15,7 @@ import { VERIFICATION_CODE_LENGTH } from "@/lib/patterns"
 import type { ProfessionalSignUpFormValues } from "@/schemas/validation-schemas"
 
 import { AVAILABILITY_OPTIONS, EXPERIENCE_OPTIONS, US_STATE_OPTIONS } from "../data/options"
+import { useUsCities } from "../hooks/use-us-cities"
 import type { ProfessionalSignUpStep } from "../types"
 import { FormSection } from "./form-section"
 import { TermsAgreementLabel } from "./terms-agreement-label"
@@ -65,6 +67,29 @@ function VerifyEmailFields({ titleRef }: StepFieldsProps) {
   )
 }
 
+function CityField() {
+  const { values, setFieldValue } = useFormikContext<ProfessionalSignUpFormValues>()
+  const { cities, isLoading } = useUsCities(values.state)
+  const hasState = Boolean(values.state)
+
+  // A city picked for one state is meaningless once the state changes.
+  useEffect(() => {
+    if (isLoading || !values.city || cities.includes(values.city)) return
+    setFieldValue("city", "", false)
+  }, [cities, isLoading, values.city, setFieldValue])
+
+  return (
+    <FormikComboboxField
+      name="city"
+      label="City"
+      items={cities}
+      disabled={!hasState || isLoading}
+      placeholder={hasState ? (isLoading ? "Loading cities..." : "Search cities") : "Select state first"}
+      emptyMessage="No cities match your search."
+    />
+  )
+}
+
 function PersonalFields({ titleRef }: StepFieldsProps) {
   return (
     <FormSection title="Personal Information" titleRef={titleRef}>
@@ -83,8 +108,8 @@ function PersonalFields({ titleRef }: StepFieldsProps) {
         <FormikInputField name="dateOfBirth" label="Date of Birth" type="date" autoComplete="bday" />
       </FieldRow>
       <FieldRow>
-        <FormikInputField name="city" label="City" placeholder="San Francisco" autoComplete="address-level2" />
         <FormikSelectField name="state" label="State" placeholder="Select state" options={US_STATE_OPTIONS} />
+        <CityField />
       </FieldRow>
       <FieldRow>
         <FormikInputField
@@ -138,22 +163,6 @@ function ProfessionalFields({ titleRef }: StepFieldsProps) {
   )
 }
 
-function SecurityFields({ titleRef }: StepFieldsProps) {
-  return (
-    <FormSection title="Security Details" titleRef={titleRef}>
-      <FormikInputField
-        name="ssnLastFour"
-        label="SSN (Last 4 digits)"
-        hint="Required for background verification"
-        placeholder="e.g. 1234"
-        inputMode="numeric"
-        maxLength={4}
-        autoComplete="off"
-      />
-    </FormSection>
-  )
-}
-
 export const PROFESSIONAL_SIGN_UP_FIELDS: Record<
   ProfessionalSignUpStep,
   ComponentType<StepFieldsProps>
@@ -162,5 +171,4 @@ export const PROFESSIONAL_SIGN_UP_FIELDS: Record<
   verify: VerifyEmailFields,
   personal: PersonalFields,
   professional: ProfessionalFields,
-  security: SecurityFields,
 }

@@ -13,7 +13,6 @@ import { optionValues } from "@/lib/options"
 import {
   CARD_SECURITY_CODE_PATTERN,
   PHONE_PATTERN,
-  SSN_LAST_FOUR_PATTERN,
   VERIFICATION_CODE_LENGTH,
   VERIFICATION_CODE_PATTERN,
   ZIP_CODE_PATTERN,
@@ -115,8 +114,8 @@ const professionalPersonalSchema = yup.object({
     .test("minimum-age", `You must be at least ${MINIMUM_AGE} years old.`, (value) =>
       isAtLeastAge(value, MINIMUM_AGE)
     ),
-  city: requiredText("City is required."),
   state: oneOfOptions(optionValues(US_STATE_OPTIONS), "Select your state."),
+  city: requiredText("Select your city."),
   homeAddress: requiredText("Home address is required."),
   zipCode,
 })
@@ -131,19 +130,11 @@ const professionalDetailsSchema = yup.object({
   certifications: yup.string().trim().max(300, "Keep this under 300 characters.").default(""),
 })
 
-const professionalSecuritySchema = yup.object({
-  ssnLastFour: requiredText("Last 4 digits of your SSN are required.").matches(
-    SSN_LAST_FOUR_PATTERN,
-    "Enter exactly 4 digits."
-  ),
-})
-
 export const PROFESSIONAL_SIGN_UP_SCHEMAS = {
   account: professionalAccountSchema,
   verify: professionalVerifySchema,
   personal: professionalPersonalSchema,
   professional: professionalDetailsSchema,
-  security: professionalSecuritySchema,
 } satisfies Record<ProfessionalSignUpStep, yup.AnyObjectSchema>
 
 function isTodayOrLater(value: string | undefined) {
@@ -268,8 +259,7 @@ export type ResetPasswordFormValues = yup.InferType<typeof resetPasswordValidati
 export type ProfessionalSignUpFormValues = yup.InferType<typeof professionalAccountSchema> &
   yup.InferType<typeof professionalVerifySchema> &
   yup.InferType<typeof professionalPersonalSchema> &
-  yup.InferType<typeof professionalDetailsSchema> &
-  yup.InferType<typeof professionalSecuritySchema>
+  yup.InferType<typeof professionalDetailsSchema>
 
 export type CareRequestFormValues = yup.InferType<typeof careRequestValidationSchema>
 export type BlockTimeFormValues = yup.InferType<typeof blockTimeValidationSchema>
@@ -316,7 +306,6 @@ export const PROFESSIONAL_SIGN_UP_INITIAL_VALUES: ProfessionalSignUpFormValues =
   yearsOfExperience: "",
   availability: "",
   certifications: "",
-  ssnLastFour: "",
   password: "",
   agreeToTerms: false,
   verificationCode: "",

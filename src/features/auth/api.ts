@@ -71,7 +71,6 @@ export async function registerProfessional(
       yearsOfExperience: values.yearsOfExperience,
       availability: values.availability,
       certifications: values.certifications,
-      ssnLastFour: values.ssnLastFour,
     },
     PUBLIC
   )

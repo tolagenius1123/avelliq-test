@@ -106,7 +106,6 @@ export const ROLE_LANDING_PAGES: Record<UserRole, string> = {
 export const PROFESSIONAL_SIGN_UP_STAGES: { stage: ProfessionalSignUpStage; label: string }[] = [
   { stage: "personal", label: "Personal" },
   { stage: "professional", label: "Professional" },
-  { stage: "security", label: "Security" },
 ]
 
 const legalHref = (title: string) => LEGAL_NAV.find((item) => item.title === title)?.href ?? "#"

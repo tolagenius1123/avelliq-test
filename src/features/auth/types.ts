@@ -13,7 +13,7 @@ export interface AuthScreenContent {
   tagline: AuthTagline
 }
 
-export type ProfessionalSignUpStage = "personal" | "professional" | "security"
+export type ProfessionalSignUpStage = "personal" | "professional"
 
 export type ProfessionalSignUpStep = "account" | "verify" | ProfessionalSignUpStage
 

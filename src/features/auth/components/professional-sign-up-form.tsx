@@ -16,7 +16,8 @@ export function ProfessionalSignUpForm() {
   const {
     formik,
     step,
-    isSecurityComplete,
+    isFinalStep,
+    isFinalStepComplete,
     goToStep,
     goBack,
     resendCode,
@@ -75,7 +76,7 @@ export function ProfessionalSignUpForm() {
     )
   }
 
-  const isReadyToCreate = step === "security" && isSecurityComplete
+  const isReadyToCreate = isFinalStep && isFinalStepComplete
 
   return (
     <>
