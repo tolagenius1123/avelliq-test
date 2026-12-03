@@ -69,7 +69,13 @@ export function ClientSignUpForm() {
 
       <div className="flex flex-col gap-4">
         <FormikCheckboxField name="agreeToTerms" label={<TermsAgreementLabel />} />
-        <SubmitButton size="pill-lg" isLoading={formik.isSubmitting} loadingLabel="Creating account..." className="w-full">
+        <SubmitButton
+          size="pill-lg"
+          isLoading={formik.isSubmitting}
+          disabled={!formik.values.agreeToTerms}
+          loadingLabel="Creating account..."
+          className="w-full"
+        >
           Create Account
         </SubmitButton>
       </div>

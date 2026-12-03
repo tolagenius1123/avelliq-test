@@ -8,6 +8,7 @@ import { ROUTES } from "@/config/site"
 import { getApiErrorMessage } from "@/lib/api/api-client"
 
 import { getCurrentUser, login, logout } from "../api"
+import { ROLE_LANDING_PAGES } from "../data/content"
 import type { AuthUser } from "../types"
 
 const LOGOUT_ERROR_MESSAGE = "We couldn't sign you out. Please try again."
@@ -18,6 +19,13 @@ export const authKeys = {
 
 export function useCurrentUser() {
   return useQuery({ queryKey: authKeys.currentUser, queryFn: getCurrentUser })
+}
+
+/** Where a signed-in user's dashboard lives, or undefined while signed out or for roles without one. */
+export function useSignedInHome() {
+  const { data: user } = useCurrentUser()
+  const home = user ? ROLE_LANDING_PAGES[user.role] : undefined
+  return home === ROUTES.home ? undefined : home
 }
 
 /** For components rendered inside AuthGuard, where the user is always loaded. */

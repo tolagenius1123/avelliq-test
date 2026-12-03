@@ -1,44 +1,71 @@
 "use client"
 
+import { CalendarDays, User } from "lucide-react"
+import Link from "next/link"
 import { useEffect } from "react"
 
-import { Skeleton } from "@/components/ui/skeleton"
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
+import { ROUTES } from "@/config/site"
+import { bookingDetailsHref } from "@/features/bookings/lib/routes"
+import { profileHref } from "@/features/professionals/lib/routes"
 
 import { useConversations } from "../hooks/use-conversations"
 import { useLinkedBooking } from "../hooks/use-linked-booking"
-import { createEmptyConversation } from "../lib/conversations"
-import { markAsRead } from "../lib/message-store"
+import { createEmptyProfessionalConversation } from "../lib/conversations"
+import { clientMessageStore } from "../lib/message-store"
 import type { Conversation } from "../types"
 import { BookingStrip } from "./booking-strip"
 import { CareContext } from "./care-context"
 import { ConversationHeader } from "./conversation-header"
-import { MessageStream } from "./message-stream"
-import { ReplyComposer } from "./reply-composer"
+import { ConversationPane, ConversationPaneSkeleton } from "./conversation-pane"
 
-const CONTEXT_CLASS = "hidden @5xl/page:flex"
-
-function ConversationPanes({ conversation }: { conversation: Conversation }) {
-  const { id, professional, messages } = conversation
+function ProfessionalConversation({ conversation }: { conversation: Conversation }) {
+  const { id, contact: professional, messages } = conversation
   const booking = useLinkedBooking(id)
 
   return (
-    <>
-      <section
-        aria-label={`Conversation with ${professional.name}`}
-        className="flex h-[calc(100svh-10.5rem)] min-h-105 min-w-0 flex-col overflow-hidden rounded-[16px] bg-white @3xl/page:h-full @3xl/page:min-h-0"
-      >
-        <ConversationHeader conversation={conversation} booking={booking} />
-        {booking && <BookingStrip booking={booking} />}
-        <MessageStream messages={messages} professional={professional} />
-        <ReplyComposer key={id} conversationId={id} recipient={professional.shortName} />
-      </section>
-      <CareContext
-        professional={professional}
-        booking={booking}
-        messages={messages}
-        className={CONTEXT_CLASS}
-      />
-    </>
+    <ConversationPane
+      conversationId={id}
+      messages={messages}
+      contactName={professional.name}
+      emptyHint={`Say hello to ${professional.shortName}. Share what you need and ask about availability.`}
+      viewer="client"
+      onSend={(text) => clientMessageStore.sendMessage(id, text)}
+      header={
+        <ConversationHeader
+          conversation={conversation}
+          subtitle={`Care professional${professional.isVerified ? " · Verified" : ""}`}
+          backHref={ROUTES.messages}
+          store={clientMessageStore}
+          menuItems={
+            <>
+              <DropdownMenuItem render={<Link href={profileHref(id)} />}>
+                <User aria-hidden="true" />
+                View profile
+              </DropdownMenuItem>
+              {booking && (
+                <DropdownMenuItem render={<Link href={bookingDetailsHref(booking.id)} />}>
+                  <CalendarDays aria-hidden="true" />
+                  View booking
+                </DropdownMenuItem>
+              )}
+            </>
+          }
+        />
+      }
+      bookingStrip={
+        booking && (
+          <BookingStrip
+            href={bookingDetailsHref(booking.id)}
+            reference={booking.id}
+            start={booking.start}
+            end={booking.end}
+            hours={booking.price.hours}
+          />
+        )
+      }
+      context={<CareContext professional={professional} booking={booking} messages={messages} />}
+    />
   )
 }
 
@@ -51,22 +78,15 @@ export function ConversationView({ conversationId }: ConversationViewProps) {
   const data = useConversations()
 
   useEffect(() => {
-    if (conversationId) markAsRead(conversationId)
+    if (conversationId) clientMessageStore.markAsRead(conversationId)
   }, [conversationId])
 
-  if (!data) {
-    return (
-      <>
-        <Skeleton className="h-150 rounded-[16px] bg-white @3xl/page:h-full" />
-        <Skeleton className="hidden rounded-[16px] bg-white @5xl/page:block" />
-      </>
-    )
-  }
+  if (!data) return <ConversationPaneSkeleton />
 
   const conversation = conversationId
     ? (data.conversations.find(({ id }) => id === conversationId) ??
-      createEmptyConversation(conversationId))
+      createEmptyProfessionalConversation(conversationId))
     : data.conversations[0]
 
-  return <ConversationPanes conversation={conversation} />
+  return <ProfessionalConversation conversation={conversation} />
 }

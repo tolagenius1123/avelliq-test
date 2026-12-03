@@ -9,6 +9,7 @@ import {
   Search,
   Settings,
   Star,
+  WalletCards,
 } from "lucide-react"
 
 import { ROUTES } from "@/config/site"
@@ -62,7 +63,11 @@ const PROFESSIONAL_NAVIGATION: DashboardNavigation = {
           icon: ClipboardPlus,
           href: ROUTES.professionalCareRequests,
         },
-        { title: "Message", icon: MessageSquareMore },
+        {
+          title: "Message",
+          icon: MessageSquareMore,
+          href: ROUTES.professionalMessages,
+        },
       ],
     },
     {
@@ -73,7 +78,12 @@ const PROFESSIONAL_NAVIGATION: DashboardNavigation = {
           icon: CreditCard,
           href: ROUTES.professionalEarnings,
         },
-        { title: "Reviews", icon: Star },
+        {
+          title: "Membership",
+          icon: WalletCards,
+          href: ROUTES.professionalMembership,
+        },
+        { title: "Reviews", icon: Star, href: ROUTES.professionalReviews },
         { title: "Settings", icon: Settings },
         { title: "Help & Support", icon: CircleHelp, href: ROUTES.contact },
       ],

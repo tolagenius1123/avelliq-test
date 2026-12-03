@@ -1,7 +1,8 @@
 "use client"
 
-import { Archive, ArchiveRestore, CalendarDays, ChevronLeft, Info, User } from "lucide-react"
+import { Archive, ArchiveRestore, ChevronLeft, Info } from "lucide-react"
 import Link from "next/link"
+import type { ReactNode } from "react"
 import { toast } from "sonner"
 
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -12,34 +13,39 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { ROUTES } from "@/config/site"
-import { bookingDetailsHref } from "@/features/bookings/lib/routes"
-import type { Booking } from "@/features/bookings/types"
 import { ProfessionalPortrait } from "@/features/professionals/components/professional-portrait"
-import { profileHref } from "@/features/professionals/lib/routes"
 import { cn } from "@/lib/utils"
 
-import { toggleArchived } from "../lib/message-store"
-import type { Conversation } from "../types"
+import type { MessageStore } from "../lib/message-store"
+import type { Conversation, ConversationContact } from "../types"
 
 interface ConversationHeaderProps {
-  conversation: Conversation
-  booking?: Booking
+  conversation: Conversation<ConversationContact>
+  subtitle: string
+  backHref: string
+  store: MessageStore
+  /** Menu items shown above the archive action. */
+  menuItems: ReactNode
 }
 
-export function ConversationHeader({ conversation, booking }: ConversationHeaderProps) {
-  const { id, professional, messages, isArchived } = conversation
-  const { name, isVerified } = professional
+export function ConversationHeader({
+  conversation,
+  subtitle,
+  backHref,
+  store,
+  menuItems,
+}: ConversationHeaderProps) {
+  const { id, contact, messages, isArchived } = conversation
 
   const handleArchive = () => {
-    toggleArchived(id)
+    store.toggleArchived(id)
     toast.success(isArchived ? "Conversation moved to inbox." : "Conversation archived.")
   }
 
   return (
     <header className="flex items-center gap-3 p-4 @3xl/page:p-5">
       <Link
-        href={ROUTES.messages}
+        href={backHref}
         aria-label="Back to inbox"
         className={cn(
           buttonVariants({ variant: "ghost", size: "icon-lg" }),
@@ -49,17 +55,15 @@ export function ConversationHeader({ conversation, booking }: ConversationHeader
         <ChevronLeft aria-hidden="true" strokeWidth={1.5} className="size-6" />
       </Link>
       <ProfessionalPortrait
-        professional={professional}
+        professional={contact}
         sizes="44px"
         className="size-11 shrink-0 rounded-full text-base"
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <h2 className="truncate font-heading text-xl leading-[1.2] font-medium text-ink-strong">
-          {name}
+          {contact.name}
         </h2>
-        <p className="text-sm leading-[1.3] text-muted-foreground">
-          Care professional{isVerified && " · Verified"}
-        </p>
+        <p className="text-sm leading-[1.3] text-muted-foreground">{subtitle}</p>
       </div>
       <DropdownMenu>
         <DropdownMenuTrigger
@@ -75,16 +79,7 @@ export function ConversationHeader({ conversation, booking }: ConversationHeader
           <Info aria-hidden="true" strokeWidth={1.5} className="size-6" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-52">
-          <DropdownMenuItem render={<Link href={profileHref(id)} />}>
-            <User aria-hidden="true" />
-            View profile
-          </DropdownMenuItem>
-          {booking && (
-            <DropdownMenuItem render={<Link href={bookingDetailsHref(booking.id)} />}>
-              <CalendarDays aria-hidden="true" />
-              View booking
-            </DropdownMenuItem>
-          )}
+          {menuItems}
           {messages.length > 0 && (
             <>
               <DropdownMenuSeparator />

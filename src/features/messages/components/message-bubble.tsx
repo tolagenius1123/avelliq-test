@@ -4,7 +4,7 @@ import { ComingSoonButton } from "@/components/shared/coming-soon-button"
 import { formatTime } from "@/lib/date"
 import { cn } from "@/lib/utils"
 
-import type { DeliveryStatus, Message, SharedFile } from "../types"
+import type { DeliveryStatus, Message, MessageSender, SharedFile } from "../types"
 
 const DELIVERY_LABELS: Record<DeliveryStatus, string> = { sent: "Sent", read: "Read" }
 
@@ -33,11 +33,12 @@ function SharedFileCard({ file, time }: SharedFileCardProps) {
 interface MessageBubbleProps {
   message: Message
   senderName: string
+  viewer: MessageSender
 }
 
-export function MessageBubble({ message, senderName }: MessageBubbleProps) {
+export function MessageBubble({ message, senderName, viewer }: MessageBubbleProps) {
   const { sender, sentAt, text, file, delivery } = message
-  const isOwn = sender === "client"
+  const isOwn = sender === viewer
   const time = formatTime(sentAt)
 
   if (file) return <SharedFileCard file={file} time={time} />

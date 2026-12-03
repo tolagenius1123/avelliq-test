@@ -1,4 +1,4 @@
-import type { Professional } from "@/features/professionals/types"
+import type { Professional, ProfessionalPhoto } from "@/features/professionals/types"
 
 export type MessageSender = "client" | "professional"
 export type DeliveryStatus = "sent" | "read"
@@ -17,10 +17,16 @@ export interface Message {
   delivery?: DeliveryStatus
 }
 
-export interface Conversation {
-  /** Conversations are one per professional, so they share the professional's id. */
+export interface ConversationContact {
   id: string
-  professional: Professional
+  name: string
+  photo?: ProfessionalPhoto
+}
+
+export interface Conversation<TContact extends ConversationContact = Professional> {
+  /** Conversations are one per contact, so they share the contact's id. */
+  id: string
+  contact: TContact
   messages: Message[]
   unreadCount: number
   isArchived: boolean

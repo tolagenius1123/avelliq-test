@@ -2,7 +2,7 @@ import { User } from "lucide-react"
 import Link from "next/link"
 
 import { Magnetic } from "@/components/motion/magnetic"
-import { ComingSoonButton } from "@/components/shared/coming-soon-button"
+import { FindCareButton } from "@/components/shared/find-care-button"
 import { JoinProfessionalButton } from "@/components/shared/join-professional-button"
 import { Button } from "@/components/ui/button"
 import { ROUTES } from "@/config/site"
@@ -22,7 +22,7 @@ export function HeaderActions({ className }: { className?: string }) {
       </Button>
       <JoinProfessionalButton />
       <Magnetic>
-        <ComingSoonButton size="pill-lg">Find Care</ComingSoonButton>
+        <FindCareButton />
       </Magnetic>
     </div>
   )

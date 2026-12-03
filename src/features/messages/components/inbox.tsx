@@ -9,16 +9,18 @@ import { Tabs, TabsContent } from "@/components/ui/tabs"
 
 import { INBOX_FOLDERS, isInFolder } from "../data/folders"
 import { matchesSearch } from "../lib/conversations"
-import type { Conversation, InboxFolder } from "../types"
+import type { Conversation, ConversationContact, InboxFolder, MessageSender } from "../types"
 import { InboxItem } from "./inbox-item"
 
-interface InboxProps {
-  conversations: Conversation[]
+export interface InboxProps {
+  conversations: Conversation<ConversationContact>[]
   now: Date
   selectedId?: string
+  hrefFor: (conversationId: string) => string
+  viewer: MessageSender
 }
 
-export function Inbox({ conversations, now, selectedId }: InboxProps) {
+export function Inbox({ conversations, now, selectedId, hrefFor, viewer }: InboxProps) {
   const [folder, setFolder] = useState<InboxFolder>("all")
   const [query, setQuery] = useState("")
 
@@ -78,6 +80,8 @@ export function Inbox({ conversations, now, selectedId }: InboxProps) {
                     conversation={conversation}
                     now={now}
                     isSelected={conversation.id === selectedId}
+                    href={hrefFor(conversation.id)}
+                    viewer={viewer}
                   />
                 </li>
               ))}

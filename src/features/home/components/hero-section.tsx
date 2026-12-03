@@ -2,7 +2,7 @@ import Link from "next/link"
 
 import { HeroMotion } from "@/components/motion/hero-motion"
 import { Magnetic } from "@/components/motion/magnetic"
-import { ComingSoonButton } from "@/components/shared/coming-soon-button"
+import { FindCareButton } from "@/components/shared/find-care-button"
 import { JoinProfessionalButton } from "@/components/shared/join-professional-button"
 import { EyebrowBadge } from "@/components/shared/eyebrow-badge"
 import { HeroTexture } from "@/components/shared/hero-texture"
@@ -39,7 +39,7 @@ export function HeroSection() {
             </div>
             <div data-hero-fade className="flex flex-wrap items-center gap-4">
               <Magnetic>
-                <ComingSoonButton size="pill-lg">Find Care</ComingSoonButton>
+                <FindCareButton />
               </Magnetic>
               <Magnetic>
                 <JoinProfessionalButton />

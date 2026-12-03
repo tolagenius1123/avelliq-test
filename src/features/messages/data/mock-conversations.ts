@@ -93,7 +93,7 @@ export function createMockConversations(today: Date): Conversation[] {
 
       return {
         id: professionalId,
-        professional: getProfessional(professionalId),
+        contact: getProfessional(professionalId),
         messages: messages(bookingDay).map(({ time, ...message }, index) => ({
           ...message,
           id: `${professionalId}-${index}`,

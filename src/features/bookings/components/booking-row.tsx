@@ -13,7 +13,7 @@ import type { Booking } from "../types"
 import { BookingDateTile } from "./booking-date-tile"
 import { BookingStatusBadge, type BookingBadgeStatus } from "./booking-status-badge"
 
-const DIVIDED_CELL_CLASS =
+export const DIVIDED_CELL_CLASS =
   "@5xl/page:flex @5xl/page:h-22 @5xl/page:items-center @5xl/page:border-l-[0.5px] @5xl/page:border-stroke/60 @5xl/page:pl-4 @[72rem]/page:pl-6"
 
 export function BookingRow({ booking }: { booking: Booking }) {

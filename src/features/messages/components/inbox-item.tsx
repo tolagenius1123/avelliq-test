@@ -4,22 +4,23 @@ import { ProfessionalPortrait } from "@/features/professionals/components/profes
 import { cn } from "@/lib/utils"
 
 import { describeMessage, formatInboxTime, getLastMessage } from "../lib/conversations"
-import { conversationHref } from "../lib/routes"
-import type { Conversation } from "../types"
+import type { Conversation, ConversationContact, MessageSender } from "../types"
 
 interface InboxItemProps {
-  conversation: Conversation
+  conversation: Conversation<ConversationContact>
   now: Date
   isSelected: boolean
+  href: string
+  viewer: MessageSender
 }
 
-export function InboxItem({ conversation, now, isSelected }: InboxItemProps) {
-  const { id, professional, unreadCount } = conversation
+export function InboxItem({ conversation, now, isSelected, href, viewer }: InboxItemProps) {
+  const { contact, unreadCount } = conversation
   const lastMessage = getLastMessage(conversation)
 
   return (
     <Link
-      href={conversationHref(id)}
+      href={href}
       aria-current={isSelected ? "true" : undefined}
       className={cn(
         "flex items-start gap-2.5 rounded-[8px] p-3 text-sm leading-[1.3] transition-colors outline-none hover:bg-background/60 focus-visible:ring-3 focus-visible:ring-ring/50",
@@ -27,7 +28,7 @@ export function InboxItem({ conversation, now, isSelected }: InboxItemProps) {
       )}
     >
       <ProfessionalPortrait
-        professional={professional}
+        professional={contact}
         sizes="36px"
         className="size-9 shrink-0 rounded-full text-xs"
       />
@@ -39,7 +40,7 @@ export function InboxItem({ conversation, now, isSelected }: InboxItemProps) {
               unreadCount > 0 && "font-semibold"
             )}
           >
-            {professional.name}
+            {contact.name}
           </span>
           {lastMessage && (
             <time
@@ -52,7 +53,7 @@ export function InboxItem({ conversation, now, isSelected }: InboxItemProps) {
         </span>
         <span className="flex items-center gap-2">
           <span className="min-w-0 flex-1 truncate text-muted-foreground">
-            {lastMessage && describeMessage(lastMessage)}
+            {lastMessage && describeMessage(lastMessage, viewer)}
           </span>
           {unreadCount > 0 && (
             <span className="flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-primary px-1 text-[10px] text-white">

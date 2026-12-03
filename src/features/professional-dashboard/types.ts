@@ -5,6 +5,10 @@ export interface CareClient {
   id: string
   name: string
   photo?: ProfessionalPhoto
+  /** Families are rated by the professionals who have worked for them. */
+  rating?: number
+  reviewCount?: number
+  isVerified?: boolean
 }
 
 export type JobStatus = BookingStatus | "in-progress"
@@ -31,13 +35,23 @@ export interface BlockedTime {
   isFullDay: boolean
 }
 
+export type CareRequestStatus = "pending" | "accepted" | "declined" | "expired"
+
 export interface CareRequest {
   id: string
   client: CareClient
   service: string
+  serviceDetail: string
+  /** Who or what the care is for, such as "2 children". */
+  careFor: string
   start: Date
   end: Date
   hours: number
+  hourlyRate: number
+  distanceMiles: number
+  city: string
+  description: string
+  status: CareRequestStatus
   isNew: boolean
 }
 
@@ -72,4 +86,51 @@ export interface EarningsSummary {
   paidOut: number
   bookings: number
   periodLabel: string
+}
+
+export type MembershipPlanId = "free" | "standard" | "premium"
+
+export interface MembershipPlan {
+  id: MembershipPlanId
+  name: string
+  shortName: string
+  tagline: string
+  monthlyPrice: number
+  features: string[]
+  isRecommended?: boolean
+}
+
+export interface MembershipPayment {
+  /** Doubles as the bill number shown on the receipt. */
+  id: string
+  paidAt: Date
+  planId: MembershipPlanId
+  amount: number
+}
+
+export interface PaymentCard {
+  brand: string
+  last4: string
+  expiry: string
+}
+
+export interface Subscription {
+  planId: MembershipPlanId
+  status: "active" | "cancelled"
+  billingFrequency: string
+  nextBillingDate: Date
+  paymentMethod: PaymentCard
+}
+
+export type StarRatingValue = 1 | 2 | 3 | 4 | 5
+
+export interface Review {
+  id: string
+  client: CareClient
+  rating: StarRatingValue
+  comment: string
+  service: string
+  serviceDetail: string
+  jobReference: string
+  reviewedAt: Date
 }

@@ -54,6 +54,10 @@ export const ROUTES = {
   professionalCalendar: "/professional/calendar",
   professionalCareRequests: "/professional/care-requests",
   professionalEarnings: "/professional/earnings",
+  professionalMembership: "/professional/membership",
+  professionalMembershipPayments: "/professional/membership/payments",
+  professionalReviews: "/professional/reviews",
+  professionalMessages: "/professional/messages",
 } as const
 
 export const MAIN_NAV: NavItem[] = [

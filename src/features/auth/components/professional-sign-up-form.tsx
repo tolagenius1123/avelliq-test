@@ -44,6 +44,7 @@ export function ProfessionalSignUpForm() {
           <SubmitButton
             size="pill"
             isLoading={isSubmitting}
+            disabled={!formik.values.agreeToTerms}
             loadingLabel="Sending code..."
             className="w-full"
           >

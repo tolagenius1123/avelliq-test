@@ -2,19 +2,20 @@
 
 import { useEffect, useRef } from "react"
 
-import type { Professional } from "@/features/professionals/types"
 import { formatLongWeekdayMonthDay, toIsoDate } from "@/lib/date"
 
 import { groupByDay } from "../lib/conversations"
-import type { Message } from "../types"
+import type { Message, MessageSender } from "../types"
 import { MessageBubble } from "./message-bubble"
 
-interface MessageStreamProps {
+export interface MessageStreamProps {
   messages: Message[]
-  professional: Professional
+  contactName: string
+  emptyHint: string
+  viewer: MessageSender
 }
 
-export function MessageStream({ messages, professional }: MessageStreamProps) {
+export function MessageStream({ messages, contactName, emptyHint, viewer }: MessageStreamProps) {
   const streamRef = useRef<HTMLDivElement>(null)
   const lastMessageId = messages.at(-1)?.id
 
@@ -33,7 +34,7 @@ export function MessageStream({ messages, professional }: MessageStreamProps) {
     >
       {messages.length === 0 && (
         <p className="m-auto max-w-70 text-center text-sm leading-[1.3] text-muted-foreground">
-          Say hello to {professional.shortName}. Share what you need and ask about availability.
+          {emptyHint}
         </p>
       )}
       {groupByDay(messages).map(({ day, messages: dayMessages }) => (
@@ -45,7 +46,8 @@ export function MessageStream({ messages, professional }: MessageStreamProps) {
             <MessageBubble
               key={message.id}
               message={message}
-              senderName={message.sender === "client" ? "You" : professional.name}
+              senderName={message.sender === viewer ? "You" : contactName}
+              viewer={viewer}
             />
           ))}
         </section>

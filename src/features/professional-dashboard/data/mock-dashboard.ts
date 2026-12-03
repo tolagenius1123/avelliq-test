@@ -1,43 +1,169 @@
 import { addDays, addHours, startOfDay } from "@/lib/date"
 
-import type { Activity, CareRequest, EarningsSummary, MonthlyEarning, Transaction } from "../types"
+import type {
+  Activity,
+  CareRequest,
+  CareRequestStatus,
+  EarningsSummary,
+  MonthlyEarning,
+  Transaction,
+} from "../types"
 import { CLIENTS } from "./clients"
+import { RATING_SUMMARY } from "./mock-reviews"
 
 const MINUTE_MS = 60_000
 
 export const PROFESSIONAL_PROFILE = {
   role: "House Keeper",
-  rating: 4.7,
-  reviewCount: 124,
+  rating: RATING_SUMMARY.average,
+  reviewCount: RATING_SUMMARY.total,
   isVerified: true,
   completion: 80,
   nextProfileStep: "Add your qualifications",
   payoutAccount: "****1234",
 }
 
-export function createMockCareRequests(now: Date): CareRequest[] {
-  const start = addHours(addDays(startOfDay(now), 3), 14)
+interface CareRequestTemplate
+  extends Omit<CareRequest, "id" | "start" | "end" | "status" | "isNew"> {
+  dayOffset: number
+  startHour: number
+  status?: CareRequestStatus
+  isNew?: boolean
+}
 
-  return [
-    {
-      id: "request-mary-williams",
-      client: CLIENTS.maryWilliams,
-      service: "House keeping",
-      start,
-      end: addHours(start, 3),
-      hours: 3,
-      isNew: true,
-    },
-    {
-      id: "request-james-carter",
-      client: CLIENTS.jamesCarter,
-      service: "Deep cleaning",
-      start: addDays(start, 2),
-      end: addHours(addDays(start, 2), 5),
-      hours: 5,
-      isNew: false,
-    },
-  ]
+const BROOKLYN = "Brooklyn, NY"
+
+/** Pending requests in the past show as expired, so one template starts yesterday. */
+const CARE_REQUEST_TEMPLATES: CareRequestTemplate[] = [
+  {
+    client: CLIENTS.emilyChen,
+    service: "Childcare",
+    serviceDetail: "Babysitting",
+    careFor: "2 children",
+    dayOffset: 5,
+    startHour: 9,
+    hours: 5,
+    hourlyRate: 22,
+    distanceMiles: 2.1,
+    city: BROOKLYN,
+    description:
+      "Please prepare healthy snacks for the children and engage them with outdoor activities if possible. The youngest usually does homework at 11:30 AM. Also, the eldest does not eat nuts, so please check snacks before handing them over.",
+    isNew: true,
+  },
+  {
+    client: CLIENTS.maryWilliams,
+    service: "Housekeeping",
+    serviceDetail: "Cleaning",
+    careFor: "2 bedroom apartment",
+    dayOffset: 3,
+    startHour: 14,
+    hours: 3,
+    hourlyRate: 30,
+    distanceMiles: 1.4,
+    city: BROOKLYN,
+    description: "A full clean of the kitchen and bathrooms, plus a change of bed linen.",
+    isNew: true,
+  },
+  {
+    client: CLIENTS.graceOkafor,
+    service: "Senior care",
+    serviceDetail: "Care visit",
+    careFor: "1 adult",
+    dayOffset: 6,
+    startHour: 9,
+    hours: 4,
+    hourlyRate: 25,
+    distanceMiles: 3.5,
+    city: BROOKLYN,
+    description:
+      "Company and light help around the house for my mother. A short walk before lunch, weather permitting.",
+  },
+  {
+    client: CLIENTS.jamesCarter,
+    service: "Housekeeping",
+    serviceDetail: "Deep cleaning",
+    careFor: "3 bedroom house",
+    dayOffset: 8,
+    startHour: 9,
+    hours: 5,
+    hourlyRate: 32,
+    distanceMiles: 4.8,
+    city: BROOKLYN,
+    description: "Deep clean before guests arrive. Please bring eco friendly supplies.",
+  },
+  {
+    client: CLIENTS.eneomaAdebayo,
+    service: "Childcare",
+    serviceDetail: "After-school care",
+    careFor: "1 child",
+    dayOffset: 4,
+    startHour: 15,
+    hours: 4,
+    hourlyRate: 18,
+    distanceMiles: 1.8,
+    city: BROOKLYN,
+    description: "Pick-up from school, homework help first, then a light snack.",
+    status: "accepted",
+  },
+  {
+    client: CLIENTS.emilyChen,
+    service: "Childcare",
+    serviceDetail: "Babysitting",
+    careFor: "2 children",
+    dayOffset: 10,
+    startHour: 18,
+    hours: 3,
+    hourlyRate: 20,
+    distanceMiles: 2.1,
+    city: BROOKLYN,
+    description: "Evening babysitting. Bedtime is at 8 PM.",
+    status: "accepted",
+  },
+  {
+    client: CLIENTS.graceOkafor,
+    service: "Senior care",
+    serviceDetail: "Live-in caregiver",
+    careFor: "1 adult",
+    dayOffset: 12,
+    startHour: 8,
+    hours: 10,
+    hourlyRate: 20,
+    distanceMiles: 4.2,
+    city: BROOKLYN,
+    description: "Live-in care over a long weekend while the family travels.",
+    status: "declined",
+  },
+  {
+    client: CLIENTS.jamesCarter,
+    service: "Housekeeping",
+    serviceDetail: "Cleaning",
+    careFor: "3 bedroom house",
+    dayOffset: -1,
+    startHour: 10,
+    hours: 3,
+    hourlyRate: 30,
+    distanceMiles: 4.8,
+    city: BROOKLYN,
+    description: "Weekly clean. Spare key with the concierge.",
+  },
+]
+
+export function createMockCareRequests(now: Date): CareRequest[] {
+  const midnight = startOfDay(now)
+
+  return CARE_REQUEST_TEMPLATES.map(
+    ({ dayOffset, startHour, status, isNew, ...details }, index) => {
+      const start = addHours(addDays(midnight, dayOffset), startHour)
+      return {
+        ...details,
+        id: `request-${index + 1}`,
+        start,
+        end: addHours(start, details.hours),
+        status: status ?? "pending",
+        isNew: isNew ?? false,
+      }
+    }
+  )
 }
 
 export function createMockActivity(now: Date): Activity[] {

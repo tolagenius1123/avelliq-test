@@ -7,24 +7,22 @@ import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { notifyComingSoon } from "@/lib/coming-soon"
 
-import { sendMessage } from "../lib/message-store"
-
 const MAX_LENGTH = 1000
 const ICON_BUTTON_CLASS = "relative size-8 shrink-0 text-ink-body after:absolute after:-inset-1.5"
 
 interface ReplyComposerProps {
-  conversationId: string
   recipient: string
+  onSend: (text: string) => void
 }
 
-export function ReplyComposer({ conversationId, recipient }: ReplyComposerProps) {
+export function ReplyComposer({ recipient, onSend }: ReplyComposerProps) {
   const [draft, setDraft] = useState("")
   const text = draft.trim()
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!text) return
-    sendMessage(conversationId, text)
+    onSend(text)
     setDraft("")
   }
 

@@ -3,7 +3,7 @@ import Image from "next/image"
 import ctaThumbsUp from "@/assets/images/cta-thumbs-up.png"
 import { Magnetic } from "@/components/motion/magnetic"
 import { Reveal } from "@/components/motion/reveal"
-import { ComingSoonButton } from "@/components/shared/coming-soon-button"
+import { FindCareButton } from "@/components/shared/find-care-button"
 import { JoinProfessionalButton } from "@/components/shared/join-professional-button"
 import { Section } from "@/components/shared/section"
 import { SectionTitle } from "@/components/shared/section-title"
@@ -23,9 +23,9 @@ export function CtaBanner() {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <Magnetic>
-              <ComingSoonButton size="pill-sm" withArrow className="font-inter">
+              <FindCareButton size="pill-sm" withArrow className="font-inter">
                 Find Care Near You
-              </ComingSoonButton>
+              </FindCareButton>
             </Magnetic>
             <Magnetic>
               <JoinProfessionalButton variant="white" size="pill-sm" className="font-inter" />

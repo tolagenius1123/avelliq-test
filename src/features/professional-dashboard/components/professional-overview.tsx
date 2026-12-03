@@ -38,7 +38,7 @@ export function ProfessionalOverview() {
           {
             icon: Clock,
             label: "Pending Requests",
-            value: activity.requests.length,
+            value: activity.pendingRequests.length,
             hint: "Awaiting your response",
           },
           {
@@ -78,7 +78,7 @@ export function ProfessionalOverview() {
             </div>
           </div>
           <div className="grid grid-cols-1 gap-5 @4xl/page:grid-cols-2">
-            <CareRequestsCard requests={activity.requests} />
+            <CareRequestsCard requests={activity.pendingRequests} />
             <GrowBusinessCard />
           </div>
         </>
