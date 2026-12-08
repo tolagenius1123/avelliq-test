@@ -1,25 +1,25 @@
 "use client"
 
+import { useQueryClient } from "@tanstack/react-query"
 import { useRef, useState } from "react"
 
 import { ComingSoonButton } from "@/components/shared/coming-soon-button"
-import { EmptyResults } from "@/components/shared/empty-results"
-import { ListFooter } from "@/components/shared/list-footer"
 import { UnderlineTabs } from "@/components/shared/underline-tabs"
 import { Tabs, TabsContent } from "@/components/ui/tabs"
 import { ROUTES } from "@/config/site"
 import { DashboardPageHeader } from "@/features/dashboard/components/dashboard-page-header"
-import { ProfessionalCard } from "@/features/professionals/components/professional-card"
 import { ProfileSheet } from "@/features/professionals/components/profile-sheet"
 import { CARE_CATEGORIES, getCategoryLabel } from "@/features/professionals/data/categories"
-import { findProfessional } from "@/features/professionals/data/professionals"
-import type { Professional } from "@/features/professionals/types"
 
+import { findCareKeys } from "../hooks/find-care-keys"
 import { useCareSearch } from "../hooks/use-care-search"
-import { useSavedProfessionals } from "../hooks/use-saved-professionals"
+import { useProfessionalListing } from "../hooks/use-professional-listing"
+import { useToggleSaved } from "../hooks/use-toggle-saved"
+import type { ListedProfessional } from "../types"
 import { CareFiltersForm } from "./care-filters-form"
 import { CareFiltersSheet } from "./care-filters-sheet"
 import { CareSearchForm } from "./care-search-form"
+import { ProfessionalResults } from "./professional-results"
 import { ResultsToolbar } from "./results-toolbar"
 
 const CATEGORY_TABS = CARE_CATEGORIES.map(({ slug, label }) => ({ value: slug, label }))
@@ -29,22 +29,37 @@ interface FindCareProps {
 }
 
 export function FindCare({ initialProfessionalId }: FindCareProps) {
-  const [profile, setProfile] = useState(() => findProfessional(initialProfessionalId))
-  const [isProfileOpen, setIsProfileOpen] = useState(profile !== undefined)
-  const search = useCareSearch(profile?.category)
+  const queryClient = useQueryClient()
+  const [profileId, setProfileId] = useState(initialProfessionalId)
+  const [isProfileOpen, setIsProfileOpen] = useState(initialProfessionalId !== undefined)
+  const [isDeepLinkPending, setIsDeepLinkPending] = useState(initialProfessionalId !== undefined)
+  const { data: profile } = useProfessionalListing(profileId)
+  const search = useCareSearch()
   const { category, criteria, filters, results } = search
-  const { isSaved, toggleSaved } = useSavedProfessionals()
+  const toggleSaved = useToggleSaved()
   const resultsRef = useRef<HTMLDivElement>(null)
 
-  const filterProps = { category, filters, onApply: search.setFilters }
-  const resultsTitle = `${results.total} ${getCategoryLabel(category).toLowerCase()} ${
-    results.total === 1 ? "professional" : "professionals"
-  }`
+  if (isDeepLinkPending && profile) {
+    setIsDeepLinkPending(false)
+    if (profile.category !== category) search.setCategory(profile.category)
+  }
 
-  const viewProfile = (professional: Professional) => {
-    setProfile(professional)
+  const filterProps = { category, filters, onApply: search.setFilters }
+  const categoryLabel = getCategoryLabel(category).toLowerCase()
+  const total = results.data?.total
+  const resultsTitle =
+    total === undefined
+      ? `Finding ${categoryLabel} professionals`
+      : `${total} ${categoryLabel} ${total === 1 ? "professional" : "professionals"}`
+
+  const viewProfile = (professional: ListedProfessional) => {
+    queryClient.setQueryData(findCareKeys.listing(professional.id), professional)
+    setProfileId(professional.id)
     setIsProfileOpen(true)
   }
+
+  const handleToggleSaved = ({ id, isSaved }: ListedProfessional) =>
+    toggleSaved.mutate({ id, isSaved: !isSaved })
 
   const handleProfileOpenChange = (open: boolean) => {
     setIsProfileOpen(open)
@@ -69,12 +84,8 @@ export function FindCare({ initialProfessionalId }: FindCareProps) {
       />
 
       <Tabs value={category} onValueChange={search.setCategory} className="gap-6">
-        <UnderlineTabs
-          items={CATEGORY_TABS}
-          selected={category}
-          aria-label="Care categories"
-        />
-        <CareSearchForm criteria={criteria} onSearch={search.setCriteria} />
+        <UnderlineTabs items={CATEGORY_TABS} selected={category} aria-label="Care categories" />
+        <CareSearchForm category={category} criteria={criteria} onSearch={search.setCriteria} />
 
         <TabsContent
           value={category}
@@ -94,40 +105,23 @@ export function FindCare({ initialProfessionalId }: FindCareProps) {
               onSortChange={search.setSort}
               filtersTrigger={<CareFiltersSheet {...filterProps} />}
             />
-
-            {results.total === 0 ? (
-              <EmptyResults
-                title="No professionals match your search"
-                description="Try a different date or location, or clear your filters."
-                onReset={search.reset}
-              />
-            ) : (
-              <>
-                <ul className="grid grid-cols-1 gap-4 @md/results:grid-cols-2 @[54rem]/results:grid-cols-3">
-                  {results.items.map((professional) => (
-                    <li key={professional.id}>
-                      <ProfessionalCard
-                        professional={professional}
-                        isSaved={isSaved(professional.id)}
-                        onToggleSaved={() => toggleSaved(professional.id)}
-                        onViewProfile={() => viewProfile(professional)}
-                      />
-                    </li>
-                  ))}
-                </ul>
-                <ListFooter slice={results} onPageChange={goToPage} />
-              </>
-            )}
+            <ProfessionalResults
+              query={results}
+              onReset={search.reset}
+              onPageChange={goToPage}
+              onToggleSaved={handleToggleSaved}
+              onViewProfile={viewProfile}
+            />
           </div>
         </TabsContent>
       </Tabs>
 
       <ProfileSheet
         professional={profile}
-        open={isProfileOpen}
+        open={isProfileOpen && profile !== undefined}
         onOpenChange={handleProfileOpenChange}
-        isSaved={profile !== undefined && isSaved(profile.id)}
-        onToggleSaved={() => profile && toggleSaved(profile.id)}
+        isSaved={profile?.isSaved ?? false}
+        onToggleSaved={() => profile && handleToggleSaved(profile)}
       />
     </>
   )

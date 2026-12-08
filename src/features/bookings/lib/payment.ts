@@ -24,3 +24,17 @@ export function describePayment({ status, price, paymentLabel }: PaymentDetails)
     note: `Paid with ${paymentLabel}.`,
   }
 }
+
+const CARD_BRANDS: Record<string, string> = {
+  amex: "American Express",
+  diners: "Diners Club",
+  discover: "Discover",
+  jcb: "JCB",
+  mastercard: "Mastercard",
+  unionpay: "UnionPay",
+  visa: "Visa",
+}
+
+/** Mirrors describeCard in the server's booking rules. */
+export const formatCardLabel = (card: { brand: string; last4: string } | null | undefined) =>
+  card ? `${CARD_BRANDS[card.brand] ?? "Card"} ending in ${card.last4}` : "Card"

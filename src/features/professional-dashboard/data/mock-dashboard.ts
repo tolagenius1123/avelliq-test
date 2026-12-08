@@ -23,8 +23,10 @@ export const PROFESSIONAL_PROFILE = {
   payoutAccount: "****1234",
 }
 
-interface CareRequestTemplate
-  extends Omit<CareRequest, "id" | "start" | "end" | "status" | "isNew"> {
+interface CareRequestTemplate extends Omit<
+  CareRequest,
+  "id" | "start" | "end" | "status" | "isNew"
+> {
   dayOffset: number
   startHour: number
   status?: CareRequestStatus

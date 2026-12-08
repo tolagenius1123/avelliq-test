@@ -50,14 +50,29 @@ export interface HeroCategory extends ImageItem {
 
 export interface ProfessionalBenefit extends ImageItem, Step {
   imagePosition: "top" | "bottom"
+  /** CSS object-position for the cropped photo; defaults to centered. */
+  objectPosition?: string
 }
 
-export const HERO_SLIDES: ImageItem[] = [
+export interface HeroSlide extends ImageItem {
+  /** CSS object-position for the square crop: most slides are portrait, so this keeps faces in frame. */
+  objectPosition?: string
+}
+
+export const HERO_SLIDES: HeroSlide[] = [
   { image: housekeeperSlide, alt: "A housekeeper preparing a bedroom" },
-  { image: cleanerSlide, alt: "A smiling cleaner holding a basket of supplies" },
-  { image: petWalkSlide, alt: "A pet sitter walking a dog in the park" },
-  { image: seniorWalkSlide, alt: "A caregiver helping an elderly woman walk" },
-  { image: childcareSlide, alt: "A caregiver reading with a young child" },
+  {
+    image: cleanerSlide,
+    alt: "A smiling cleaner holding a basket of supplies",
+    objectPosition: "50% 25%",
+  },
+  { image: petWalkSlide, alt: "A pet sitter walking a dog in the park", objectPosition: "50% 8%" },
+  {
+    image: seniorWalkSlide,
+    alt: "A caregiver helping an elderly woman walk",
+    objectPosition: "50% 30%",
+  },
+  { image: childcareSlide, alt: "A caregiver reading with a young child", objectPosition: "50% 10%" },
 ]
 
 export const HERO_CATEGORIES: HeroCategory[] = [
@@ -107,6 +122,7 @@ export const PROFESSIONAL_BENEFITS: ProfessionalBenefit[] = [
     image: chooseOpportunities,
     alt: "A professional tidying a bedroom",
     imagePosition: "top",
+    objectPosition: "center 15%",
   },
   {
     title: "Showcase your experience",

@@ -1,5 +1,3 @@
-import { PROFESSIONALS } from "@/features/professionals/data/professionals"
-
 import type { CareCriteria, CareFilters, ExperienceBand, SortOrder, TrustRequirement } from "../types"
 
 interface Option<T extends string> {
@@ -8,8 +6,7 @@ interface Option<T extends string> {
 }
 
 export const PAGE_SIZE = 6
-export const TOP_RATING = 4.5
-export const ALL_AREAS = "New York, NY"
+export const ALL_AREAS = "all"
 
 export const HOURLY_RATE = { min: 5, max: 85, step: 5 }
 
@@ -26,24 +23,21 @@ export const TRUST_REQUIREMENTS: Option<TrustRequirement>[] = [
 
 export const SORT_OPTIONS: Option<SortOrder>[] = [
   { value: "recommended", label: "Recommended" },
-  { value: "rating", label: "Top rated" },
   { value: "price-asc", label: "Lowest rate" },
   { value: "price-desc", label: "Highest rate" },
   { value: "experience", label: "Most experienced" },
-  { value: "distance", label: "Nearest" },
 ]
 
-export const AREA_OPTIONS: Option<string>[] = [
-  ALL_AREAS,
-  ...[...new Set(PROFESSIONALS.map(({ area }) => area))].sort(),
-].map((area) => ({ value: area, label: area }))
+export const toAreaOptions = (areas: string[] = []): Option<string>[] => [
+  { value: ALL_AREAS, label: "All areas" },
+  ...areas.map((area) => ({ value: area, label: area })),
+]
 
 export const DEFAULT_CRITERIA: CareCriteria = { query: "", area: ALL_AREAS, date: null }
 
 export const DEFAULT_FILTERS: CareFilters = {
   careTypes: [],
-  hourlyRate: [15, 75],
+  hourlyRate: [HOURLY_RATE.min, HOURLY_RATE.max],
   experience: [],
-  trust: ["verified"],
-  topRatedOnly: false,
+  trust: [],
 }

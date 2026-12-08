@@ -24,17 +24,32 @@ interface ChipTone {
 }
 
 const JOB_TONES: Record<JobStatus, ChipTone> = {
-  confirmed: { chip: "bg-leaf text-primary", bar: "@max-lg/board:bg-primary/60" },
-  "in-progress": { chip: "bg-sky-50 text-sky-800", bar: "@max-lg/board:bg-sky-600" },
-  pending: { chip: "bg-warning/12 text-warning", bar: "@max-lg/board:bg-warning" },
+  confirmed: {
+    chip: "bg-leaf text-primary",
+    bar: "@max-lg/board:bg-primary/60",
+  },
+  "in-progress": {
+    chip: "bg-sky-50 text-sky-800",
+    bar: "@max-lg/board:bg-sky-600",
+  },
+  pending: {
+    chip: "bg-warning/12 text-warning",
+    bar: "@max-lg/board:bg-warning",
+  },
   completed: {
     chip: "bg-muted text-muted-foreground",
     bar: "@max-lg/board:bg-muted-foreground/40",
   },
-  cancelled: { chip: "bg-muted text-muted-foreground line-through", bar: "@max-lg/board:bg-muted" },
+  cancelled: {
+    chip: "bg-muted text-muted-foreground line-through",
+    bar: "@max-lg/board:bg-muted",
+  },
 }
 
-const BLOCKED_TONE: ChipTone = { chip: "bg-error/10 text-error", bar: "@max-lg/board:bg-error" }
+const BLOCKED_TONE: ChipTone = {
+  chip: "bg-error/10 text-error",
+  bar: "@max-lg/board:bg-error",
+}
 
 interface ScheduleBoardProps {
   view: CalendarView

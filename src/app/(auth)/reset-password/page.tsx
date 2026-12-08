@@ -27,7 +27,10 @@ export default async function ResetPasswordPage({ searchParams }: PageProps<"/re
       {resetToken ? (
         <ResetPasswordForm token={resetToken} />
       ) : (
-        <Link href={ROUTES.forgotPassword} className={cn(buttonVariants({ size: "pill-lg" }), "w-full")}>
+        <Link
+          href={ROUTES.forgotPassword}
+          className={cn(buttonVariants({ size: "pill-lg" }), "w-full")}
+        >
           Request a New Link
         </Link>
       )}

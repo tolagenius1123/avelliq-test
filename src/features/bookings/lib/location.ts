@@ -1,1 +1,1 @@
-export const describeHomeLocation = (city: string) => `At your home · ${city}`
+export const describeHomeLocation = (city: string) => (city ? `At your home · ${city}` : "At your home")

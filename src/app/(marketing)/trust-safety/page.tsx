@@ -33,7 +33,10 @@ export default function TrustSafetyPage() {
         features={FAMILY_SAFETY_FEATURES}
       />
       <SafetyFeaturesSection
-        heading={{ eyebrow: "Professional Safeguards", title: "Safety Features for Professionals" }}
+        heading={{
+          eyebrow: "Professional Safeguards",
+          title: "Safety Features for Professionals",
+        }}
         features={PROFESSIONAL_SAFETY_FEATURES}
       />
       <TrustStatsSection />

@@ -25,8 +25,8 @@ export const BOOKING_STEPS: BookingStepContent[] = [
   {
     step: "payment",
     label: "Payment",
-    title: "Choose your payment method",
-    describe: () => "Review your saved card before continuing.",
+    title: "Add your payment details",
+    describe: () => "Enter your card. You'll review everything before you pay.",
   },
   {
     step: "review",

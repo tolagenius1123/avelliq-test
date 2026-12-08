@@ -32,7 +32,10 @@ export function summarizeRatings(counts: Record<StarRatingValue, number>) {
     total,
     average: total === 0 ? 0 : roundTo(weighted / total, 1),
     recommendPercent: percentOf(recommending),
-    breakdown: STAR_VALUES.map((stars) => ({ stars, percent: percentOf(counts[stars]) })),
+    breakdown: STAR_VALUES.map((stars) => ({
+      stars,
+      percent: percentOf(counts[stars]),
+    })),
   }
 }
 

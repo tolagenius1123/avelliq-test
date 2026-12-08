@@ -9,6 +9,7 @@ import {
   Search,
   Settings,
   Star,
+  UserRound,
   WalletCards,
 } from "lucide-react"
 
@@ -30,9 +31,9 @@ const CLIENT_NAVIGATION: DashboardNavigation = {
     {
       label: "Report",
       items: [
-        { title: "Payment", icon: CreditCard },
-        { title: "Settings", icon: Settings },
-        { title: "Help & Support", icon: CircleHelp, href: ROUTES.contact },
+        { title: "Payment", icon: CreditCard, href: ROUTES.payments },
+        { title: "Settings", icon: Settings, href: ROUTES.settings },
+        { title: "Help & Support", icon: CircleHelp, href: ROUTES.help },
       ],
     },
   ],
@@ -47,6 +48,11 @@ const PROFESSIONAL_NAVIGATION: DashboardNavigation = {
           title: "Dashboard",
           icon: LayoutGrid,
           href: ROUTES.professionalDashboard,
+        },
+        {
+          title: "My profile",
+          icon: UserRound,
+          href: ROUTES.professionalProfile,
         },
         {
           title: "My bookings",
@@ -84,8 +90,16 @@ const PROFESSIONAL_NAVIGATION: DashboardNavigation = {
           href: ROUTES.professionalMembership,
         },
         { title: "Reviews", icon: Star, href: ROUTES.professionalReviews },
-        { title: "Settings", icon: Settings },
-        { title: "Help & Support", icon: CircleHelp, href: ROUTES.contact },
+        {
+          title: "Settings",
+          icon: Settings,
+          href: ROUTES.professionalSettings,
+        },
+        {
+          title: "Help & Support",
+          icon: CircleHelp,
+          href: ROUTES.professionalHelp,
+        },
       ],
     },
   ],

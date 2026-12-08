@@ -49,6 +49,9 @@ export const ROUTES = {
   findCare: "/dashboard/find-care",
   bookings: "/dashboard/bookings",
   messages: "/dashboard/messages",
+  payments: "/dashboard/payments",
+  help: "/dashboard/help",
+  settings: "/dashboard/settings",
   professionalDashboard: "/professional",
   professionalBookings: "/professional/bookings",
   professionalCalendar: "/professional/calendar",
@@ -58,6 +61,9 @@ export const ROUTES = {
   professionalMembershipPayments: "/professional/membership/payments",
   professionalReviews: "/professional/reviews",
   professionalMessages: "/professional/messages",
+  professionalProfile: "/professional/profile",
+  professionalHelp: "/professional/help",
+  professionalSettings: "/professional/settings",
 } as const
 
 export const MAIN_NAV: NavItem[] = [
@@ -95,7 +101,10 @@ export const FOOTER_NAV: NavGroup[] = [
   {
     title: "Contact us",
     items: [
-      { title: siteConfig.contact.email, href: `mailto:${siteConfig.contact.email}` },
+      {
+        title: siteConfig.contact.email,
+        href: `mailto:${siteConfig.contact.email}`,
+      },
       { title: siteConfig.contact.phone, href: siteConfig.contact.phoneHref },
       { title: "Help center", href: ROUTES.contact },
       { title: "Terms and conditions", href: "#" },

@@ -3,9 +3,8 @@
 import { useFormikContext } from "formik"
 
 import { Button } from "@/components/ui/button"
-import { getSavedCard } from "@/features/bookings/data/payment-cards"
 import { formatCareAddress } from "@/features/bookings/lib/summary"
-import { TIME_ZONE } from "@/features/bookings/lib/time-zone"
+import { getLocalTimeZone } from "@/features/bookings/lib/time-zone"
 import { getCategoryLabel } from "@/features/professionals/data/categories"
 import type { Professional } from "@/features/professionals/types"
 import { formatCompactCurrency, formatCurrency } from "@/lib/currency"
@@ -18,11 +17,12 @@ import { BookingPanel } from "./booking-panel"
 
 interface ReviewStepProps {
   professional: Professional
+  paymentLabel: string | null
   onEdit: (step: BookingStep) => void
   disabled: boolean
 }
 
-export function ReviewStep({ professional, onEdit, disabled }: ReviewStepProps) {
+export function ReviewStep({ professional, paymentLabel, onEdit, disabled }: ReviewStepProps) {
   const { values } = useFormikContext<BookingFormValues>()
   const { start, end, price } = summarizeBooking(values, professional)
   const category = getCategoryLabel(professional.category)
@@ -34,7 +34,7 @@ export function ReviewStep({ professional, onEdit, disabled }: ReviewStepProps) 
       title: "Schedule",
       lines: [
         `${formatLongDate(start)} · ${formatTimeRange(start, end)}`,
-        `One-time booking · ${duration} · ${TIME_ZONE.label}`,
+        `One-time booking · ${duration} · ${getLocalTimeZone(start).label}`,
       ],
     },
     {
@@ -51,7 +51,7 @@ export function ReviewStep({ professional, onEdit, disabled }: ReviewStepProps) 
       step: "payment",
       title: "Payment",
       lines: [
-        `${getSavedCard(values.cardId).label} · Total ${formatCurrency(price.total)}`,
+        `${paymentLabel ?? "Card"} · Total ${formatCurrency(price.total)}`,
         `${duration} × ${formatCompactCurrency(price.hourlyRate)} = ${formatCurrency(price.care)} · Service fee ${formatCurrency(price.serviceFee)}`,
       ],
     },

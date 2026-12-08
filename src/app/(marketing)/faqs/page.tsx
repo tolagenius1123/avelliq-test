@@ -19,7 +19,11 @@ export default function FaqsPage() {
       <FaqCategoryNav categories={FAQ_CATEGORIES} />
       <Section className="flex flex-col gap-15">
         {FAQ_CATEGORIES.map((category, index) => (
-          <FaqCategorySection key={category.id} category={category} defaultOpenFirst={index === 0} />
+          <FaqCategorySection
+            key={category.id}
+            category={category}
+            defaultOpenFirst={index === 0}
+          />
         ))}
       </Section>
     </>

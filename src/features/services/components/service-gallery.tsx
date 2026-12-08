@@ -45,6 +45,7 @@ export function ServiceGallery() {
                   <PhotoCard
                     image={detail.thumbnail}
                     alt={detail.thumbnailAlt}
+                    objectPosition={detail.thumbnailPosition}
                     title={detail.label}
                     overlay="strong"
                     sizes="(min-width: 640px) 500px, 85vw"

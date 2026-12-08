@@ -1,6 +1,7 @@
 "use client"
 
 import { ChevronDown, LogOut, Settings } from "lucide-react"
+import Link from "next/link"
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
@@ -11,12 +12,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { ROUTES } from "@/config/site"
 import { useAuthenticatedUser, useLogout } from "@/features/auth/hooks/use-auth-queries"
-import { notifyComingSoon } from "@/lib/coming-soon"
 import { getInitials } from "@/lib/utils"
 
 export function ProfileMenu() {
-  const { displayName: fullName } = useAuthenticatedUser()
+  const { displayName: fullName, role } = useAuthenticatedUser()
+  const settingsHref = role === "PROFESSIONAL" ? ROUTES.professionalSettings : ROUTES.settings
   const { mutate: logout, isPending: isLoggingOut } = useLogout()
 
   return (
@@ -37,7 +39,7 @@ export function ProfileMenu() {
         <ChevronDown aria-hidden="true" strokeWidth={1.5} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-44">
-        <DropdownMenuItem onClick={notifyComingSoon}>
+        <DropdownMenuItem render={<Link href={settingsHref} />}>
           <Settings aria-hidden="true" />
           Settings
         </DropdownMenuItem>

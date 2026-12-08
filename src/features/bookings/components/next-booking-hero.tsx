@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils"
 
 import { describePayment } from "../lib/payment"
 import { bookingDetailsHref } from "../lib/routes"
-import { TIME_ZONE } from "../lib/time-zone"
+import { getLocalTimeZone } from "../lib/time-zone"
 import type { Booking } from "../types"
 import { BookingDateTile } from "./booking-date-tile"
 
@@ -24,7 +24,7 @@ function BookingHeroDetails({ booking }: { booking: Booking }) {
   const facts: { icon: LucideIcon; title: string; detail: string }[] = [
     {
       icon: Clock,
-      title: `${formatTimeRange(start, end)} · ${TIME_ZONE.label}`,
+      title: `${formatTimeRange(start, end)} · ${getLocalTimeZone(start).label}`,
       detail: `${formatHours(price.hours)} · Care for ${care.recipient}`,
     },
     { icon: MapPin, title: "At your home", detail: `${care.address} · ${care.city}` },

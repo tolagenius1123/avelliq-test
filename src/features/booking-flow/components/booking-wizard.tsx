@@ -42,7 +42,10 @@ interface BookingWizardProps {
 }
 
 export function BookingWizard({ professional, today }: BookingWizardProps) {
-  const { formik, step, stepIndex, booking, goToStep, goBack } = useBookingFlow(professional, today)
+  const { formik, step, stepIndex, booking, paymentLabel, goToStep, goBack } = useBookingFlow(
+    professional,
+    today
+  )
   const headingRef = useRef<HTMLHeadingElement>(null)
   const stage = booking ? "confirmed" : step
   const previousStage = useRef<typeof stage>(stage)
@@ -86,7 +89,14 @@ export function BookingWizard({ professional, today }: BookingWizardProps) {
     schedule: <ScheduleStep professional={professional} today={today} />,
     care: <CareStep professional={professional} />,
     payment: <PaymentStep professional={professional} />,
-    review: <ReviewStep professional={professional} onEdit={goToStep} disabled={isSubmitting} />,
+    review: (
+      <ReviewStep
+        professional={professional}
+        paymentLabel={paymentLabel}
+        onEdit={goToStep}
+        disabled={isSubmitting}
+      />
+    ),
   }
 
   return (
@@ -109,7 +119,7 @@ export function BookingWizard({ professional, today }: BookingWizardProps) {
             <StepNavigation
               onBack={stepIndex === 0 ? profileHref(professional.id) : goBack}
               submitLabel={submitLabels[step]}
-              isSubmitting={isSubmitting && step === "review"}
+              isSubmitting={isSubmitting && (step === "payment" || step === "review")}
             />
           </FormikForm>
         </DashboardCard>

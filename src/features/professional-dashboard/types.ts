@@ -1,5 +1,5 @@
 import type { BookingStatus } from "@/features/bookings/types"
-import type { ProfessionalPhoto } from "@/features/professionals/types"
+import type { CareCategorySlug, ProfessionalPhoto } from "@/features/professionals/types"
 
 export interface CareClient {
   id: string
@@ -134,3 +134,53 @@ export interface Review {
   jobReference: string
   reviewedAt: Date
 }
+
+export type ApplicationStatus = "PENDING_REVIEW" | "APPROVED" | "REJECTED"
+
+/** The professional's own listing, as GET /v1/professionals/me/profile returns it. */
+export interface ProfessionalListing {
+  firstName: string
+  lastName: string
+  serviceCategory: CareCategorySlug
+  careType: string | null
+  roleTitle: string
+  hourlyRate: number | null
+  experienceYears: number | null
+  /** Weekday numbers as returned by Date.getDay(), where 0 is Sunday. */
+  availableDays: number[]
+  serviceArea: string
+  headline: string
+  tagline: string
+  about: string
+  likes: string
+  dislikes: string
+  pitch: string
+  applicationStatus: ApplicationStatus
+  isVerified: boolean
+  isBackgroundChecked: boolean
+  completion: {
+    percent: number
+    /** Listed profiles appear in clients' Find Care results. */
+    isListed: boolean
+    nextStep: string | null
+  }
+}
+
+export type ProfessionalListingUpdate = Partial<
+  Pick<
+    ProfessionalListing,
+    | "serviceCategory"
+    | "careType"
+    | "roleTitle"
+    | "hourlyRate"
+    | "experienceYears"
+    | "availableDays"
+    | "serviceArea"
+    | "headline"
+    | "tagline"
+    | "about"
+    | "likes"
+    | "dislikes"
+    | "pitch"
+  >
+>

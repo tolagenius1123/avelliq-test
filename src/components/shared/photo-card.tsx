@@ -15,6 +15,8 @@ interface PhotoCardProps {
   sizes: string
   overlay?: keyof typeof OVERLAY_CLASS
   priority?: boolean
+  /** CSS object-position for the cropped image; defaults to centered. */
+  objectPosition?: string
   className?: string
   titleClassName?: string
 }
@@ -26,6 +28,7 @@ export function PhotoCard({
   sizes,
   overlay,
   priority = false,
+  objectPosition,
   className,
   titleClassName,
 }: PhotoCardProps) {
@@ -39,6 +42,7 @@ export function PhotoCard({
         priority={priority}
         placeholder="blur"
         className="object-cover"
+        style={objectPosition ? { objectPosition } : undefined}
       />
       {overlay && (
         <div aria-hidden="true" className={cn("absolute inset-0", OVERLAY_CLASS[overlay])} />

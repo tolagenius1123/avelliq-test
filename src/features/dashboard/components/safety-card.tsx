@@ -19,7 +19,9 @@ export function SafetyCard({ className }: { className?: string }) {
       <CircleCheckBig aria-hidden="true" strokeWidth={1.5} className="size-5.5" />
       <div className="flex max-w-60 flex-col gap-3">
         <h2 className="font-heading text-lg leading-[1.2] font-medium">Your safety comes first</h2>
-        <p className="leading-[1.3]">Keep conversations and bookings on Avelliq for peace of mind.</p>
+        <p className="leading-[1.3]">
+          Keep conversations and bookings on Avelliq for peace of mind.
+        </p>
       </div>
       <Link
         href={ROUTES.trustSafety}

@@ -46,10 +46,19 @@ export function SubscriptionDetailsCard({
       <div className="flex flex-col gap-5 px-(--card-spacing)">
         <DetailList
           rows={[
-            { label: "Current plan", value: getMembershipPlan(planId).shortName },
-            { label: "Subscription status", value: status === "active" ? "Active" : "Cancelled" },
+            {
+              label: "Current plan",
+              value: getMembershipPlan(planId).shortName,
+            },
+            {
+              label: "Subscription status",
+              value: status === "active" ? "Active" : "Cancelled",
+            },
             { label: "Billing frequency", value: billingFrequency },
-            { label: "Next billing date", value: formatMonthDayYear(nextBillingDate) },
+            {
+              label: "Next billing date",
+              value: formatMonthDayYear(nextBillingDate),
+            },
             { label: "Payment method", value: describeCard(paymentMethod) },
           ]}
         />

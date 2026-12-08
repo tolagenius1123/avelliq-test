@@ -4,7 +4,7 @@ import { Separator } from "@/components/ui/separator"
 import { DashboardCard } from "@/features/dashboard/components/dashboard-card"
 import { ProfessionalPortrait } from "@/features/professionals/components/professional-portrait"
 import { getCategoryLabel } from "@/features/professionals/data/categories"
-import { formatRating } from "@/features/professionals/lib/format"
+import { formatReviewSummary } from "@/features/professionals/lib/format"
 import { formatCompactCurrency, formatCurrency } from "@/lib/currency"
 import { formatHours, formatTimeRange, formatWeekdayDate } from "@/lib/date"
 
@@ -22,7 +22,7 @@ function SummaryDivider() {
 
 export function BookingSummary({ title, summary, note }: BookingSummaryProps) {
   const { professional, location, start, end, price } = summary
-  const { name, role, category, rating, reviewCount } = professional
+  const { name, role, category } = professional
   const duration = formatHours(price.hours)
 
   const appointment: { icon: LucideIcon; text: string }[] = [
@@ -51,9 +51,7 @@ export function BookingSummary({ title, summary, note }: BookingSummaryProps) {
             <p>
               {role} · {getCategoryLabel(category)}
             </p>
-            <p>
-              {formatRating(rating)} / 5 · {reviewCount} reviews
-            </p>
+            <p>{formatReviewSummary(professional)}</p>
           </div>
         </div>
         <SummaryDivider />

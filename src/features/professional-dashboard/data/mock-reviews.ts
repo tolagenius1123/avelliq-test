@@ -4,7 +4,13 @@ import { summarizeRatings } from "../lib/reviews"
 import type { Review, StarRatingValue } from "../types"
 import { CLIENTS } from "./clients"
 
-const RATING_COUNTS: Record<StarRatingValue, number> = { 5: 98, 4: 18, 3: 4, 2: 2, 1: 2 }
+const RATING_COUNTS: Record<StarRatingValue, number> = {
+  5: 98,
+  4: 18,
+  3: 4,
+  2: 2,
+  1: 2,
+}
 
 export const RATING_SUMMARY = summarizeRatings(RATING_COUNTS)
 

@@ -7,7 +7,7 @@ import {
   BookingStatusBadge,
   type BookingBadgeStatus,
 } from "@/features/bookings/components/booking-status-badge"
-import { TIME_ZONE } from "@/features/bookings/lib/time-zone"
+import { getLocalTimeZone } from "@/features/bookings/lib/time-zone"
 import { formatHours, formatTimeRange, formatWeekdayDate } from "@/lib/date"
 
 import { CONTEXT_ACTION_CLASS } from "./context-panel"
@@ -44,7 +44,7 @@ export function LinkedBookingDetails({
     { icon: Calendar, text: formatWeekdayDate(start) },
     {
       icon: Clock,
-      text: `${formatTimeRange(start, end)} · ${TIME_ZONE.abbreviation} · ${formatHours(hours)}`,
+      text: `${formatTimeRange(start, end)} · ${getLocalTimeZone(start).abbreviation} · ${formatHours(hours)}`,
     },
     { icon: MapPin, text: address },
   ]

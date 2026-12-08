@@ -1,0 +1,69 @@
+import { getCategoryLabel } from "@/features/professionals/data/categories"
+import type { CareCategorySlug } from "@/features/professionals/types"
+import { apiClient } from "@/lib/api/api-client"
+
+import type { Booking, BookingCare, BookingPrice, BookingStatus, CreateBookingInput } from "./types"
+
+interface BookingResponse {
+  id: string
+  status: BookingStatus
+  serviceCategory: CareCategorySlug
+  serviceDetail: string
+  location: string
+  startsAt: string
+  endsAt: string
+  professional: { id: string; fullName: string; firstName: string }
+  care: BookingCare
+  price: BookingPrice
+  paymentLabel: string
+  paidAt: string | null
+}
+
+interface CreateBookingResponse {
+  booking: BookingResponse
+  paymentClientSecret: string | null
+}
+
+const BOOKINGS_PATH = "/v1/bookings"
+
+const toBooking = ({
+  startsAt,
+  endsAt,
+  serviceCategory,
+  professional,
+  paidAt,
+  ...booking
+}: BookingResponse): Booking => ({
+  ...booking,
+  paidAt: paidAt ? new Date(paidAt) : null,
+  service: getCategoryLabel(serviceCategory),
+  start: new Date(startsAt),
+  end: new Date(endsAt),
+  professional: {
+    id: professional.id,
+    name: professional.fullName,
+    shortName: professional.firstName,
+    category: serviceCategory,
+    role: booking.serviceDetail,
+    rating: null,
+    reviewCount: 0,
+  },
+})
+
+export async function listBookings() {
+  const { data } = await apiClient.get<BookingResponse[]>(BOOKINGS_PATH)
+  return data.map(toBooking)
+}
+
+/** Charges the card behind the confirmation token. A client secret means 3D Secure is still needed. */
+export async function createBooking(input: CreateBookingInput) {
+  const { data } = await apiClient.post<CreateBookingResponse>(BOOKINGS_PATH, input)
+  return { booking: toBooking(data.booking), paymentClientSecret: data.paymentClientSecret }
+}
+
+export async function syncBookingPayment(reference: string) {
+  const { data } = await apiClient.post<BookingResponse>(
+    `${BOOKINGS_PATH}/${encodeURIComponent(reference)}/payment/sync`
+  )
+  return toBooking(data)
+}

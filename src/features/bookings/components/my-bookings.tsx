@@ -1,8 +1,9 @@
 "use client"
 
-import { Plus } from "lucide-react"
+import { CloudOff, Plus } from "lucide-react"
 import Link from "next/link"
 
+import { EmptyResults } from "@/components/shared/empty-results"
 import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ROUTES } from "@/config/site"
@@ -16,7 +17,7 @@ import { NextBookingHero } from "./next-booking-hero"
 import { WeekOverviewCard } from "./week-overview-card"
 
 export function MyBookings() {
-  const data = useBookings()
+  const { data, isError, refetch } = useBookings()
 
   return (
     <>
@@ -33,7 +34,15 @@ export function MyBookings() {
           </Link>
         }
       />
-      {data ? (
+      {isError ? (
+        <EmptyResults
+          icon={CloudOff}
+          title="We couldn't load your bookings"
+          description="Check your connection and try again."
+          actionLabel="Try again"
+          onReset={() => refetch()}
+        />
+      ) : data ? (
         <>
           <BookingsOverview bookings={data.bookings} upcoming={data.upcoming} />
           <div className="grid grid-cols-1 gap-6 @5xl:grid-cols-[minmax(0,1fr)_360px]">

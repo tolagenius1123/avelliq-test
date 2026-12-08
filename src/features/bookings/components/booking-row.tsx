@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
 
 import { describePayment } from "../lib/payment"
 import { bookingDetailsHref } from "../lib/routes"
-import { TIME_ZONE } from "../lib/time-zone"
+import { getLocalTimeZone } from "../lib/time-zone"
 import type { Booking } from "../types"
 import { BookingDateTile } from "./booking-date-tile"
 import { BookingStatusBadge, type BookingBadgeStatus } from "./booking-status-badge"
@@ -90,7 +90,7 @@ export function BookingRowLayout({
         <div className="flex flex-col gap-1.5">
           <p className="text-base leading-[1.4] text-ink-strong">{formatTimeRange(start, end)}</p>
           <p className="text-muted-foreground">
-            {formatHours(hours)} · {TIME_ZONE.abbreviation} | {city}
+            {formatHours(hours)} · {getLocalTimeZone(start).abbreviation} | {city}
           </p>
         </div>
       </div>

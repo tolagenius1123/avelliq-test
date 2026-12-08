@@ -3,7 +3,7 @@
 import { ChevronLeft, CreditCard } from "lucide-react"
 import Link from "next/link"
 
-import { buttonVariants } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ROUTES } from "@/config/site"
 import { BookingProgress } from "@/features/booking-flow/components/booking-progress"
@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils"
 import { useBookings } from "../hooks/use-bookings"
 import { describePayment } from "../lib/payment"
 import { formatCareAddress } from "../lib/summary"
-import { TIME_ZONE } from "../lib/time-zone"
+import { getLocalTimeZone } from "../lib/time-zone"
 import type { Booking, BookingStatus } from "../types"
 import { BookingStatusBadge } from "./booking-status-badge"
 import { BookingSummary } from "./booking-summary"
@@ -59,7 +59,7 @@ function BookingRecord({ booking }: { booking: Booking }) {
     },
     {
       term: "Date & time",
-      value: `${formatWeekdayDate(start)} · ${formatTimeRange(start, end)} · ${TIME_ZONE.label}`,
+      value: `${formatWeekdayDate(start)} · ${formatTimeRange(start, end)} · ${getLocalTimeZone(start).label}`,
     },
     { term: "Care recipient", value: care.recipient },
     { term: "Care address", value: formatCareAddress(care) },
@@ -124,8 +124,23 @@ function BookingRecord({ booking }: { booking: Booking }) {
 }
 
 export function BookingDetails({ bookingId }: { bookingId: string }) {
-  const data = useBookings()
+  const { data, isError, refetch } = useBookings()
   const booking = data?.bookings.find(({ id }) => id === bookingId)
+
+  if (isError) {
+    return (
+      <DashboardPageHeader
+        eyebrow={<BackToBookings />}
+        title="We couldn't load this booking"
+        description="Check your connection and try again."
+        action={
+          <Button variant="outline-primary" size="pill-lg" onClick={() => refetch()}>
+            Try again
+          </Button>
+        }
+      />
+    )
+  }
 
   if (!data) {
     return (

@@ -12,7 +12,6 @@ import {
   DEFAULT_FILTERS,
   EXPERIENCE_BANDS,
   HOURLY_RATE,
-  TOP_RATING,
   TRUST_REQUIREMENTS,
 } from "../data/options"
 import { useSyncedDraft } from "../hooks/use-synced-draft"
@@ -20,7 +19,7 @@ import type { CareFilters } from "../types"
 import { FilterCheckboxGroup } from "./filter-checkbox-group"
 
 const THUMB_LABELS = ["Minimum hourly rate", "Maximum hourly rate"]
-const TOP_RATED_OPTION = { value: "top-rated", label: `${TOP_RATING} stars & above` }
+const formatRateLimit = (rate: number) => `$${rate}${rate === HOURLY_RATE.max ? "+" : ""}/hr`
 
 interface CareFiltersFormProps {
   category: CareCategorySlug
@@ -81,8 +80,8 @@ export function CareFiltersForm({ category, filters, onApply }: CareFiltersFormP
           className="px-px **:data-[slot=slider-thumb]:size-4 **:data-[slot=slider-thumb]:bg-primary **:data-[slot=slider-track]:bg-mint"
         />
         <p className="flex justify-between font-inter text-xs font-semibold text-ink-strong">
-          <span>${minRate}/hr</span>
-          <span>${maxRate}/hr</span>
+          <span>{formatRateLimit(minRate)}</span>
+          <span>{formatRateLimit(maxRate)}</span>
         </p>
       </fieldset>
 
@@ -102,13 +101,6 @@ export function CareFiltersForm({ category, filters, onApply }: CareFiltersFormP
         onChange={(next) => updateDraft({ trust: next })}
       />
 
-      <Separator className="bg-stroke/50" />
-      <FilterCheckboxGroup
-        legend="Minimum rating"
-        options={[TOP_RATED_OPTION]}
-        selected={draft.topRatedOnly ? [TOP_RATED_OPTION.value] : []}
-        onChange={(next) => updateDraft({ topRatedOnly: next.length > 0 })}
-      />
 
       <Button type="submit" className="h-11 rounded-[4px] text-base font-normal @5xl:h-10">
         Apply filters

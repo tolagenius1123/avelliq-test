@@ -1,15 +1,16 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { keepPreviousData, useQuery } from "@tanstack/react-query"
+import { useState } from "react"
 
 import { DEFAULT_CARE_CATEGORY } from "@/features/professionals/data/categories"
-import { PROFESSIONALS } from "@/features/professionals/data/professionals"
 import type { CareCategorySlug } from "@/features/professionals/types"
-import { paginate } from "@/lib/pagination"
 
-import { DEFAULT_CRITERIA, DEFAULT_FILTERS, PAGE_SIZE } from "../data/options"
-import { searchProfessionals } from "../lib/search-professionals"
+import { searchProfessionals } from "../api"
+import { DEFAULT_CRITERIA, DEFAULT_FILTERS } from "../data/options"
+import { toSearchParams } from "../lib/search-params"
 import type { CareCriteria, CareFilters, CareSearch, SortOrder } from "../types"
+import { findCareKeys } from "./find-care-keys"
 
 const INITIAL_SEARCH: Omit<CareSearch, "category"> = {
   criteria: DEFAULT_CRITERIA,
@@ -20,9 +21,14 @@ const INITIAL_SEARCH: Omit<CareSearch, "category"> = {
 
 export function useCareSearch(initialCategory: CareCategorySlug = DEFAULT_CARE_CATEGORY) {
   const [search, setSearch] = useState<CareSearch>({ ...INITIAL_SEARCH, category: initialCategory })
-  const { category, criteria, filters, sort, page } = search
+  const { category, criteria, filters, sort } = search
+  const params = toSearchParams(search)
 
-  const matches = useMemo(() => searchProfessionals(PROFESSIONALS, search), [search])
+  const results = useQuery({
+    queryKey: findCareKeys.search(params),
+    queryFn: () => searchProfessionals(params),
+    placeholderData: keepPreviousData,
+  })
 
   const update = (changes: Partial<CareSearch>) =>
     setSearch((current) => ({ ...current, page: 1, ...changes }))
@@ -32,9 +38,13 @@ export function useCareSearch(initialCategory: CareCategorySlug = DEFAULT_CARE_C
     criteria,
     filters,
     sort,
-    results: paginate(matches, page, PAGE_SIZE),
+    results,
     setCategory: (slug: CareCategorySlug) =>
-      update({ category: slug, filters: { ...filters, careTypes: [] } }),
+      update({
+        category: slug,
+        criteria: { ...criteria, area: DEFAULT_CRITERIA.area },
+        filters: { ...filters, careTypes: [] },
+      }),
     setCriteria: (next: CareCriteria) => update({ criteria: next }),
     setFilters: (next: CareFilters) => update({ filters: next }),
     setSort: (next: SortOrder) => update({ sort: next }),

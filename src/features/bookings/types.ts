@@ -20,9 +20,15 @@ export interface BookingCare {
   notes: string
 }
 
+export type BookingProfessional = Pick<
+  Professional,
+  "id" | "name" | "shortName" | "category" | "role" | "rating" | "reviewCount" | "photo"
+>
+
 export interface Booking {
+  /** The booking reference, e.g. "AV-261208-7KQ2". */
   id: string
-  professional: Professional
+  professional: BookingProfessional
   service: string
   serviceDetail: string
   location: string
@@ -32,12 +38,14 @@ export interface Booking {
   care: BookingCare
   price: BookingPrice
   paymentLabel: string
+  paidAt: Date | null
 }
 
-export interface PaymentCard {
-  id: string
-  label: string
-  holder: string
-  maskedNumber: string
-  expires: string
+export interface CreateBookingInput {
+  professionalId: string
+  startsAt: string
+  endsAt: string
+  timeZone: string
+  care: BookingCare
+  confirmationTokenId: string
 }

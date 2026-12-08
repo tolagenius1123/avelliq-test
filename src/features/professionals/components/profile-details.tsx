@@ -1,6 +1,7 @@
 import { MapPin } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
+import type { ReactNode } from "react"
 
 import checkCircleIcon from "@/assets/icons/check-circle.svg"
 import { buttonVariants } from "@/components/ui/button"
@@ -8,12 +9,7 @@ import { conversationHref } from "@/features/messages/lib/routes"
 import { cn } from "@/lib/utils"
 
 import { getCategoryLabel } from "../data/categories"
-import {
-  describeProfessional,
-  formatDistance,
-  formatExperience,
-  formatRating,
-} from "../lib/format"
+import { describeProfessional, formatExperience, formatLocation, formatRating } from "../lib/format"
 import { bookingHref } from "../lib/routes"
 import type { Professional } from "../types"
 import { ProfessionalPortrait } from "./professional-portrait"
@@ -26,14 +22,18 @@ import { ProfileSectionTitle } from "./profile-section-title"
 
 const CTA_CLASS = "h-11 flex-1 rounded-full px-4 text-sm @lg:h-9 @lg:flex-none @lg:text-xs"
 
-export function ProfileDetails({ professional }: { professional: Professional }) {
+interface ProfileDetailsProps {
+  professional: Professional
+  /** Replaces the client actions, e.g. when professionals preview their own profile. */
+  actions?: ReactNode
+}
+
+export function ProfileDetails({ professional, actions }: ProfileDetailsProps) {
   const {
     name,
     shortName,
     role,
     category,
-    area,
-    distanceMiles,
     hourlyRate,
     experienceYears,
     rating,
@@ -45,7 +45,12 @@ export function ProfileDetails({ professional }: { professional: Professional })
   const stats = [
     { value: `$${hourlyRate}`, label: "per hour" },
     { value: formatExperience(experienceYears), label: "experience" },
-    { value: `${formatRating(rating)} / 5`, label: `${reviewCount} reviews` },
+    rating === null
+      ? { value: "New", label: "No reviews yet" }
+      : {
+          value: `${formatRating(rating)} / 5`,
+          label: `${reviewCount} reviews`,
+        },
   ]
 
   return (
@@ -81,23 +86,29 @@ export function ProfileDetails({ professional }: { professional: Professional })
               {profile && (
                 <div className="flex flex-col gap-1.5 font-inter text-sm leading-[1.2] text-ink">
                   <p>{profile.headline}</p>
-                  <p>{profile.tagline}</p>
+                  {profile.tagline && <p>{profile.tagline}</p>}
                 </div>
               )}
             </div>
             <div className="flex shrink-0 gap-2.5">
-              <Link
-                href={conversationHref(professional.id)}
-                className={cn(buttonVariants({ variant: "outline-primary" }), CTA_CLASS)}
-              >
-                Message {shortName}
-              </Link>
-              <Link
-                href={bookingHref(professional.id)}
-                className={cn(buttonVariants(), CTA_CLASS)}
-              >
-                Book Now
-              </Link>
+              {actions === undefined ? (
+                <>
+                  <Link
+                    href={conversationHref(professional.id)}
+                    className={cn(buttonVariants({ variant: "outline-primary" }), CTA_CLASS)}
+                  >
+                    Message {shortName}
+                  </Link>
+                  <Link
+                    href={bookingHref(professional.id)}
+                    className={cn(buttonVariants(), CTA_CLASS)}
+                  >
+                    Book Now
+                  </Link>
+                </>
+              ) : (
+                actions
+              )}
             </div>
           </div>
 
@@ -107,7 +118,7 @@ export function ProfileDetails({ professional }: { professional: Professional })
             </p>
             <p className="flex items-center gap-2 text-sm leading-[1.3] text-ink-strong">
               <MapPin aria-hidden="true" strokeWidth={1.5} className="size-4.5 shrink-0" />
-              {area} · {formatDistance(distanceMiles)} away
+              {formatLocation(professional, " away")}
             </p>
           </div>
 
@@ -118,14 +129,14 @@ export function ProfileDetails({ professional }: { professional: Professional })
 
         {profile && (
           <>
-            <ProfileInterests interests={profile.interests} />
-            <ProfileGallery images={profile.gallery} />
+            {profile.interests.length > 0 && <ProfileInterests interests={profile.interests} />}
+            {profile.gallery.length > 0 && <ProfileGallery images={profile.gallery} />}
             <ProfileHighlights profile={profile} />
           </>
         )}
 
         <ProfileQualifications isVerified={isVerified} />
-        {profile && <ProfileReviews reviews={profile.reviews} />}
+        {profile && profile.reviews.length > 0 && <ProfileReviews reviews={profile.reviews} />}
 
         <section className="flex flex-col gap-2 rounded-[12px] bg-background px-4 py-3">
           <ProfileSectionTitle>A little clarity, more peace of mind</ProfileSectionTitle>

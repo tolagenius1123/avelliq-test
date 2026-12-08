@@ -23,6 +23,7 @@ export const SERVICES: ServiceCategory[] = [
     ctaLabel: "Explore Childcare",
     image: childcareImage,
     imageAlt: "A caregiver reading a book with a toddler",
+    imagePosition: "center 15%",
   },
   {
     slug: "housekeeping",
@@ -32,6 +33,7 @@ export const SERVICES: ServiceCategory[] = [
     ctaLabel: "Explore Housekeeping",
     image: housekeepingImage,
     imageAlt: "A smiling housekeeper holding cleaning supplies",
+    imagePosition: "center 10%",
   },
   {
     slug: "house-sitters",

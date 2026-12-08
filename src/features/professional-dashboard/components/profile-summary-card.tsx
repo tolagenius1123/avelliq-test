@@ -4,17 +4,24 @@ import { BadgeCheck, Star } from "lucide-react"
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import Link from "next/link"
+
+import { buttonVariants } from "@/components/ui/button"
 import { DashboardCard } from "@/features/dashboard/components/dashboard-card"
 import { useAuthenticatedUser } from "@/features/auth/hooks/use-auth-queries"
-import { notifyComingSoon } from "@/lib/coming-soon"
-import { getInitials } from "@/lib/utils"
+import { ROUTES } from "@/config/site"
+import { getCategoryLabel } from "@/features/professionals/data/categories"
+import { cn, getInitials } from "@/lib/utils"
 
 import { PROFESSIONAL_PROFILE } from "../data/mock-dashboard"
+import { useMyListing } from "../hooks/use-my-listing"
 
 export function ProfileSummaryCard() {
   const { displayName } = useAuthenticatedUser()
-  const { role, rating, reviewCount, isVerified } = PROFESSIONAL_PROFILE
+  const { data: listing } = useMyListing()
+  const { rating, reviewCount } = PROFESSIONAL_PROFILE
+  const role = listing && (listing.roleTitle || getCategoryLabel(listing.serviceCategory))
+  const isVerified = listing?.isVerified ?? false
 
   return (
     <DashboardCard className="gap-5 rounded-[16px] px-5 py-6">
@@ -48,9 +55,12 @@ export function ProfileSummaryCard() {
           </dd>
         </dl>
       </div>
-      <Button size="pill" className="h-10 font-normal" onClick={notifyComingSoon}>
+      <Link
+        href={ROUTES.professionalProfile}
+        className={cn(buttonVariants({ size: "pill" }), "h-10 font-normal")}
+      >
         View Profile
-      </Button>
+      </Link>
     </DashboardCard>
   )
 }

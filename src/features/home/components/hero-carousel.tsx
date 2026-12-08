@@ -27,6 +27,7 @@ export function HeroCarousel() {
             <PhotoCard
               image={slide.image}
               alt={slide.alt}
+              objectPosition={slide.objectPosition}
               overlay="strong"
               priority={index === 0}
               sizes="(min-width: 640px) 500px, 90vw"

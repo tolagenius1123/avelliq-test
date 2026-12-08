@@ -49,9 +49,7 @@ export function CareRequestRow({ request, onViewDetails }: CareRequestRowProps) 
 
       <div className={DIVIDED_CELL_CLASS}>
         <div className="flex flex-col gap-0.5">
-          <p className="text-base leading-[1.4] text-ink-strong">
-            {formatCurrency(hourlyRate)}/hr
-          </p>
+          <p className="text-base leading-[1.4] text-ink-strong">{formatCurrency(hourlyRate)}/hr</p>
           <p className="text-xs text-muted-foreground">
             Est. {formatCurrency(getEstimatedTotal(request))}
           </p>

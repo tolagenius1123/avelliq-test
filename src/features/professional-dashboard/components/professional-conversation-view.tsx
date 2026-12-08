@@ -94,7 +94,9 @@ interface ProfessionalConversationViewProps {
   conversationId?: string
 }
 
-export function ProfessionalConversationView({ conversationId }: ProfessionalConversationViewProps) {
+export function ProfessionalConversationView({
+  conversationId,
+}: ProfessionalConversationViewProps) {
   const data = useClientConversations()
 
   useEffect(() => {

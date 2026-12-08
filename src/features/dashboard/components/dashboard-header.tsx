@@ -8,14 +8,15 @@ import { SidebarTrigger, useSidebar } from "@/components/ui/sidebar"
 import { notifyComingSoon } from "@/lib/coming-soon"
 import { cn } from "@/lib/utils"
 
-import { CURRENT_USER } from "../data/mock"
+import { useDashboardHeader } from "../hooks/use-dashboard-queries"
 import { CurrentPlaceAndDate } from "./current-place-and-date"
 import { DashboardSearch } from "./dashboard-search"
 import { ProfileMenu } from "./profile-menu"
 
 export function DashboardHeader() {
   const { state } = useSidebar()
-  const { unreadNotifications } = CURRENT_USER
+  const { data } = useDashboardHeader()
+  const unreadNotifications = data?.unreadNotifications ?? 0
   const notificationsLabel = unreadNotifications
     ? `Notifications, ${unreadNotifications} unread`
     : "Notifications"

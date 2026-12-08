@@ -58,10 +58,12 @@ export interface Professional {
   role: string
   hourlyRate: number
   experienceYears: number
-  rating: number
+  /** Null until the professional has reviews. */
+  rating: number | null
   reviewCount: number
   area: string
-  distanceMiles: number
+  /** Null when the client's location is unknown. */
+  distanceMiles: number | null
   isVerified: boolean
   isBackgroundChecked: boolean
   /** Weekday numbers as returned by Date.getDay(), where 0 is Sunday. */

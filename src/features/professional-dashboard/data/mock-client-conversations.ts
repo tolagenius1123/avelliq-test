@@ -35,7 +35,10 @@ const CONVERSATION_TEMPLATES: ConversationTemplate[] = [
       {
         sender: "client",
         time: "10:19",
-        file: { name: "Jamie-care-notes.pdf", description: "Shared care notes" },
+        file: {
+          name: "Jamie-care-notes.pdf",
+          description: "Shared care notes",
+        },
       },
       {
         sender: "client",

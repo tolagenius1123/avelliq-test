@@ -5,8 +5,8 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { WeekCardShell } from "@/features/bookings/components/week-card-shell"
-import { useBookings } from "@/features/bookings/hooks/use-bookings"
-import type { Booking } from "@/features/bookings/types"
+import { getCategoryLabel } from "@/features/professionals/data/categories"
+import { useNow } from "@/hooks/use-now"
 import {
   DAYS_PER_WEEK,
   addDays,
@@ -20,6 +20,8 @@ import {
 } from "@/lib/date"
 import { cn } from "@/lib/utils"
 
+import { useWeekSchedule } from "../hooks/use-dashboard-queries"
+import type { BookingSummary } from "../types"
 
 interface WeekDaysProps {
   days: Date[]
@@ -63,7 +65,7 @@ function WeekDays({ days, selected, today, onSelect }: WeekDaysProps) {
 interface DayAgendaProps {
   day: Date
   today: Date
-  bookings: Booking[]
+  bookings: BookingSummary[]
 }
 
 function DayAgenda({ day, today, bookings }: DayAgendaProps) {
@@ -75,12 +77,12 @@ function DayAgenda({ day, today, bookings }: DayAgendaProps) {
 
   return (
     <ul className="flex flex-col gap-3">
-      {dayBookings.map(({ id, service, professional, start }) => (
+      {dayBookings.map(({ id, serviceCategory, professional, start }) => (
         <li key={id} className="flex items-center justify-between gap-3 leading-[1.3]">
           <div className="flex flex-col gap-1 border-l-3 border-primary pl-3">
             <p className="text-primary">{formatRelativeDay(day, today)}</p>
             <p className="text-muted-foreground">
-              {service} with {professional.shortName}
+              {getCategoryLabel(serviceCategory)} with {professional.firstName}
             </p>
           </div>
           <time
@@ -96,23 +98,29 @@ function DayAgenda({ day, today, bookings }: DayAgendaProps) {
 }
 
 export function WeekCard({ className }: { className?: string }) {
-  const data = useBookings()
+  const now = useNow()
   const [selectedDay, setSelectedDay] = useState<Date | null>(null)
+  const selected = selectedDay ?? now
+  const days = selected ? getWeekDays(selected) : undefined
+  const { data: bookings, isError } = useWeekSchedule(days?.[0])
 
-  if (!data) {
+  if (!now || !selected || !days || (!bookings && !isError)) {
     return <Skeleton className={cn("h-63.25 rounded-[12px] bg-white", className)} />
   }
 
-  const { now, scheduled } = data
-  const selected = selectedDay ?? now
-  const days = getWeekDays(selected)
   const shiftWeek = (weeks: number) => setSelectedDay(addDays(selected, weeks * DAYS_PER_WEEK))
 
   return (
     <WeekCardShell days={days} onShiftWeek={shiftWeek} className={className}>
       <WeekDays days={days} selected={selected} today={now} onSelect={setSelectedDay} />
       <div aria-live="polite">
-        <DayAgenda day={selected} today={now} bookings={scheduled} />
+        {isError ? (
+          <p className="py-2.5 leading-[1.3] text-muted-foreground">
+            We couldn&apos;t load this week&apos;s bookings.
+          </p>
+        ) : (
+          <DayAgenda day={selected} today={now} bookings={bookings ?? []} />
+        )}
       </div>
     </WeekCardShell>
   )

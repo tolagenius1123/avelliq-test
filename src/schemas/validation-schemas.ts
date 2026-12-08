@@ -1,6 +1,10 @@
 import * as yup from "yup"
 
-import { AVAILABILITY_OPTIONS, EXPERIENCE_OPTIONS, US_STATE_OPTIONS } from "@/features/auth/data/options"
+import {
+  AVAILABILITY_OPTIONS,
+  EXPERIENCE_OPTIONS,
+  US_STATE_OPTIONS,
+} from "@/features/auth/data/options"
 import type { ProfessionalSignUpStep } from "@/features/auth/types"
 import type { BookingStep } from "@/features/booking-flow/types"
 import {
@@ -8,10 +12,11 @@ import {
   NUMBER_OF_CHILDREN_OPTIONS,
   TIME_OF_DAY_OPTIONS,
 } from "@/features/care-request/data/options"
+import { CARE_CATEGORIES, getCareTypes } from "@/features/professionals/data/categories"
+import type { CareCategorySlug } from "@/features/professionals/types"
 import { SERVICE_OPTIONS } from "@/features/services/data/service-options"
 import { optionValues } from "@/lib/options"
 import {
-  CARD_SECURITY_CODE_PATTERN,
   PHONE_PATTERN,
   VERIFICATION_CODE_LENGTH,
   VERIFICATION_CODE_PATTERN,
@@ -98,7 +103,9 @@ const professionalAccountSchema = yup.object({
 })
 
 const professionalVerifySchema = yup.object({
-  verificationCode: requiredText(`Enter the ${VERIFICATION_CODE_LENGTH} digit code from your email.`).matches(
+  verificationCode: requiredText(
+    `Enter the ${VERIFICATION_CODE_LENGTH} digit code from your email.`
+  ).matches(
     VERIFICATION_CODE_PATTERN,
     `Enter the ${VERIFICATION_CODE_LENGTH} digit code from your email.`
   ),
@@ -121,10 +128,7 @@ const professionalPersonalSchema = yup.object({
 })
 
 const professionalDetailsSchema = yup.object({
-  serviceCategory: oneOfOptions(
-    optionValues(SERVICE_OPTIONS),
-    "Select a service category."
-  ),
+  serviceCategory: oneOfOptions(optionValues(SERVICE_OPTIONS), "Select a service category."),
   yearsOfExperience: oneOfOptions(optionValues(EXPERIENCE_OPTIONS), "Select your experience."),
   availability: oneOfOptions(optionValues(AVAILABILITY_OPTIONS), "Select your availability."),
   certifications: yup.string().trim().max(300, "Keep this under 300 characters.").default(""),
@@ -166,7 +170,11 @@ export const careRequestValidationSchema = yup.object({
     .array(yup.string().required().oneOf(optionValues(TIME_OF_DAY_OPTIONS)))
     .min(1, "Select at least one time of day.")
     .required(),
-  specialRequirements: yup.string().trim().max(1000, "Keep this under 1000 characters.").default(""),
+  specialRequirements: yup
+    .string()
+    .trim()
+    .max(1000, "Keep this under 1000 characters.")
+    .default(""),
 })
 
 const scheduleDate = yup
@@ -224,33 +232,16 @@ const bookingCareSchema = yup.object({
   notes: yup.string().trim().max(500, "Keep this under 500 characters.").default(""),
 })
 
-const bookingPaymentSchema = yup.object({
-  cardId: yup.string().required("Choose a card."),
-  securityCode: requiredText("Security code is required.").matches(
-    CARD_SECURITY_CODE_PATTERN,
-    "Enter the 3 or 4 digit code."
-  ),
-  billingSameAsCare: yup.boolean().default(true),
-  billingAddress: yup
-    .string()
-    .trim()
-    .default("")
-    .when("billingSameAsCare", {
-      is: false,
-      then: (schema) => schema.required("Billing address is required."),
-    }),
-})
-
 export const BOOKING_SCHEMAS = {
   schedule: bookingScheduleSchema,
   care: bookingCareSchema,
-  payment: bookingPaymentSchema,
+  payment: yup.object({}),
   review: yup.object({}),
 } satisfies Record<BookingStep, yup.AnyObjectSchema>
 
+/** Card details are collected by Stripe's payment form, outside Formik. */
 export type BookingFormValues = yup.InferType<typeof bookingScheduleSchema> &
-  yup.InferType<typeof bookingCareSchema> &
-  yup.InferType<typeof bookingPaymentSchema>
+  yup.InferType<typeof bookingCareSchema>
 
 export type LoginFormValues = yup.InferType<typeof loginValidationSchema>
 export type ClientSignUpFormValues = yup.InferType<typeof clientSignUpValidationSchema>
@@ -260,6 +251,51 @@ export type ProfessionalSignUpFormValues = yup.InferType<typeof professionalAcco
   yup.InferType<typeof professionalVerifySchema> &
   yup.InferType<typeof professionalPersonalSchema> &
   yup.InferType<typeof professionalDetailsSchema>
+
+const optionalText = (max: number) =>
+  yup.string().trim().max(max, `Keep this under ${max} characters.`).default("")
+
+/** A blank field or a whole number in [min, max]; inputs hold strings until the form is sent. */
+const optionalWholeNumber = (min: number, max: number, message: string) =>
+  yup
+    .string()
+    .trim()
+    .default("")
+    .test("whole-number", message, (value) => {
+      if (!value) return true
+      const number = Number(value)
+      return Number.isInteger(number) && number >= min && number <= max
+    })
+
+/** A profile can be saved part-filled; the server decides when it is complete enough to list. */
+export const professionalListingValidationSchema = yup.object({
+  serviceCategory: oneOfOptions(
+    CARE_CATEGORIES.map(({ slug }) => slug),
+    "Select a service category."
+  ),
+  careType: yup
+    .string()
+    .default("")
+    .test("in-category", "Choose a care type from your service category.", function (value) {
+      const category = this.parent.serviceCategory as CareCategorySlug
+      return !value || getCareTypes(category).includes(value)
+    }),
+  roleTitle: optionalText(60),
+  hourlyRate: optionalWholeNumber(5, 500, "Enter a whole dollar amount from $5 to $500."),
+  experienceYears: optionalWholeNumber(0, 60, "Enter a whole number of years, up to 60."),
+  availableDays: yup.array(yup.string().required()).default([]),
+  serviceArea: optionalText(100),
+  headline: optionalText(120),
+  tagline: optionalText(160),
+  about: optionalText(1500),
+  likes: optionalText(500),
+  dislikes: optionalText(500),
+  pitch: optionalText(1000),
+})
+
+export type ProfessionalListingFormValues = yup.InferType<
+  typeof professionalListingValidationSchema
+>
 
 export type CareRequestFormValues = yup.InferType<typeof careRequestValidationSchema>
 export type BlockTimeFormValues = yup.InferType<typeof blockTimeValidationSchema>
@@ -326,3 +362,15 @@ export const BLOCK_TIME_INITIAL_VALUES: BlockTimeFormValues = {
   startTime: "",
   endTime: "",
 }
+
+export const REVIEW_REPLY_MAX_LENGTH = 500
+
+export const reviewReplyValidationSchema = yup.object({
+  reply: yup
+    .string()
+    .trim()
+    .required("Write a response before posting.")
+    .max(REVIEW_REPLY_MAX_LENGTH, `Keep this under ${REVIEW_REPLY_MAX_LENGTH} characters.`),
+})
+
+export type ReviewReplyFormValues = yup.InferType<typeof reviewReplyValidationSchema>

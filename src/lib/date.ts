@@ -34,6 +34,7 @@ const longWeekdayMonthDayFormat = new Intl.DateTimeFormat(LOCALE, {
 const monthFormat = new Intl.DateTimeFormat(LOCALE, { month: "short" })
 const weekdayInitialFormat = new Intl.DateTimeFormat(LOCALE, { weekday: "narrow" })
 const timeFormat = new Intl.DateTimeFormat(LOCALE, { timeStyle: "short" })
+const shortDateFormat = new Intl.DateTimeFormat(LOCALE, { dateStyle: "medium" })
 
 const formatCompactRange = (format: Intl.DateTimeFormat, start: Date, end: Date) =>
   format.formatRange(start, end).replace(/\s*–\s*/g, "–")
@@ -49,6 +50,8 @@ export const formatWeekdayMonthDay = (date: Date) => weekdayMonthDayFormat.forma
 export const formatWeekdayDate = (date: Date) => weekdayDateFormat.format(date)
 export const formatWeekdayInitial = (date: Date) => weekdayInitialFormat.format(date)
 export const formatTime = (date: Date) => timeFormat.format(date)
+export const formatShortDate = (date: Date) => shortDateFormat.format(date)
+export const formatDateTime = (date: Date) => `${formatShortDate(date)} · ${formatTime(date)}`
 
 export const formatDateRange = (start: Date, end: Date) =>
   formatCompactRange(monthDayYearFormat, start, end)

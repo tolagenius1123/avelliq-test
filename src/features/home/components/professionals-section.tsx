@@ -29,7 +29,7 @@ export function ProfessionalsSection() {
       </div>
 
       <Reveal as="ul" stagger={0.15} className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        {PROFESSIONAL_BENEFITS.map(({ title, description, image, alt, imagePosition }) => (
+        {PROFESSIONAL_BENEFITS.map(({ title, description, image, alt, imagePosition, objectPosition }) => (
           <li
             key={title}
             className={cn(
@@ -45,6 +45,7 @@ export function ProfessionalsSection() {
                 sizes="(min-width: 1024px) 33vw, 100vw"
                 placeholder="blur"
                 className="object-cover"
+                style={objectPosition ? { objectPosition } : undefined}
               />
             </ImageReveal>
             <div className="flex min-h-45.75 flex-col gap-2 rounded-[8px] border-[0.5px] border-sand p-4">

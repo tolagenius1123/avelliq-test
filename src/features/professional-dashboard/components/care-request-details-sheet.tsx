@@ -1,6 +1,14 @@
 "use client"
 
-import { BadgeCheck, CalendarDays, Clock, MapPin, UsersRound, X, type LucideIcon } from "lucide-react"
+import {
+  BadgeCheck,
+  CalendarDays,
+  Clock,
+  MapPin,
+  UsersRound,
+  X,
+  type LucideIcon,
+} from "lucide-react"
 import Link from "next/link"
 import type { ReactNode } from "react"
 import { toast } from "sonner"

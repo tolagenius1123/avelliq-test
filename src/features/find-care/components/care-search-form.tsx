@@ -7,18 +7,23 @@ import { PillSearchInput } from "@/components/form/pill-search-input"
 import { PillSelect } from "@/components/form/pill-select"
 import { Button } from "@/components/ui/button"
 
-import { AREA_OPTIONS } from "../data/options"
+import type { CareCategorySlug } from "@/features/professionals/types"
+
+import { toAreaOptions } from "../data/options"
+import { useServiceAreas } from "../hooks/use-professional-listing"
 import { useSyncedDraft } from "../hooks/use-synced-draft"
 import type { CareCriteria } from "../types"
 import { CareDatePicker } from "./care-date-picker"
 
 interface CareSearchFormProps {
+  category: CareCategorySlug
   criteria: CareCriteria
   onSearch: (criteria: CareCriteria) => void
 }
 
-export function CareSearchForm({ criteria, onSearch }: CareSearchFormProps) {
+export function CareSearchForm({ category, criteria, onSearch }: CareSearchFormProps) {
   const { draft, updateDraft } = useSyncedDraft(criteria)
+  const { data: areas } = useServiceAreas(category)
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -42,7 +47,7 @@ export function CareSearchForm({ criteria, onSearch }: CareSearchFormProps) {
       <PillSelect
         aria-label="Location"
         startIcon={MapPin}
-        options={AREA_OPTIONS}
+        options={toAreaOptions(areas)}
         value={draft.area}
         onValueChange={(area) => updateDraft({ area })}
       />

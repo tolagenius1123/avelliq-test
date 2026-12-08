@@ -14,7 +14,7 @@ const HIGHLIGHTS: { key: HighlightKey; title: string; icon: LucideIcon }[] = [
 export function ProfileHighlights({ profile }: { profile: ProfessionalProfile }) {
   return (
     <ul className="flex flex-col gap-6">
-      {HIGHLIGHTS.map(({ key, title, icon: Icon }) => (
+      {HIGHLIGHTS.filter(({ key }) => profile[key]).map(({ key, title, icon: Icon }) => (
         <li key={key} className="flex gap-4">
           <span className="flex size-13 shrink-0 items-center justify-center rounded-full bg-background text-support">
             <Icon aria-hidden="true" strokeWidth={1.25} className="size-6" />

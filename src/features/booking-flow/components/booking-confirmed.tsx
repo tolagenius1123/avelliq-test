@@ -5,7 +5,7 @@ import { buttonVariants } from "@/components/ui/button"
 import { useAuthenticatedUser } from "@/features/auth/hooks/use-auth-queries"
 import { bookingDetailsHref } from "@/features/bookings/lib/routes"
 import { formatCareAddress } from "@/features/bookings/lib/summary"
-import { TIME_ZONE } from "@/features/bookings/lib/time-zone"
+import { getLocalTimeZone } from "@/features/bookings/lib/time-zone"
 import type { Booking } from "@/features/bookings/types"
 import { DashboardCard } from "@/features/dashboard/components/dashboard-card"
 import { profileHref } from "@/features/professionals/lib/routes"
@@ -53,7 +53,7 @@ export function BookingConfirmed({ booking }: { booking: Booking }) {
         </p>
         <div className="flex flex-col gap-2 @2xl/page:flex-row @2xl/page:items-center @2xl/page:gap-4">
           <p className="text-base leading-[1.4] text-ink-strong @2xl/page:shrink-0">
-            {formatTimeRange(start, end)} · {duration} · {TIME_ZONE.label}
+            {formatTimeRange(start, end)} · {duration} · {getLocalTimeZone(start).label}
           </p>
           <p className="min-w-0 text-sm leading-[1.3] wrap-break-word text-muted-foreground @2xl/page:border-l-[0.5px] @2xl/page:border-stroke @2xl/page:py-1.25 @2xl/page:pl-2.5">
             {formatCareAddress(care)}

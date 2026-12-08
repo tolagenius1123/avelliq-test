@@ -8,9 +8,15 @@ import { cn } from "@/lib/utils"
 
 import "./globals.css"
 
-const montserrat = Montserrat({ subsets: ["latin"], variable: "--font-montserrat" })
+const montserrat = Montserrat({
+  subsets: ["latin"],
+  variable: "--font-montserrat",
+})
 
-const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair" })
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  variable: "--font-playfair",
+})
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter-family" })
 

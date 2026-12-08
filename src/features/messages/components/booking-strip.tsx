@@ -1,6 +1,6 @@
 import Link from "next/link"
 
-import { TIME_ZONE } from "@/features/bookings/lib/time-zone"
+import { getLocalTimeZone } from "@/features/bookings/lib/time-zone"
 import { formatHours, formatTimeRange, formatWeekdayDate } from "@/lib/date"
 
 interface BookingStripProps {
@@ -19,7 +19,7 @@ export function BookingStrip({ href, reference, start, end, hours }: BookingStri
     >
       <span className="text-primary">Linked booking · {reference}</span>
       <span className="text-muted-foreground">
-        {formatWeekdayDate(start)} · {formatTimeRange(start, end)} · {TIME_ZONE.abbreviation} ·{" "}
+        {formatWeekdayDate(start)} · {formatTimeRange(start, end)} · {getLocalTimeZone(start).abbreviation} ·{" "}
         {formatHours(hours)}
       </span>
     </Link>

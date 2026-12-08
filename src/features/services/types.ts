@@ -50,6 +50,8 @@ export interface ServiceDetail {
   label: string
   thumbnail: StaticImageData
   thumbnailAlt: string
+  /** CSS object-position for the square gallery crop; most thumbnails are portrait. */
+  thumbnailPosition?: string
   image: StaticImageData
   imageAlt: string
   badge: string

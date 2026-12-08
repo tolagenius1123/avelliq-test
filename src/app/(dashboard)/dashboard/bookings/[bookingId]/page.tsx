@@ -8,7 +8,10 @@ type BookingDetailsPageProps = PageProps<"/dashboard/bookings/[bookingId]">
 export async function generateMetadata({ params }: BookingDetailsPageProps): Promise<Metadata> {
   const { bookingId } = await params
 
-  return { title: `Booking ${bookingId}`, robots: { index: false, follow: false } }
+  return {
+    title: `Booking ${bookingId}`,
+    robots: { index: false, follow: false },
+  }
 }
 
 export default async function BookingDetailsPage({ params }: BookingDetailsPageProps) {

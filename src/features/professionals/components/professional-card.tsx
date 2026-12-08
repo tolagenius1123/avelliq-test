@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 
-import { formatDistance, formatExperience, formatRating } from "../lib/format"
+import { formatExperience, formatLocation, formatRating } from "../lib/format"
 import type { Professional } from "../types"
 import { ProfessionalPortrait } from "./professional-portrait"
 import { SaveProfessionalButton } from "./save-professional-button"
@@ -25,8 +25,7 @@ export function ProfessionalCard({
   onToggleSaved,
   onViewProfile,
 }: ProfessionalCardProps) {
-  const { name, role, hourlyRate, rating, reviewCount, experienceYears, area, distanceMiles } =
-    professional
+  const { name, role, hourlyRate, rating, reviewCount, experienceYears } = professional
 
   return (
     <Card className="h-full gap-4 rounded-[16px] border-[0.5px] border-stroke p-4 shadow-[0px_4px_6px_0px_rgba(15,77,66,0.02)] ring-0">
@@ -60,15 +59,19 @@ export function ProfessionalCard({
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Badge className="h-6 rounded-[6px] bg-leaf-soft text-tan">{role}</Badge>
-          <p className="flex items-center gap-1 text-ink-strong">
-            <Star aria-hidden="true" className="size-3.5 text-star" />
-            <span className="sr-only">Rated</span>
-            <span className="font-semibold">{formatRating(rating)}</span>
-            <span className="text-xs text-muted-foreground">
-              ({reviewCount}
-              <span className="sr-only"> reviews</span>)
-            </span>
-          </p>
+          {rating === null ? (
+            <p className="text-xs text-muted-foreground">No reviews yet</p>
+          ) : (
+            <p className="flex items-center gap-1 text-ink-strong">
+              <Star aria-hidden="true" className="size-3.5 text-star" />
+              <span className="sr-only">Rated</span>
+              <span className="font-semibold">{formatRating(rating)}</span>
+              <span className="text-xs text-muted-foreground">
+                ({reviewCount}
+                <span className="sr-only"> reviews</span>)
+              </span>
+            </p>
+          )}
         </div>
 
         <Separator className="bg-stroke/50" />
@@ -80,7 +83,7 @@ export function ProfessionalCard({
           </li>
           <li className="flex items-center gap-2">
             <MapPin aria-hidden="true" strokeWidth={1.5} className="size-3.5 shrink-0" />
-            {area} · {formatDistance(distanceMiles)}
+            {formatLocation(professional)}
           </li>
         </ul>
 

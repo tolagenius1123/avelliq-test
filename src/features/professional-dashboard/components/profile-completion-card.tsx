@@ -1,13 +1,21 @@
+"use client"
+
 import { UserRoundCheck } from "lucide-react"
+import Link from "next/link"
 
-import { Button } from "@/components/ui/button"
-import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress"
-import { notifyComingSoon } from "@/lib/coming-soon"
+import { buttonVariants } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
+import { ROUTES } from "@/config/site"
+import { cn } from "@/lib/utils"
 
-import { PROFESSIONAL_PROFILE } from "../data/mock-dashboard"
+import { useMyListing } from "../hooks/use-my-listing"
+import { ProfileCompletionProgress } from "./profile-completion-progress"
 
 export function ProfileCompletionCard() {
-  const { completion, nextProfileStep } = PROFESSIONAL_PROFILE
+  const { data: listing } = useMyListing()
+  const completion = listing?.completion
+
+  if (completion && completion.percent === 100) return null
 
   return (
     <section
@@ -23,17 +31,23 @@ export function ProfileCompletionCard() {
         </span>
         Complete Your Profile
       </h2>
-      <Progress
-        value={completion}
-        className="flex-nowrap items-center gap-3 [&_[data-slot=progress-track]]:h-2 [&_[data-slot=progress-track]]:bg-white"
+      {completion ? (
+        <>
+          <ProfileCompletionProgress percent={completion.percent} />
+          <p className="text-sm text-ink-body">
+            {completion.isListed ? "You're listed in Find Care." : "Not listed in Find Care yet."}
+            {completion.nextStep && ` Next: ${completion.nextStep.toLowerCase()}.`}
+          </p>
+        </>
+      ) : (
+        <Skeleton className="h-12 rounded-[8px] bg-white" />
+      )}
+      <Link
+        href={ROUTES.professionalProfile}
+        className={cn(buttonVariants({ size: "pill-sm" }), "font-normal")}
       >
-        <ProgressLabel className="sr-only">Profile completion</ProgressLabel>
-        <ProgressValue className="order-first ml-0 text-base font-semibold text-ink-strong" />
-      </Progress>
-      <p className="text-sm text-ink-body">{nextProfileStep}</p>
-      <Button size="pill-sm" className="font-normal" onClick={notifyComingSoon}>
         Update Profile
-      </Button>
+      </Link>
     </section>
   )
 }
