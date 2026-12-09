@@ -1,5 +1,7 @@
 "use client"
 
+import type { LucideIcon } from "lucide-react"
+
 import {
   Select,
   SelectContent,
@@ -14,6 +16,7 @@ interface OptionSelectProps<T extends string> {
   value: T
   onValueChange: (value: T) => void
   className?: string
+  icon?: LucideIcon
   "aria-label": string
 }
 
@@ -22,6 +25,7 @@ export function OptionSelect<T extends string>({
   value,
   onValueChange,
   className,
+  icon: Icon,
   "aria-label": ariaLabel,
 }: OptionSelectProps<T>) {
   return (
@@ -36,6 +40,7 @@ export function OptionSelect<T extends string>({
         aria-label={ariaLabel}
         className={cn("h-9 min-w-32 border-stroke text-sm", className)}
       >
+        {Icon && <Icon aria-hidden="true" strokeWidth={1.5} className="size-5 text-ink-body" />}
         <SelectValue />
       </SelectTrigger>
       <SelectContent align="end" alignItemWithTrigger={false}>

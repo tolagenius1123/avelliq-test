@@ -26,6 +26,7 @@ export interface DashboardNavigation {
   /** Only matched exactly, so it is not active on every nested page. */
   rootHref: string
   sections: DashboardNavSection[]
+  showHelpCard?: boolean
 }
 
 export interface DashboardStat {
@@ -33,7 +34,9 @@ export interface DashboardStat {
   label: string
   /** Counts are padded to two digits; preformatted values such as amounts are shown as given. */
   value: number | string
-  hint: string
+  hint?: string
+  /** Percentage change against the previous period, shown beside the value. */
+  trend?: number
 }
 
 export interface DashboardHeader {

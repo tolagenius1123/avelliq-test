@@ -23,6 +23,10 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet"
+import {
+  FLOATING_SHEET_CLASS,
+  FLOATING_SHEET_OVERLAY_CLASS,
+} from "@/features/dashboard/lib/floating-sheet"
 import { ProfessionalPortrait } from "@/features/professionals/components/professional-portrait"
 import { formatCurrency } from "@/lib/currency"
 import { formatHours, formatLongDate, formatTimeRange } from "@/lib/date"
@@ -144,8 +148,8 @@ export function CareRequestDetailsSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         showCloseButton={false}
-        overlayClassName="bg-black/30 supports-backdrop-filter:backdrop-blur-none"
-        className="gap-0 data-[side=right]:w-full data-[side=right]:border-l-0 data-[side=right]:sm:inset-y-4 data-[side=right]:sm:right-4 data-[side=right]:sm:h-auto data-[side=right]:sm:max-w-110 sm:rounded-[16px]"
+        overlayClassName={FLOATING_SHEET_OVERLAY_CLASS}
+        className={cn(FLOATING_SHEET_CLASS, "data-[side=right]:sm:max-w-110")}
       >
         {request && (
           <>

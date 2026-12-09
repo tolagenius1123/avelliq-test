@@ -37,16 +37,13 @@ export const apiClient = axios.create({
   timeout: REQUEST_TIMEOUT_MS,
 })
 
-let pendingRefresh: Promise<boolean> | null = null
+let pendingRefresh: Promise<void> | null = null
 
 // Concurrent 401s share one refresh: the API rotates refresh tokens, so parallel refreshes would fail.
-function refreshSession(): Promise<boolean> {
+function refreshSession(): Promise<void> {
   pendingRefresh ??= apiClient
     .post(REFRESH_PATH, undefined, { skipAuthRefresh: true })
-    .then(
-      () => true,
-      () => false
-    )
+    .then(() => undefined)
     .finally(() => {
       pendingRefresh = null
     })
@@ -58,12 +55,20 @@ apiClient.interceptors.response.use(undefined, async (error: unknown) => {
 
   const { config } = error
   const canRefresh =
-    error.response?.status === 401 && config && !config.skipAuthRefresh && !config.isRetryAfterRefresh
+    error.response?.status === 401 &&
+    config &&
+    !config.skipAuthRefresh &&
+    !config.isRetryAfterRefresh
+  if (!canRefresh) throw toApiError(error)
 
-  if (canRefresh && (await refreshSession())) {
-    return apiClient({ ...config, isRetryAfterRefresh: true })
+  try {
+    await refreshSession()
+  } catch (refreshError) {
+    // Only a rejected refresh ends the session; a network or server failure surfaces as itself so it can be retried.
+    if (isUnauthorizedError(refreshError)) throw toApiError(error)
+    throw refreshError
   }
-  throw toApiError(error)
+  return apiClient({ ...config, isRetryAfterRefresh: true })
 })
 
 function toApiError(error: AxiosError<ErrorResponseBody>): ApiError {

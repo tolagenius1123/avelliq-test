@@ -20,7 +20,7 @@ import { DashboardNav } from "./dashboard-nav"
 import { SidebarHelpCard } from "./sidebar-help-card"
 
 export function DashboardSidebar({ navigation }: { navigation: DashboardNavigationKey }) {
-  const { sections } = DASHBOARD_NAVIGATION[navigation]
+  const { sections, showHelpCard = true } = DASHBOARD_NAVIGATION[navigation]
 
   return (
     <Sidebar className="border-r-0!">
@@ -46,9 +46,11 @@ export function DashboardSidebar({ navigation }: { navigation: DashboardNavigati
             </Fragment>
           ))}
         </nav>
-        <div className="mt-auto pt-14">
-          <SidebarHelpCard />
-        </div>
+        {showHelpCard && (
+          <div className="mt-auto pt-14">
+            <SidebarHelpCard />
+          </div>
+        )}
       </SidebarContent>
 
       <SidebarFooter className="px-6 pt-4 pb-8">

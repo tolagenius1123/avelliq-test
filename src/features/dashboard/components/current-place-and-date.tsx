@@ -9,14 +9,22 @@ import { cn } from "@/lib/utils"
 
 import { useDashboardHeader } from "../hooks/use-dashboard-queries"
 
-export function CurrentPlaceAndDate({ className }: { className?: string }) {
+interface PlaceAndDateProps {
+  location?: string | null
+  isLocationPending?: boolean
+  className?: string
+}
+
+export function PlaceAndDate({
+  location,
+  isLocationPending = false,
+  className,
+}: PlaceAndDateProps) {
   const now = useNow()
-  const { data: header, isPending } = useDashboardHeader()
-  const location = header?.location
 
   return (
     <div className={cn("flex items-center gap-2 text-sm leading-[1.3] text-ink-body", className)}>
-      {isPending && <Skeleton className="h-4 w-24" />}
+      {isLocationPending && <Skeleton className="h-4 w-24" />}
       {location && (
         <>
           <MapPin aria-hidden="true" strokeWidth={1.5} className="size-5 shrink-0" />
@@ -32,5 +40,13 @@ export function CurrentPlaceAndDate({ className }: { className?: string }) {
         <Skeleton className="h-4 w-50" />
       )}
     </div>
+  )
+}
+
+export function CurrentPlaceAndDate({ className }: { className?: string }) {
+  const { data: header, isPending } = useDashboardHeader()
+
+  return (
+    <PlaceAndDate location={header?.location} isLocationPending={isPending} className={className} />
   )
 }

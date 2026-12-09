@@ -1,15 +1,21 @@
 import {
+  BriefcaseBusiness,
   Calendar,
   CalendarDays,
+  ChartNoAxesColumn,
   CircleHelp,
   ClipboardPlus,
   CreditCard,
+  FileText,
   LayoutGrid,
+  Layers,
   MessageSquareMore,
+  Newspaper,
   Search,
   Settings,
   Star,
   UserRound,
+  UsersRound,
   WalletCards,
 } from "lucide-react"
 
@@ -105,9 +111,37 @@ const PROFESSIONAL_NAVIGATION: DashboardNavigation = {
   ],
 }
 
+/** Items without an href are screens that have not been designed yet. */
+const ADMIN_NAVIGATION: DashboardNavigation = {
+  rootHref: ROUTES.adminDashboard,
+  showHelpCard: false,
+  sections: [
+    {
+      items: [
+        { title: "Dashboard", icon: LayoutGrid, href: ROUTES.adminDashboard },
+        { title: "Users", icon: UsersRound, href: ROUTES.adminUsers },
+        { title: "Professionals", icon: BriefcaseBusiness },
+        { title: "Bookings", icon: Calendar },
+      ],
+    },
+    {
+      label: "Finance & Support",
+      items: [
+        { title: "Payments", icon: CreditCard },
+        { title: "Reviews", icon: Newspaper },
+        { title: "Services", icon: Layers },
+        { title: "Reports", icon: ChartNoAxesColumn },
+        { title: "Contents", icon: FileText },
+        { title: "Settings", icon: Settings },
+      ],
+    },
+  ],
+}
+
 export const DASHBOARD_NAVIGATION = {
   client: CLIENT_NAVIGATION,
   professional: PROFESSIONAL_NAVIGATION,
+  admin: ADMIN_NAVIGATION,
 } satisfies Record<string, DashboardNavigation>
 
 /** Passed from server layouts by key, because the icon components cannot cross into client components. */

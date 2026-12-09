@@ -64,6 +64,8 @@ export const ROUTES = {
   professionalProfile: "/professional/profile",
   professionalHelp: "/professional/help",
   professionalSettings: "/professional/settings",
+  adminDashboard: "/admin",
+  adminUsers: "/admin/users",
 } as const
 
 export const MAIN_NAV: NavItem[] = [
