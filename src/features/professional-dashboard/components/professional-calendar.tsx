@@ -13,13 +13,14 @@ import type { Job } from "../types"
 import { BlockTimeDialog } from "./block-time-dialog"
 import { JobAgenda } from "./job-agenda"
 import { JobDetailsPanel } from "./job-details-panel"
+import { JobsLoadError } from "./jobs-load-error"
 import { ScheduleBoard } from "./schedule-board"
 
 const PANEL_HEIGHT_CLASS =
   "@5xl/page:h-[calc(100svh-15.5rem)] @5xl/page:max-h-200 @5xl/page:min-h-140"
 
 export function ProfessionalCalendar({ initialJobId }: { initialJobId?: string }) {
-  const data = useProfessionalSchedule()
+  const { data, isError, refetch } = useProfessionalSchedule()
   const [view, setView] = useState<CalendarView>("month")
   const [cursor, setCursor] = useState<Date | null>(null)
   const [selectedJobId, setSelectedJobId] = useState(initialJobId)
@@ -36,7 +37,11 @@ export function ProfessionalCalendar({ initialJobId }: { initialJobId?: string }
     return (
       <>
         {header}
-        <Skeleton className="h-140 rounded-[16px] bg-white" />
+        {isError ? (
+          <JobsLoadError onRetry={() => refetch()} />
+        ) : (
+          <Skeleton className="h-140 rounded-[16px] bg-white" />
+        )}
       </>
     )
   }

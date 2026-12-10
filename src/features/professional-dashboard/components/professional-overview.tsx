@@ -13,6 +13,7 @@ import { useProfessionalActivity } from "../hooks/use-professional-activity"
 import { useProfessionalSchedule } from "../hooks/use-professional-schedule"
 import { CareRequestsCard } from "./care-requests-card"
 import { GrowBusinessCard } from "./grow-business-card"
+import { JobsLoadError } from "./jobs-load-error"
 import { ProfessionalWelcomeBanner } from "./professional-welcome-banner"
 import { ProfileCompletionCard } from "./profile-completion-card"
 import { ProfileSummaryCard } from "./profile-summary-card"
@@ -21,7 +22,7 @@ import { ScheduleSnapshotCard } from "./schedule-snapshot-card"
 import { UpcomingJobsCard } from "./upcoming-jobs-card"
 
 export function ProfessionalOverview() {
-  const schedule = useProfessionalSchedule()
+  const { data: schedule, isError, refetch } = useProfessionalSchedule()
   const activity = useProfessionalActivity()
 
   const stats: DashboardStat[] | null =
@@ -63,7 +64,9 @@ export function ProfessionalOverview() {
         <ProfileSummaryCard />
       </div>
       <StatGrid stats={stats} aria-label="Work summary" />
-      {schedule && activity ? (
+      {isError ? (
+        <JobsLoadError onRetry={() => refetch()} />
+      ) : schedule && activity ? (
         <>
           <div className="grid grid-cols-1 gap-5 @2xl/page:grid-cols-2 @6xl/page:grid-cols-[376fr_463fr_273fr]">
             <ScheduleSnapshotCard

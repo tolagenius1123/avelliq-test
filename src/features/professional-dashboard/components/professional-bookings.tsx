@@ -10,10 +10,11 @@ import { cn } from "@/lib/utils"
 
 import { useProfessionalSchedule } from "../hooks/use-professional-schedule"
 import { JobList } from "./job-list"
+import { JobsLoadError } from "./jobs-load-error"
 import { JobMetrics } from "./job-metrics"
 
 export function ProfessionalBookings() {
-  const data = useProfessionalSchedule()
+  const { data, isError, refetch } = useProfessionalSchedule()
 
   return (
     <>
@@ -29,7 +30,9 @@ export function ProfessionalBookings() {
           </Link>
         }
       />
-      {data ? (
+      {isError ? (
+        <JobsLoadError onRetry={() => refetch()} />
+      ) : data ? (
         <>
           <JobMetrics jobs={data.jobs} />
           <JobList jobs={data.jobs} now={data.now} />

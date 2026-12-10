@@ -48,9 +48,11 @@ export function JobDetailsPanel({ job, className }: { job?: Job; className?: str
             </DetailLine>
             <DetailLine icon={MapPin}>{`${job.address} · ${job.city}`}</DetailLine>
           </ul>
-          <p className="text-sm leading-[1.4] text-ink-body">
-            {job.client.name}: {job.notes}
-          </p>
+          {job.notes && (
+            <p className="text-sm leading-[1.4] text-ink-body">
+              {job.client.name}: {job.notes}
+            </p>
+          )}
           <p className="font-heading text-2xl leading-[1.2] text-primary">
             {describeJobAmount(job)}
           </p>
