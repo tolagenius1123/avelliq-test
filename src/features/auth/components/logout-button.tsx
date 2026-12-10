@@ -6,7 +6,10 @@ import { Button } from "@/components/ui/button"
 
 import { useLogout } from "../hooks/use-auth-queries"
 
-export function LogoutButton({ children, ...props }: Omit<ComponentProps<typeof Button>, "onClick">) {
+export function LogoutButton({
+  children,
+  ...props
+}: Omit<ComponentProps<typeof Button>, "onClick">) {
   const { mutate: logout, isPending } = useLogout()
 
   return (

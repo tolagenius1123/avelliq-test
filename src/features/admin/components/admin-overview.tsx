@@ -23,14 +23,24 @@ function overviewStats(period: OverviewPeriod): DashboardStat[] {
   const { users, professionals, bookings, revenue, trends } = OVERVIEW_TOTALS[period]
 
   return [
-    { icon: UsersRound, label: "Total Users", value: formatCount(users), trend: trends[0] },
+    {
+      icon: UsersRound,
+      label: "Total Users",
+      value: formatCount(users),
+      trend: trends[0],
+    },
     {
       icon: BriefcaseBusiness,
       label: "Total Professionals",
       value: formatCount(professionals),
       trend: trends[1],
     },
-    { icon: CalendarDays, label: "Total Bookings", value: formatCount(bookings), trend: trends[2] },
+    {
+      icon: CalendarDays,
+      label: "Total Bookings",
+      value: formatCount(bookings),
+      trend: trends[2],
+    },
     {
       icon: CreditCard,
       label: "Total Revenue",

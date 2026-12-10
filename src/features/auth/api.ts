@@ -5,15 +5,20 @@ import type {
   ProfessionalSignUpFormValues,
 } from "@/schemas/validation-schemas"
 
-import type { AuthUser } from "./types"
+import type { AuthUser, UserRole } from "./types"
 
 const AUTH_PATH = "/v1/auth"
 const PUBLIC = { skipAuthRefresh: true }
 
-export async function login({ emailAddress, password, rememberMe }: LoginFormValues) {
+export async function login({
+  emailAddress,
+  password,
+  rememberMe,
+  role,
+}: LoginFormValues & { role: UserRole }) {
   const { data } = await apiClient.post<AuthUser>(
     `${AUTH_PATH}/login`,
-    { email: emailAddress, password, rememberMe },
+    { email: emailAddress, password, rememberMe, role },
     PUBLIC
   )
   return data

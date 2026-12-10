@@ -40,7 +40,11 @@ export function ProfessionalSignUpForm() {
   if (step === "account") {
     return (
       <AuthEntry mode="sign-up" role="professional">
-        <FormikForm formik={formik} aria-label="Create professional account" className="flex flex-col gap-4">
+        <FormikForm
+          formik={formik}
+          aria-label="Create professional account"
+          className="flex flex-col gap-4"
+        >
           <StepFields titleRef={titleRef} />
           <SubmitButton
             size="pill"
@@ -58,7 +62,11 @@ export function ProfessionalSignUpForm() {
 
   if (step === "verify") {
     return (
-      <FormikForm formik={formik} aria-label="Verify your email" className="@container flex flex-col gap-6">
+      <FormikForm
+        formik={formik}
+        aria-label="Verify your email"
+        className="@container flex flex-col gap-6"
+      >
         <StepFields titleRef={titleRef} />
         <ResendCodePrompt
           secondsLeft={resendSecondsLeft}

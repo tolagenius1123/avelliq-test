@@ -7,12 +7,18 @@ const BADGE_CLASS = "h-auto rounded-[20px] px-3 py-0.75 text-sm leading-[1.2] fo
 
 const TYPE_STYLE: Record<UserType, { label: string; className: string }> = {
   client: { label: "Client", className: "bg-cream text-success" },
-  professional: { label: "Professional", className: "bg-violet-soft text-violet" },
+  professional: {
+    label: "Professional",
+    className: "bg-violet-soft text-violet",
+  },
 }
 
 const STATUS_STYLE: Record<UserStatus, { label: string; className: string }> = {
   active: { label: "Active", className: "bg-mint text-success" },
-  pending: { label: "Pending", className: "bg-background text-muted-foreground" },
+  pending: {
+    label: "Pending",
+    className: "bg-background text-muted-foreground",
+  },
   suspended: { label: "Suspended", className: "bg-error-soft text-error" },
 }
 

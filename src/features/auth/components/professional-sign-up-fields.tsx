@@ -55,8 +55,8 @@ function VerifyEmailFields({ titleRef }: StepFieldsProps) {
     <FormSection title="Verify Your Email" titleRef={titleRef}>
       <p className="-mt-2 text-sm leading-[1.4] text-muted-foreground">
         We sent a {VERIFICATION_CODE_LENGTH} digit code to{" "}
-        <span className="font-semibold wrap-break-word text-ink-strong">{values.emailAddress}</span>. It
-        expires in 10 minutes.
+        <span className="font-semibold wrap-break-word text-ink-strong">{values.emailAddress}</span>
+        . It expires in 10 minutes.
       </p>
       <FormikOtpField
         name="verificationCode"
@@ -84,7 +84,9 @@ function CityField() {
       label="City"
       items={cities}
       disabled={!hasState || isLoading}
-      placeholder={hasState ? (isLoading ? "Loading cities..." : "Search cities") : "Select state first"}
+      placeholder={
+        hasState ? (isLoading ? "Loading cities..." : "Search cities") : "Select state first"
+      }
       emptyMessage="No cities match your search."
     />
   )
@@ -94,8 +96,18 @@ function PersonalFields({ titleRef }: StepFieldsProps) {
   return (
     <FormSection title="Personal Information" titleRef={titleRef}>
       <FieldRow>
-        <FormikInputField name="firstName" label="First Name" placeholder="e.g. Jane" autoComplete="given-name" />
-        <FormikInputField name="lastName" label="Last Name" placeholder="e.g. Doe" autoComplete="family-name" />
+        <FormikInputField
+          name="firstName"
+          label="First Name"
+          placeholder="e.g. Jane"
+          autoComplete="given-name"
+        />
+        <FormikInputField
+          name="lastName"
+          label="Last Name"
+          placeholder="e.g. Doe"
+          autoComplete="family-name"
+        />
       </FieldRow>
       <FieldRow>
         <FormikInputField
@@ -105,10 +117,20 @@ function PersonalFields({ titleRef }: StepFieldsProps) {
           placeholder="(555) 123-4567"
           autoComplete="tel"
         />
-        <FormikInputField name="dateOfBirth" label="Date of Birth" type="date" autoComplete="bday" />
+        <FormikInputField
+          name="dateOfBirth"
+          label="Date of Birth"
+          type="date"
+          autoComplete="bday"
+        />
       </FieldRow>
       <FieldRow>
-        <FormikSelectField name="state" label="State" placeholder="Select state" options={US_STATE_OPTIONS} />
+        <FormikSelectField
+          name="state"
+          label="State"
+          placeholder="Select state"
+          options={US_STATE_OPTIONS}
+        />
         <CityField />
       </FieldRow>
       <FieldRow>

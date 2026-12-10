@@ -5,10 +5,9 @@ import { useRouter } from "next/navigation"
 import { useEffect, type ReactNode } from "react"
 
 import { Button } from "@/components/ui/button"
-import { ROUTES } from "@/config/site"
 import { getApiErrorMessage, isUnauthorizedError } from "@/lib/api/api-client"
 
-import { ROLE_LANDING_PAGES } from "../data/content"
+import { ROLE_LANDING_PAGES, ROLE_SIGN_IN_PAGES } from "../data/content"
 import { useCurrentUser } from "../hooks/use-auth-queries"
 import type { UserRole } from "../types"
 
@@ -23,7 +22,11 @@ export function AuthGuard({ role, children }: AuthGuardProps) {
   const router = useRouter()
   const { data: user, error, refetch, isRefetching } = useCurrentUser()
   const isSignedOut = isUnauthorizedError(error)
-  const redirectTo = isSignedOut ? ROUTES.signIn : user && user.role !== role ? ROLE_LANDING_PAGES[user.role] : null
+  const redirectTo = isSignedOut
+    ? ROLE_SIGN_IN_PAGES[role]
+    : user && user.role !== role
+      ? ROLE_LANDING_PAGES[user.role]
+      : null
 
   useEffect(() => {
     if (redirectTo) router.replace(redirectTo)
@@ -34,7 +37,9 @@ export function AuthGuard({ role, children }: AuthGuardProps) {
   if (error && !isSignedOut) {
     return (
       <GuardScreen>
-        <p className="text-sm text-muted-foreground">{getApiErrorMessage(error, LOAD_ERROR_MESSAGE)}</p>
+        <p className="text-sm text-muted-foreground">
+          {getApiErrorMessage(error, LOAD_ERROR_MESSAGE)}
+        </p>
         <Button size="pill" disabled={isRefetching} onClick={() => refetch()}>
           Try again
         </Button>

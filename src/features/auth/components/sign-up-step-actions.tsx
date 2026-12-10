@@ -8,7 +8,12 @@ interface SignUpStepActionsProps {
   onBack: () => void
 }
 
-export function SignUpStepActions({ isSubmitting, submitLabel, loadingLabel, onBack }: SignUpStepActionsProps) {
+export function SignUpStepActions({
+  isSubmitting,
+  submitLabel,
+  loadingLabel,
+  onBack,
+}: SignUpStepActionsProps) {
   return (
     <div className="flex flex-col-reverse gap-3 @md:flex-row @md:gap-4">
       <Button
@@ -20,7 +25,12 @@ export function SignUpStepActions({ isSubmitting, submitLabel, loadingLabel, onB
       >
         Back
       </Button>
-      <SubmitButton size="pill-lg" isLoading={isSubmitting} loadingLabel={loadingLabel} className="@md:flex-1">
+      <SubmitButton
+        size="pill-lg"
+        isLoading={isSubmitting}
+        loadingLabel={loadingLabel}
+        className="@md:flex-1"
+      >
         {submitLabel}
       </SubmitButton>
     </div>

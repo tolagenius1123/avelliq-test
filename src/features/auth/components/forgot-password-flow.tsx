@@ -49,8 +49,9 @@ export function ForgotPasswordFlow() {
           className="rounded-[8px] bg-background px-4 py-3 text-sm leading-[1.4] text-muted-foreground"
         >
           If an account exists for{" "}
-          <span className="font-semibold wrap-break-word text-ink-strong">{sentTo}</span>, a reset link
-          is on its way. It expires in 1 hour, so check your spam folder if you can&apos;t find it.
+          <span className="font-semibold wrap-break-word text-ink-strong">{sentTo}</span>, a reset
+          link is on its way. It expires in 1 hour, so check your spam folder if you can&apos;t find
+          it.
         </p>
         <div className="flex flex-col gap-4">
           <Link href={ROUTES.signIn} className={cn(buttonVariants({ size: "pill-lg" }), "w-full")}>
@@ -71,7 +72,11 @@ export function ForgotPasswordFlow() {
   return (
     <>
       <AuthHeader {...PASSWORD_RECOVERY_CONTENT.forgot} />
-      <FormikForm formik={formik} aria-label="Request a password reset link" className="flex flex-col gap-7">
+      <FormikForm
+        formik={formik}
+        aria-label="Request a password reset link"
+        className="flex flex-col gap-7"
+      >
         <FormikInputField
           name="emailAddress"
           label="Email Address"

@@ -9,20 +9,22 @@ import { StatGrid } from "@/features/dashboard/components/stat-grid"
 import type { DashboardStat } from "@/features/dashboard/types"
 import { notifyComingSoon } from "@/lib/coming-soon"
 
-import { MOCK_USERS, USER_METRICS } from "../data/mock-users"
+import { useAdminUserMetrics, useAdminUsers } from "../hooks/use-admin-queries"
 import { formatCount } from "../lib/format"
-import type { AdminUser } from "../types"
+import type { AdminUser, UserMetrics } from "../types"
 import { UserDetailsSheet } from "./user-details-sheet"
 import { UsersDirectory } from "./users-directory"
 
-const USER_STATS: DashboardStat[] = [
-  { icon: UsersRound, label: "Total users", value: formatCount(USER_METRICS.total) },
-  { icon: UserCheck, label: "Active users", value: formatCount(USER_METRICS.active) },
-  { icon: UserPlus, label: "New this month", value: formatCount(USER_METRICS.newThisMonth) },
-  { icon: UserX, label: "Suspended users", value: formatCount(USER_METRICS.suspended) },
+const toUserStats = (metrics: UserMetrics): DashboardStat[] => [
+  { icon: UsersRound, label: "Total users", value: formatCount(metrics.total) },
+  { icon: UserCheck, label: "Active users", value: formatCount(metrics.active) },
+  { icon: UserPlus, label: "New this month", value: formatCount(metrics.newThisMonth) },
+  { icon: UserX, label: "Suspended users", value: formatCount(metrics.suspended) },
 ]
 
 export function AdminUsers() {
+  const directory = useAdminUsers()
+  const { data: metrics } = useAdminUserMetrics()
   const [viewing, setViewing] = useState<AdminUser | null>(null)
   const [isDetailsOpen, setIsDetailsOpen] = useState(false)
 
@@ -59,9 +61,9 @@ export function AdminUsers() {
         }
       />
 
-      <StatGrid aria-label="User totals" stats={USER_STATS} />
+      <StatGrid aria-label="User totals" stats={metrics ? toUserStats(metrics) : null} />
 
-      <UsersDirectory users={MOCK_USERS} onViewDetails={viewDetails} />
+      <UsersDirectory directory={directory} onViewDetails={viewDetails} />
 
       <UserDetailsSheet user={viewing} open={isDetailsOpen} onOpenChange={setIsDetailsOpen} />
     </>

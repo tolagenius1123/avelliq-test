@@ -41,7 +41,8 @@ export function useProfessionalSignUp() {
     mutationFn: (values: ProfessionalSignUpFormValues) =>
       registerProfessional(values, verificationToken.current ?? ""),
   })
-  const { secondsLeft: resendSecondsLeft, startCooldown } = useResendCooldown(RESEND_COOLDOWN_SECONDS)
+  const { secondsLeft: resendSecondsLeft, startCooldown } =
+    useResendCooldown(RESEND_COOLDOWN_SECONDS)
   const stepIndex = STEPS.indexOf(step)
 
   const createAccount = useAuthSubmit({

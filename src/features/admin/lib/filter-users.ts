@@ -1,12 +1,4 @@
-import type { AdminUser, DateJoinedFilter, UserFilters, UserStatus } from "../types"
-
-const DAY_MS = 86_400_000
-
-const JOINED_WITHIN_DAYS: Record<Exclude<DateJoinedFilter, "all">, number> = {
-  "7-days": 7,
-  "30-days": 30,
-  "90-days": 90,
-}
+import type { DateJoinedFilter, UserFilters, UserStatus } from "../types"
 
 export const STATUS_OPTIONS: { value: UserStatus | "all"; label: string }[] = [
   { value: "all", label: "All statuses" },
@@ -22,24 +14,11 @@ export const JOINED_OPTIONS: { value: DateJoinedFilter; label: string }[] = [
   { value: "90-days", label: "Last 90 days" },
 ]
 
-export const INITIAL_USER_FILTERS: UserFilters = { query: "", status: "all", joined: "all" }
+export const INITIAL_USER_FILTERS: UserFilters = {
+  query: "",
+  status: "all",
+  joined: "all",
+}
 
 export const hasActiveFilters = ({ query, status, joined }: UserFilters) =>
   query.trim() !== "" || status !== "all" || joined !== "all"
-
-export function filterUsers(users: AdminUser[], filters: UserFilters, now: Date | null) {
-  const query = filters.query.trim().toLowerCase()
-  const joinedAfter =
-    filters.joined === "all" || !now
-      ? null
-      : now.getTime() - JOINED_WITHIN_DAYS[filters.joined] * DAY_MS
-
-  return users.filter(
-    (user) =>
-      (!query ||
-        user.name.toLowerCase().includes(query) ||
-        user.email.toLowerCase().includes(query)) &&
-      (filters.status === "all" || user.status === filters.status) &&
-      (joinedAfter === null || user.joinedAt.getTime() >= joinedAfter)
-  )
-}

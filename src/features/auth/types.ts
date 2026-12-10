@@ -17,7 +17,7 @@ export type ProfessionalSignUpStage = "personal" | "professional"
 
 export type ProfessionalSignUpStep = "account" | "verify" | ProfessionalSignUpStage
 
-export type UserRole = "CLIENT" | "PROFESSIONAL" | "AGENCY"
+export type UserRole = "CLIENT" | "PROFESSIONAL" | "AGENCY" | "ADMIN"
 
 export type ProfessionalApplicationStatus = "PENDING_REVIEW" | "APPROVED" | "REJECTED"
 

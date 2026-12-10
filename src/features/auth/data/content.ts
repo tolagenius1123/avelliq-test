@@ -69,7 +69,8 @@ export const PASSWORD_RECOVERY_TAGLINE = CLIENT_TAGLINE
 export const PASSWORD_RECOVERY_CONTENT = {
   forgot: {
     title: "Forgot Your Password?",
-    description: "Enter the email you signed up with and we'll send you a link to reset your password.",
+    description:
+      "Enter the email you signed up with and we'll send you a link to reset your password.",
   },
   sent: {
     title: "Check Your Email",
@@ -101,6 +102,30 @@ export const ROLE_LANDING_PAGES: Record<UserRole, string> = {
   CLIENT: ROUTES.dashboard,
   PROFESSIONAL: ROUTES.professionalDashboard,
   AGENCY: ROUTES.home,
+  ADMIN: ROUTES.adminDashboard,
+}
+
+/** Admins sign in on their own page, away from the public account tabs. */
+export const ROLE_SIGN_IN_PAGES: Record<UserRole, string> = {
+  CLIENT: ROUTES.signIn,
+  PROFESSIONAL: `${ROUTES.signIn}?role=professional`,
+  AGENCY: ROUTES.signIn,
+  ADMIN: ROUTES.adminSignIn,
+}
+
+/** The account role each public sign-in tab accepts. */
+export const AUTH_TAB_ACCOUNT_ROLES: Record<AuthRole, UserRole> = {
+  client: "CLIENT",
+  professional: "PROFESSIONAL",
+}
+
+export const ADMIN_SIGN_IN_CONTENT: AuthScreenContent = {
+  title: "Admin Sign In",
+  description: "Sign in with your Avelliq staff account to manage the platform.",
+  tagline: {
+    title: "Keep Avelliq Safe and Trusted",
+    description: "Review professionals, support families and keep the marketplace running.",
+  },
 }
 
 export const PROFESSIONAL_SIGN_UP_STAGES: { stage: ProfessionalSignUpStage; label: string }[] = [

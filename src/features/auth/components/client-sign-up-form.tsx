@@ -32,7 +32,12 @@ export function ClientSignUpForm() {
   return (
     <FormikForm formik={formik} aria-label="Create account" className="flex flex-col gap-6">
       <div className="flex flex-col gap-4">
-        <FormikInputField name="fullName" label="Full Name" placeholder="e.g. Jane Doe" autoComplete="name" />
+        <FormikInputField
+          name="fullName"
+          label="Full Name"
+          placeholder="e.g. Jane Doe"
+          autoComplete="name"
+        />
         <FormikInputField
           name="emailAddress"
           label="Email Address"
@@ -48,7 +53,12 @@ export function ClientSignUpForm() {
             placeholder="(555) 123-4567"
             autoComplete="tel"
           />
-          <FormikInputField name="city" label="City" placeholder="San Francisco" autoComplete="address-level2" />
+          <FormikInputField
+            name="city"
+            label="City"
+            placeholder="San Francisco"
+            autoComplete="address-level2"
+          />
         </FieldRow>
         <FormikInputField
           name="homeAddress"

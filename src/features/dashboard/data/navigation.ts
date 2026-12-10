@@ -120,7 +120,7 @@ const ADMIN_NAVIGATION: DashboardNavigation = {
       items: [
         { title: "Dashboard", icon: LayoutGrid, href: ROUTES.adminDashboard },
         { title: "Users", icon: UsersRound, href: ROUTES.adminUsers },
-        { title: "Professionals", icon: BriefcaseBusiness },
+        { title: "Professionals", icon: BriefcaseBusiness, href: ROUTES.adminProfessionals },
         { title: "Bookings", icon: Calendar },
       ],
     },

@@ -8,7 +8,7 @@ import { ROUTES } from "@/config/site"
 import { getApiErrorMessage } from "@/lib/api/api-client"
 
 import { getCurrentUser, login, logout } from "../api"
-import { ROLE_LANDING_PAGES } from "../data/content"
+import { ROLE_LANDING_PAGES, ROLE_SIGN_IN_PAGES } from "../data/content"
 import type { AuthUser } from "../types"
 
 const LOGOUT_ERROR_MESSAGE = "We couldn't sign you out. Please try again."
@@ -51,7 +51,8 @@ export function useLogout() {
   return useMutation({
     mutationFn: logout,
     onSuccess: () => {
-      router.replace(ROUTES.signIn)
+      const role = queryClient.getQueryData<AuthUser>(authKeys.currentUser)?.role
+      router.replace(role ? ROLE_SIGN_IN_PAGES[role] : ROUTES.signIn)
       queryClient.clear()
     },
     onError: (error) => toast.error(getApiErrorMessage(error, LOGOUT_ERROR_MESSAGE)),

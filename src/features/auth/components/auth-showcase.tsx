@@ -18,7 +18,12 @@ export function AuthShowcase({ tagline }: { tagline: AuthTagline }) {
 
   return (
     <div className="@container relative aspect-[680/860] w-[min(100%,calc((100dvh-2.5rem)*0.7907))]">
-      <Carousel setApi={setApi} opts={{ loop: true }} plugins={[autoplay]} aria-label="Avelliq services">
+      <Carousel
+        setApi={setApi}
+        opts={{ loop: true }}
+        plugins={[autoplay]}
+        aria-label="Avelliq services"
+      >
         <CarouselContent className="ml-0">
           {AUTH_SLIDES.map(({ image, alt }, index) => (
             <CarouselItem key={image.src} className="pl-0">

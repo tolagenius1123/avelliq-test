@@ -7,7 +7,12 @@ interface ResendCodePromptProps {
   onResend: () => void
 }
 
-export function ResendCodePrompt({ secondsLeft, isResending, disabled, onResend }: ResendCodePromptProps) {
+export function ResendCodePrompt({
+  secondsLeft,
+  isResending,
+  disabled,
+  onResend,
+}: ResendCodePromptProps) {
   const isCoolingDown = secondsLeft > 0
 
   return (

@@ -10,18 +10,23 @@ import { SubmitButton } from "@/components/form/submit-button"
 import { buttonVariants } from "@/components/ui/button"
 import { ROUTES } from "@/config/site"
 import { cn } from "@/lib/utils"
-import { LOGIN_INITIAL_VALUES, loginValidationSchema } from "@/schemas/validation-schemas"
+import {
+  LOGIN_INITIAL_VALUES,
+  type LoginFormValues,
+  loginValidationSchema,
+} from "@/schemas/validation-schemas"
 
 import { ROLE_LANDING_PAGES } from "../data/content"
 import { useAuthForm } from "../hooks/use-auth-form"
 import { useLogin } from "../hooks/use-auth-queries"
+import type { UserRole } from "../types"
 
-export function SignInForm() {
+export function SignInForm({ accountRole }: { accountRole: UserRole }) {
   const { mutateAsync: login } = useLogin()
   const formik = useAuthForm({
     initialValues: LOGIN_INITIAL_VALUES,
     validationSchema: loginValidationSchema,
-    request: login,
+    request: (values: LoginFormValues) => login({ ...values, role: accountRole }),
     redirectTo: (user) => ROLE_LANDING_PAGES[user.role],
     successMessage: "Login successful",
     errorMessage: "Login failed. Please check your details and try again.",
@@ -54,7 +59,12 @@ export function SignInForm() {
         </Link>
       </div>
 
-      <SubmitButton size="pill-lg" isLoading={formik.isSubmitting} loadingLabel="Signing in..." className="w-full">
+      <SubmitButton
+        size="pill-lg"
+        isLoading={formik.isSubmitting}
+        loadingLabel="Signing in..."
+        className="w-full"
+      >
         Sign In
       </SubmitButton>
     </FormikForm>

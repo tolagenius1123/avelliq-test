@@ -10,7 +10,13 @@ export function PasswordRecoveryShell({ children }: { children: ReactNode }) {
   return (
     <AuthShell
       tagline={PASSWORD_RECOVERY_TAGLINE}
-      footer={<AuthLinkPrompt question="Remembered your password?" action="Sign In" href={ROUTES.signIn} />}
+      footer={
+        <AuthLinkPrompt
+          question="Remembered your password?"
+          action="Sign In"
+          href={ROUTES.signIn}
+        />
+      }
     >
       {children}
     </AuthShell>

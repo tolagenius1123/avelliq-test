@@ -36,6 +36,13 @@ export interface QuickAction {
   primary?: boolean
 }
 
+export interface AdminPage<T> {
+  items: T[]
+  total: number
+  page: number
+  pageSize: number
+}
+
 export type UserType = "client" | "professional"
 
 export type UserStatus = "active" | "pending" | "suspended"
@@ -53,15 +60,25 @@ export interface AdminUser {
   name: string
   email: string
   isEmailVerified: boolean
-  phone: string
-  location: string
   type: UserType
   status: UserStatus
   joinedAt: Date
-  lastActiveAt: Date
-  bookings: { upcoming: number; completed: number; totalSpent: number }
+}
+
+export interface AdminUserDetail extends AdminUser {
+  phone: string
+  location: string
+  lastActiveAt: Date | null
+  bookings: { upcoming: number; completed: number; totalCents: number }
   upcomingBooking: { service: string; startsAt: Date } | null
   activity: UserActivity[]
+}
+
+export interface UserMetrics {
+  total: number
+  active: number
+  newThisMonth: number
+  suspended: number
 }
 
 export type DateJoinedFilter = "all" | "7-days" | "30-days" | "90-days"
@@ -70,4 +87,61 @@ export interface UserFilters {
   query: string
   status: UserStatus | "all"
   joined: DateJoinedFilter
+}
+
+/** Mirrors the server's SERVICE_CATEGORIES (avelliq-server/src/auth/professional-options.ts). */
+export type ServiceCategory =
+  "childcare" | "housekeeping" | "house-sitters" | "senior-care" | "concierge" | "pet-care"
+
+export type VerificationStatus = "verified" | "pending-review" | "action-required"
+
+export type ProfessionalAvailability = "available" | "not-listed"
+
+export type CredentialKind = "email" | "background-check" | "qualification"
+
+export type CredentialStatus = "verified" | "awaiting-review" | "rejected"
+
+export interface ProfessionalCredential {
+  kind: CredentialKind
+  status: CredentialStatus
+  /** When it was verified, or submitted while it waits; null when that time is not recorded. */
+  at: Date | null
+}
+
+export interface ProfessionalActivity {
+  id: string
+  kind: "verified" | "submitted" | "created"
+  label: string
+  at: Date
+}
+
+export interface AdminProfessional {
+  id: string
+  name: string
+  email: string
+  service: ServiceCategory
+  serviceArea: string
+  verification: VerificationStatus
+  availability: ProfessionalAvailability
+  joinedAt: Date
+}
+
+export interface AdminProfessionalDetail extends AdminProfessional {
+  credentials: ProfessionalCredential[]
+  activity: ProfessionalActivity[]
+}
+
+export interface ProfessionalMetrics {
+  total: number
+  verified: number
+  pendingReview: number
+  actionRequired: number
+}
+
+export type VerificationFilter = VerificationStatus | "needs-attention" | "all"
+
+export interface ProfessionalFilters {
+  query: string
+  service: ServiceCategory | "all"
+  verification: VerificationFilter
 }

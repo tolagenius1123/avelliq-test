@@ -5,8 +5,10 @@ import type { AnyObjectSchema } from "yup"
 
 import { useAuthSubmit, type AuthSubmitOptions } from "./use-auth-submit"
 
-interface UseAuthFormOptions<TValues extends FormikValues, TResult>
-  extends AuthSubmitOptions<TValues, TResult> {
+interface UseAuthFormOptions<TValues extends FormikValues, TResult> extends AuthSubmitOptions<
+  TValues,
+  TResult
+> {
   initialValues: TValues
   validationSchema: AnyObjectSchema
 }
