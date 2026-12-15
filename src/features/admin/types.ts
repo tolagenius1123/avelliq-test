@@ -145,3 +145,116 @@ export interface ProfessionalFilters {
   service: ServiceCategory | "all"
   verification: VerificationFilter
 }
+
+export interface DateFilters<TStatus extends string> {
+  query: string
+  status: TStatus | "all"
+  date: DateJoinedFilter
+}
+
+export type AdminBookingStatus = "in-progress" | "pending" | "completed" | "cancelled"
+
+export interface AdminBooking {
+  id: string
+  service: ServiceCategory
+  client: string
+  professional: string
+  amount: number
+  status: AdminBookingStatus
+  bookedAt: Date
+}
+
+export type BookingMetrics = Record<AdminBookingStatus, number>
+
+export interface BookingEvent {
+  bookingId: string
+  status: AdminBookingStatus
+  at: Date
+  syncedAt: Date
+}
+
+export type BookingFilters = DateFilters<AdminBookingStatus>
+
+export type PaymentStatus = "paid" | "pending" | "refunded" | "failed"
+
+export interface AdminPayment {
+  id: string
+  bookingId: string
+  client: string
+  professional: string
+  service: ServiceCategory
+  card: { brand: string; last4: string }
+  amount: number
+  status: PaymentStatus
+  createdAt: Date
+  updatedAt: Date
+}
+
+export type PaymentFilters = DateFilters<PaymentStatus>
+
+export type ReviewStatus = "published" | "flagged" | "hidden"
+
+export interface AdminReview {
+  id: string
+  bookingId: string
+  service: ServiceCategory
+  text: string
+  rating: number
+  client: string
+  professional: string
+  status: ReviewStatus
+  submittedAt: Date
+}
+
+export interface ReviewMetrics {
+  averageRating: number
+  total: number
+  flagged: number
+  hidden: number
+}
+
+export type RatingFilter = "all" | "5" | "4" | "3" | "2" | "1"
+
+export interface ReviewFilters {
+  query: string
+  rating: RatingFilter
+  status: ReviewStatus | "all"
+}
+
+export type ServiceStatus = "active" | "inactive"
+
+export interface AdminService {
+  id: ServiceCategory
+  name: string
+  services: string
+  image: StaticImageData
+  status: ServiceStatus
+  addedAt: Date
+  bookings: number
+}
+
+export interface ServiceMetrics {
+  total: number
+  active: number
+  inactive: number
+  categories: number
+}
+
+export type ServiceFilters = DateFilters<ServiceStatus>
+
+export interface ServicePerformance {
+  service: ServiceCategory
+  bookings: number
+  grossValue: number
+}
+
+/** One 30-day reporting window, with booking volume split into equal buckets. */
+export interface ReportPeriod {
+  id: string
+  start: Date
+  end: Date
+  bookingVolume: number[]
+  outcomes: Record<AdminBookingStatus, number>
+  services: ServicePerformance[]
+  averageRating: number
+}

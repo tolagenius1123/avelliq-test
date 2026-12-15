@@ -10,6 +10,7 @@ interface DirectoryToolbarProps {
   query: string
   onQueryChange: (query: string) => void
   searchLabel: string
+  placeholder?: string
   children: ReactNode
 }
 
@@ -17,6 +18,7 @@ export function DirectoryToolbar({
   query,
   onQueryChange,
   searchLabel,
+  placeholder = "Search by name or email",
   children,
 }: DirectoryToolbarProps) {
   return (
@@ -31,7 +33,7 @@ export function DirectoryToolbar({
         <InputGroupInput
           type="search"
           aria-label={searchLabel}
-          placeholder="Search by name or email"
+          placeholder={placeholder}
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
           className="text-base placeholder:text-ink-body md:text-base"

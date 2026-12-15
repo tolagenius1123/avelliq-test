@@ -105,8 +105,8 @@ export const PLATFORM_GROWTH: Record<OverviewPeriod, GrowthPoint[]> = {
 export const QUICK_ACTIONS: QuickAction[] = [
   { label: "Add Professional", icon: UserPlus, primary: true },
   { label: "Manage Users", icon: UsersRound, href: ROUTES.adminUsers },
-  { label: "View Bookings", icon: CalendarDays },
-  { label: "View Report", icon: ChartNoAxesColumn },
+  { label: "View Bookings", icon: CalendarDays, href: ROUTES.adminBookings },
+  { label: "View Report", icon: ChartNoAxesColumn, href: ROUTES.adminReports },
 ]
 
 export const TOP_SERVICES: TopService[] = [

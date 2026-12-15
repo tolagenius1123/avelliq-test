@@ -79,6 +79,7 @@ export function SheetQueryContent<T>({
 
 interface AdminDetailsSheetProps {
   title: string
+  subtitle?: string
   description: string
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -88,6 +89,7 @@ interface AdminDetailsSheetProps {
 
 export function AdminDetailsSheet({
   title,
+  subtitle,
   description,
   open,
   onOpenChange,
@@ -102,9 +104,12 @@ export function AdminDetailsSheet({
         className="gap-0 shadow-[0px_4px_8px_0px_rgba(142,141,208,0.16)] data-[side=right]:w-full data-[side=right]:border-l-0 data-[side=right]:sm:max-w-150"
       >
         <SheetHeader className="h-22 shrink-0 flex-row items-center justify-between border-b border-stroke pr-6 pl-5 sm:pl-7">
-          <SheetTitle className="font-heading text-xl leading-[1.2] font-medium text-ink-strong">
-            {title}
-          </SheetTitle>
+          <div className="flex min-w-0 flex-col gap-1">
+            <SheetTitle className="font-heading text-xl leading-[1.2] font-medium text-ink-strong">
+              {title}
+            </SheetTitle>
+            {subtitle && <p className="text-sm leading-[1.3] text-muted-foreground">{subtitle}</p>}
+          </div>
           <SheetDescription className="sr-only">{description}</SheetDescription>
           <SheetClose
             render={

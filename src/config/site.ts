@@ -68,6 +68,11 @@ export const ROUTES = {
   adminSignIn: "/admin/sign-in",
   adminUsers: "/admin/users",
   adminProfessionals: "/admin/professionals",
+  adminBookings: "/admin/bookings",
+  adminPayments: "/admin/payments",
+  adminReviews: "/admin/reviews",
+  adminServices: "/admin/services",
+  adminReports: "/admin/reports",
 } as const
 
 export const MAIN_NAV: NavItem[] = [

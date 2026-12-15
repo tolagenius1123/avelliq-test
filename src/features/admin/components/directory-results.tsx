@@ -19,6 +19,7 @@ interface DirectoryResultsProps<T> {
   isFetching: boolean
   onRetry: () => void
   hasFilters: boolean
+  noMatchesHint?: string
   onClearFilters: () => void
   onPageChange: (page: number) => void
   children: (items: T[]) => ReactNode
@@ -39,6 +40,7 @@ export function DirectoryResults<T>({
   isFetching,
   onRetry,
   hasFilters,
+  noMatchesHint = "Try a different name, email or filter.",
   onClearFilters,
   onPageChange,
   children,
@@ -76,9 +78,7 @@ export function DirectoryResults<T>({
       <StatePanel>
         <EmptyResults
           title={`No ${noun} found`}
-          description={
-            hasFilters ? "Try a different name, email or filter." : `There are no ${noun} yet.`
-          }
+          description={hasFilters ? noMatchesHint : `There are no ${noun} yet.`}
           actionLabel={hasFilters ? "Clear filters" : "Refresh"}
           onReset={hasFilters ? onClearFilters : onRetry}
         />
