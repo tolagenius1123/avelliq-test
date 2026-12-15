@@ -16,14 +16,13 @@ import {
 import { ProfessionalPortrait } from "@/features/professionals/components/professional-portrait"
 import { cn } from "@/lib/utils"
 
-import type { MessageStore } from "../lib/message-store"
-import type { Conversation, ConversationContact } from "../types"
+import { toggleArchived } from "../lib/archive-store"
+import type { Conversation } from "../types"
 
 interface ConversationHeaderProps {
-  conversation: Conversation<ConversationContact>
+  conversation: Conversation
   subtitle: string
   backHref: string
-  store: MessageStore
   /** Menu items shown above the archive action. */
   menuItems: ReactNode
 }
@@ -32,13 +31,12 @@ export function ConversationHeader({
   conversation,
   subtitle,
   backHref,
-  store,
   menuItems,
 }: ConversationHeaderProps) {
-  const { id, contact, messages, isArchived } = conversation
+  const { id, contact, lastMessage, isArchived } = conversation
 
   const handleArchive = () => {
-    store.toggleArchived(id)
+    toggleArchived(id)
     toast.success(isArchived ? "Conversation moved to inbox." : "Conversation archived.")
   }
 
@@ -80,7 +78,7 @@ export function ConversationHeader({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-52">
           {menuItems}
-          {messages.length > 0 && (
+          {lastMessage && (
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleArchive}>

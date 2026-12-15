@@ -17,7 +17,7 @@ Read `.claude/rules/rules.md` before starting any task. Those rules are mandator
 | FAQs page, new Figma design | Done (`/faqs`, hero illustration, category tabs, four FAQ categories) |
 | Remaining pages (Resources) | Not started |
 | User Dashboard | In progress (signed-in clients only via `AuthGuard`; the user's name comes from the API, everything else is still mock data): overview (`/dashboard`), Find Care with profile panel (`/dashboard/find-care`) and booking flow (`/dashboard/find-care/[professionalId]/book`), My bookings (`/dashboard/bookings`), Booking details (`/dashboard/bookings/[bookingId]`) and Messages (`/dashboard/messages/[conversationId]`) done; Payment and Settings not started (no Figma frames seen yet) |
-| Professional Dashboard | In progress (signed-in professionals only via `AuthGuard`; the name, profile and jobs come from the API (`GET /v1/professional/bookings`, used by overview, My bookings, Calendar and the message context panel); earnings, care requests, blocked time, messages, reviews and membership are still mock data): overview (`/professional`), My bookings (`/professional/bookings`), Calendar with Block Time (`/professional/calendar`), Earnings (`/professional/earnings`) and Care Requests (`/professional/care-requests`) done; Messages, Reviews and Settings not started |
+| Professional Dashboard | In progress (signed-in professionals only via `AuthGuard`; the name, profile and jobs come from the API (`GET /v1/professional/bookings`, used by overview, My bookings, Calendar and the message context panel); messages are live; earnings, care requests, blocked time, reviews and membership are still mock data): overview (`/professional`), My bookings (`/professional/bookings`), Calendar with Block Time (`/professional/calendar`), Earnings (`/professional/earnings`) and Care Requests (`/professional/care-requests`) done; Messages, Reviews and Settings not started |
 | Auth screens | Done (`/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password`; professional sign up is an account step, an email code step, then three stages; Formik + Yup, wired to the avelliq-server auth API) |
 | Real CTAs, backend | Partial (auth is live against avelliq-server; Sign In and Join as a Professional link to auth; other buttons still show "Coming soon") |
 
@@ -63,7 +63,7 @@ src/
     find-care/               FindCare page (tabs, search form, filters form and mobile sheet, sort, pagination), search lib, useCareSearch
     bookings/                Booking model, mock bookings, in-memory booking store, pricing, useBookings (mock plus created, resolves statuses), My bookings page and list, Booking details, BookingSummary, WeekCardShell, saved cards
     booking-flow/            four-step wizard (schedule, care, payment, review) plus confirmation, useBookingFlow, schedule and summary helpers
-    messages/                Conversation model (one per professional), mock conversations, in-memory message store, useConversations, inbox, conversation, care context, new message dialog
+    messages/                Conversations API, live event stream, query cache updates, inbox, conversation, care context, new message dialog (shared by both roles)
     testimonials/            section, carousel, card, data, types
   config/site.ts             site config, ROUTES, MAIN_NAV, FOOTER_NAV, LEGAL_NAV, SOCIAL_LINKS, ANNOUNCEMENT
   hooks/                     use-autoplay, use-carousel-index, use-scroll-lock, use-now, use-filtered-list (filters plus pagination)
@@ -151,13 +151,13 @@ Carousels:
 - `/dashboard/find-care?professional=<id>` opens that profile panel
 - My bookings: 17 mock bookings as in Figma, with dates relative to today, so counts shift as today's booking ends. Confirmed bookings become Completed once over; unanswered requests become Cancelled. References are AV-YYMMDD, with a suffix for a second booking on the same day
 - My bookings Figma fixes: sidebar highlights My bookings (not Message), "19:00 AM" is 9:00 AM, duplicate rows are unique, upcoming rows really come first, and Reschedule is white because maroon on green is unreadable. Reschedule shows Coming soon
-- Messages: sent messages, read and archived state live in memory until reload, and nobody replies. `/dashboard/messages` previews the latest conversation on wide screens without marking it read; phones show the inbox first. The linked booking is the next one with that professional, or the latest past one. Attach, voice and shared files show Coming soon. The info button opens a menu (profile, booking, archive) because Figma does not define it
+- Messages (both roles): conversations, messages and read state come from the API (`/v1/conversations`), one conversation per contact, addressed by the contact's user id. Two people can write to each other while a pending, confirmed or completed booking links them; booked contacts are listed before anyone has written. `useConversationEvents` (mounted by `MessagesLayout`) keeps the cache live over Server-Sent Events, so only the Messages pages hold a connection. `/dashboard/messages` previews the latest conversation on wide screens without marking it read until the user interacts with it; phones show the inbox first. The linked booking is the next one with that contact, or the latest past one. Archiving lasts until reload (no column for it yet), search covers names and the latest message, and attach and voice show Coming soon. The info button opens a menu (profile, booking, archive) because Figma does not define it
 - Payment wording comes from `describePayment`: pending bookings read "estimated, no charge yet" everywhere (Figma Messages), replacing "paid" on My bookings. Figma Messages also labels Grace's pending booking "Confirmed"; the code shows Awaiting
 - Cancelled bookings still read "Paid", as in Figma; refund wording needs a product decision
 - Professional dashboard: client rows reuse `BookingRowLayout`, `BookingFilterBar` and `useFilteredList` from bookings. Job statuses resolve with the clock (confirmed becomes In progress, then Completed; unanswered requests lapse to Cancelled). "View details" opens `/professional/calendar?booking=<id>` with that booking selected, because Figma has no professional booking details page. Mock client photos reuse the professional portraits, as Figma does
 - Professional calendar: Month, Week and Day views start on Sunday (Figma). On narrow month views events show as coloured bars and the Bookings list below is the tap target. Blocked time saves to memory only and is lost on reload. Block Time's start and end times reuse the booking flow's 30 minute slots
 - Professional Care Requests has an empty Figma frame, so the page lists the mock requests with the overview's request item until a design exists. Earnings figures, chart data and payout details are mock; Pay-out Details, Update Pay-out Settings, View Profile and Update Profile show Coming soon
-- The professional Message nav item shows Coming soon: the messages feature assumes the signed-in user is the client and needs a refactor before professionals can use it
+- Message events are delivered inside one API process: running several API instances needs a shared broker behind `ConversationEventsService.publish`
 - "Booking Details" was removed from the sidebar (missing in the newer Figma frames); it opens from My bookings, the dashboard and the confirmation
 - shadcn tabs, slider, popover, calendar and pagination were added from the official GitHub source because ui.shadcn.com was unreachable; Slider has an extra `getThumbLabel` prop and SheetContent an `overlayClassName` prop
 - Form inputs use the `stroke` border instead of Figma's near-invisible `sand` border for contrast
@@ -166,7 +166,7 @@ Carousels:
 ## Next Steps
 
 1. Dashboard: Payment and Settings need designs; Reschedule, Post a Care Request and Request details need flows
-2. Professional Messages: generalise the messages feature so either party can be the signed-in user, then add `/professional/messages`
+2. Messages: store archiving, add attachments and voice messages, and notify people of new messages while they are on other pages
 3. Decide whether the home gallery dialog (service-detail.tsx) should be replaced by the new service CTA modal or redesigned separately
 4. Build the remaining page (Resources)
 5. Wire `sendContactMessage` (src/features/contact/actions.ts) to a real delivery channel (email service or API); it only validates today

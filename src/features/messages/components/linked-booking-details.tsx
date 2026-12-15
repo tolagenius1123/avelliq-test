@@ -1,7 +1,6 @@
 import { Calendar, Clock, MapPin, type LucideIcon } from "lucide-react"
 import Link from "next/link"
 
-import { ComingSoonButton } from "@/components/shared/coming-soon-button"
 import { Separator } from "@/components/ui/separator"
 import {
   BookingStatusBadge,
@@ -22,7 +21,6 @@ interface LinkedBookingDetailsProps {
   address: string
   notes: string
   amount: string
-  fileCount: number
   href: string
 }
 
@@ -37,7 +35,6 @@ export function LinkedBookingDetails({
   address,
   notes,
   amount,
-  fileCount,
   href,
 }: LinkedBookingDetailsProps) {
   const facts: { icon: LucideIcon; text: string }[] = [
@@ -60,21 +57,17 @@ export function LinkedBookingDetails({
       <ul className="flex flex-col gap-3.5 text-muted-foreground">
         {facts.map(({ icon: Icon, text }) => (
           <li key={text} className="flex items-start gap-2">
-            <Icon aria-hidden="true" strokeWidth={1.5} className="size-4.5 shrink-0 text-ink-strong" />
+            <Icon
+              aria-hidden="true"
+              strokeWidth={1.5}
+              className="size-4.5 shrink-0 text-ink-strong"
+            />
             {text}
           </li>
         ))}
       </ul>
       <p className="text-muted-foreground">{notes}</p>
       <p className="font-heading text-xl leading-[1.2] font-medium text-primary">{amount}</p>
-      {fileCount > 0 && (
-        <ComingSoonButton
-          variant="link"
-          className="relative h-auto self-start p-0 font-normal after:absolute after:-inset-2"
-        >
-          Shared files ({fileCount})
-        </ComingSoonButton>
-      )}
       <Link href={href} className={CONTEXT_ACTION_CLASS}>
         View booking
       </Link>

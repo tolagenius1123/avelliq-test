@@ -1,29 +1,32 @@
 "use client"
 
+import { useQuery } from "@tanstack/react-query"
 import { useMemo } from "react"
 
-import { useNow } from "@/hooks/use-now"
-
-import { createMockConversations } from "../data/mock-conversations"
-import { applyMessageState, createEmptyProfessionalConversation } from "../lib/conversations"
-import { clientMessageStore } from "../lib/message-store"
+import { getConversations } from "../api"
+import { useArchivedIds } from "../lib/archive-store"
+import { conversationKeys } from "../lib/conversation-cache"
+import { byLatestMessage } from "../lib/conversations"
 
 export function useConversations() {
-  const now = useNow()
-  const state = clientMessageStore.useMessageState()
+  const query = useQuery({ queryKey: conversationKeys.list, queryFn: getConversations })
+  const archivedIds = useArchivedIds()
 
-  return useMemo(
+  const conversations = useMemo(
     () =>
-      now
-        ? {
-            now,
-            ...applyMessageState(
-              createMockConversations(now),
-              state,
-              createEmptyProfessionalConversation
-            ),
-          }
-        : null,
-    [now, state]
+      query.data
+        ?.map((conversation) => ({
+          ...conversation,
+          isArchived: archivedIds.has(conversation.id),
+        }))
+        .sort(byLatestMessage),
+    [query.data, archivedIds]
   )
+
+  return {
+    conversations,
+    isError: query.isError,
+    isFetching: query.isFetching,
+    refetch: query.refetch,
+  }
 }

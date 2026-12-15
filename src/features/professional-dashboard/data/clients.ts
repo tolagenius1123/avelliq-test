@@ -31,7 +31,3 @@ export const CLIENTS = {
   maryWilliams: { id: "mary-williams", name: "Mary Williams" },
   jamesCarter: { id: "james-carter", name: "James Carter" },
 } satisfies Record<string, CareClient>
-
-export const CLIENT_LIST: CareClient[] = Object.values(CLIENTS)
-
-export const findClient = (clientId: string) => CLIENT_LIST.find(({ id }) => id === clientId)

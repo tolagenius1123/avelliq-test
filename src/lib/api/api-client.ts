@@ -37,6 +37,10 @@ export const apiClient = axios.create({
   timeout: REQUEST_TIMEOUT_MS,
 })
 
+/** Streams server events with the session cookies. It does not refresh an expired session like `apiClient` does. */
+export const createEventSource = (path: string) =>
+  new EventSource(`${API_URL}${path}`, { withCredentials: true })
+
 let pendingRefresh: Promise<void> | null = null
 
 // Concurrent 401s share one refresh: the API rotates refresh tokens, so parallel refreshes would fail.

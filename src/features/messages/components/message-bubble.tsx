@@ -1,47 +1,22 @@
-import { FileText } from "lucide-react"
-
-import { ComingSoonButton } from "@/components/shared/coming-soon-button"
 import { formatTime } from "@/lib/date"
 import { cn } from "@/lib/utils"
 
-import type { DeliveryStatus, Message, MessageSender, SharedFile } from "../types"
+import type { DeliveryStatus, Message } from "../types"
 
-const DELIVERY_LABELS: Record<DeliveryStatus, string> = { sent: "Sent", read: "Read" }
-
-interface SharedFileCardProps {
-  file: SharedFile
-  time: string
-}
-
-function SharedFileCard({ file, time }: SharedFileCardProps) {
-  return (
-    <ComingSoonButton
-      variant="ghost"
-      className="h-auto w-full items-start justify-start gap-3 rounded-[12px] border-stroke p-3 text-left font-normal whitespace-normal"
-    >
-      <FileText aria-hidden="true" strokeWidth={1.5} className="size-6 text-ink-strong" />
-      <span className="flex min-w-0 flex-col gap-1.5 text-sm leading-[1.3]">
-        <span className="wrap-anywhere text-ink-strong">{file.name}</span>
-        <span className="text-muted-foreground">
-          {file.description} · {time}
-        </span>
-      </span>
-    </ComingSoonButton>
-  )
+const DELIVERY_LABELS: Record<DeliveryStatus, string> = {
+  sending: "Sending",
+  sent: "Sent",
+  read: "Read",
 }
 
 interface MessageBubbleProps {
   message: Message
   senderName: string
-  viewer: MessageSender
+  delivery: DeliveryStatus
 }
 
-export function MessageBubble({ message, senderName, viewer }: MessageBubbleProps) {
-  const { sender, sentAt, text, file, delivery } = message
-  const isOwn = sender === viewer
-  const time = formatTime(sentAt)
-
-  if (file) return <SharedFileCard file={file} time={time} />
+export function MessageBubble({ message, senderName, delivery }: MessageBubbleProps) {
+  const { isOwn, sentAt, text } = message
 
   return (
     <article
@@ -60,8 +35,8 @@ export function MessageBubble({ message, senderName, viewer }: MessageBubbleProp
         {text}
       </p>
       <p className="text-muted-foreground">
-        <time dateTime={sentAt.toISOString()}>{time}</time>
-        {delivery && ` · ${DELIVERY_LABELS[delivery]}`}
+        <time dateTime={sentAt.toISOString()}>{formatTime(sentAt)}</time>
+        {isOwn && ` · ${DELIVERY_LABELS[delivery]}`}
       </p>
     </article>
   )

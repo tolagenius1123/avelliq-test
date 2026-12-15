@@ -3,20 +3,18 @@ import Link from "next/link"
 import { ProfessionalPortrait } from "@/features/professionals/components/professional-portrait"
 import { cn } from "@/lib/utils"
 
-import { describeMessage, formatInboxTime, getLastMessage } from "../lib/conversations"
-import type { Conversation, ConversationContact, MessageSender } from "../types"
+import { describeMessage, formatInboxTime } from "../lib/conversations"
+import type { Conversation } from "../types"
 
 interface InboxItemProps {
-  conversation: Conversation<ConversationContact>
+  conversation: Conversation
   now: Date
   isSelected: boolean
   href: string
-  viewer: MessageSender
 }
 
-export function InboxItem({ conversation, now, isSelected, href, viewer }: InboxItemProps) {
-  const { contact, unreadCount } = conversation
-  const lastMessage = getLastMessage(conversation)
+export function InboxItem({ conversation, now, isSelected, href }: InboxItemProps) {
+  const { contact, lastMessage, unreadCount } = conversation
 
   return (
     <Link
@@ -53,7 +51,7 @@ export function InboxItem({ conversation, now, isSelected, href, viewer }: Inbox
         </span>
         <span className="flex items-center gap-2">
           <span className="min-w-0 flex-1 truncate text-muted-foreground">
-            {lastMessage && describeMessage(lastMessage, viewer)}
+            {lastMessage ? describeMessage(lastMessage) : "No messages yet"}
           </span>
           {unreadCount > 0 && (
             <span className="flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-primary px-1 text-[10px] text-white">

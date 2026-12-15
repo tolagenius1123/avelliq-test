@@ -2,7 +2,6 @@
 
 import { CalendarDays } from "lucide-react"
 import Link from "next/link"
-import { useEffect } from "react"
 
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import { ROUTES } from "@/config/site"
@@ -11,38 +10,29 @@ import { ContextPanel } from "@/features/messages/components/context-panel"
 import { ConversationHeader } from "@/features/messages/components/conversation-header"
 import {
   ConversationPane,
-  ConversationPaneSkeleton,
+  NoConversation,
+  SelectedConversationPane,
 } from "@/features/messages/components/conversation-pane"
 import { LinkedBookingDetails } from "@/features/messages/components/linked-booking-details"
+import type { Conversation } from "@/features/messages/types"
 
-import type { ClientConversation } from "../data/mock-client-conversations"
-import {
-  createEmptyClientConversation,
-  useClientConversations,
-} from "../hooks/use-client-conversations"
 import { useLinkedJob } from "../hooks/use-linked-job"
 import { describeJobAmount } from "../lib/job-status"
-import { professionalMessageStore } from "../lib/message-store"
 import { jobDetailsHref } from "../lib/routes"
 
-function ClientConversationPanes({ conversation }: { conversation: ClientConversation }) {
-  const { id, contact: client, messages } = conversation
+function ClientConversation({ conversation }: { conversation: Conversation }) {
+  const { id, contact: client } = conversation
   const job = useLinkedJob(id)
 
   return (
     <ConversationPane
-      conversationId={id}
-      messages={messages}
-      contactName={client.name}
-      emptyHint={`Say hello to ${client.name}. Introduce yourself and confirm the care details.`}
-      viewer="professional"
-      onSend={(text) => professionalMessageStore.sendMessage(id, text)}
+      conversation={conversation}
+      emptyHint={`Say hello to ${client.shortName}. Introduce yourself and confirm the care details.`}
       header={
         <ConversationHeader
           conversation={conversation}
-          subtitle={`Client${client.isVerified ? " · Verified" : ""}`}
+          subtitle="Client"
           backHref={ROUTES.professionalMessages}
-          store={professionalMessageStore}
           menuItems={
             job && (
               <DropdownMenuItem render={<Link href={jobDetailsHref(job.id)} />}>
@@ -77,7 +67,6 @@ function ClientConversationPanes({ conversation }: { conversation: ClientConvers
               address={`${job.address} · ${job.city}`}
               notes={job.notes}
               amount={describeJobAmount(job)}
-              fileCount={messages.filter(({ file }) => file).length}
               href={jobDetailsHref(job.id)}
             />
           ) : (
@@ -89,26 +78,17 @@ function ClientConversationPanes({ conversation }: { conversation: ClientConvers
   )
 }
 
-interface ProfessionalConversationViewProps {
-  /** Omitted on the inbox route, where the latest conversation is previewed without being marked as read. */
-  conversationId?: string
-}
-
-export function ProfessionalConversationView({
-  conversationId,
-}: ProfessionalConversationViewProps) {
-  const data = useClientConversations()
-
-  useEffect(() => {
-    if (conversationId) professionalMessageStore.markAsRead(conversationId)
-  }, [conversationId])
-
-  if (!data) return <ConversationPaneSkeleton />
-
-  const conversation = conversationId
-    ? (data.conversations.find(({ id }) => id === conversationId) ??
-      createEmptyClientConversation(conversationId))
-    : data.conversations.at(0)
-
-  return conversation ? <ClientConversationPanes conversation={conversation} /> : null
+export function ProfessionalConversationView() {
+  return (
+    <SelectedConversationPane
+      renderMissing={(clientId) => (
+        <NoConversation
+          title={clientId ? "No booking with this client" : "No conversations yet"}
+          description="You can message a client as soon as they have a booking with you."
+        />
+      )}
+    >
+      {(conversation) => <ClientConversation conversation={conversation} />}
+    </SelectedConversationPane>
+  )
 }

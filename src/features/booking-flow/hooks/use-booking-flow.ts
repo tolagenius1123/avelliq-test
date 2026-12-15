@@ -13,6 +13,7 @@ import { formatCardLabel } from "@/features/bookings/lib/payment"
 import { getLocalTimeZone } from "@/features/bookings/lib/time-zone"
 import type { Booking } from "@/features/bookings/types"
 import { dashboardKeys } from "@/features/dashboard/hooks/use-dashboard-queries"
+import { conversationKeys } from "@/features/messages/lib/conversation-cache"
 import type { Professional } from "@/features/professionals/types"
 import { getApiErrorMessage } from "@/lib/api/api-client"
 import { toIsoDate } from "@/lib/date"
@@ -160,6 +161,7 @@ export function useBookingFlow(professional: Professional, today: Date) {
 
     void queryClient.invalidateQueries({ queryKey: bookingKeys.all })
     void queryClient.invalidateQueries({ queryKey: dashboardKeys.overview })
+    void queryClient.invalidateQueries({ queryKey: conversationKeys.all })
     return confirmed
   }
 

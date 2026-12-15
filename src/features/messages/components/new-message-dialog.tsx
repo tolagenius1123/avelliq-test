@@ -17,24 +17,27 @@ import { ProfessionalPortrait } from "@/features/professionals/components/profes
 
 import type { ConversationContact } from "../types"
 
-export interface MessageRecipient extends ConversationContact {
-  description: string
-}
-
 interface NewMessageDialogProps {
-  recipients: MessageRecipient[]
+  recipients: ConversationContact[]
   hrefFor: (contactId: string) => string
   /** The kind of contact, such as "professional", used in the copy. */
   noun: string
+  /** Shown while there is nobody to write to yet. */
+  emptyMessage: string
 }
 
-export function NewMessageDialog({ recipients, hrefFor, noun }: NewMessageDialogProps) {
+export function NewMessageDialog({
+  recipients,
+  hrefFor,
+  noun,
+  emptyMessage,
+}: NewMessageDialogProps) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
 
   const term = query.trim().toLowerCase()
-  const matches = recipients.filter(({ name, description }) =>
-    [name, description].some((text) => text.toLowerCase().includes(term))
+  const matches = recipients.filter(({ name, role }) =>
+    [name, role ?? ""].some((text) => text.toLowerCase().includes(term))
   )
 
   const handleOpenChange = (nextOpen: boolean) => {
@@ -60,7 +63,7 @@ export function NewMessageDialog({ recipients, hrefFor, noun }: NewMessageDialog
         />
         {matches.length === 0 ? (
           <p role="status" className="py-6 text-center text-muted-foreground">
-            No {noun}s match your search.
+            {recipients.length === 0 ? emptyMessage : `No ${noun}s match your search.`}
           </p>
         ) : (
           <ul className="-mx-2 flex max-h-90 flex-col gap-1 overflow-y-auto overscroll-contain px-2">
@@ -78,7 +81,9 @@ export function NewMessageDialog({ recipients, hrefFor, noun }: NewMessageDialog
                   />
                   <span className="flex min-w-0 flex-col gap-1">
                     <span className="truncate text-ink-strong">{recipient.name}</span>
-                    <span className="truncate text-muted-foreground">{recipient.description}</span>
+                    <span className="truncate text-muted-foreground capitalize">
+                      {recipient.role || noun}
+                    </span>
                   </span>
                 </Link>
               </li>

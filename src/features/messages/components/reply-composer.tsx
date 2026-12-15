@@ -12,18 +12,23 @@ const ICON_BUTTON_CLASS = "relative size-8 shrink-0 text-ink-body after:absolute
 
 interface ReplyComposerProps {
   recipient: string
-  onSend: (text: string) => void
+  /** Rejects when the message could not be sent. */
+  onSend: (text: string) => Promise<unknown>
 }
 
 export function ReplyComposer({ recipient, onSend }: ReplyComposerProps) {
   const [draft, setDraft] = useState("")
   const text = draft.trim()
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!text) return
-    onSend(text)
     setDraft("")
+    try {
+      await onSend(text)
+    } catch {
+      setDraft((current) => current || text)
+    }
   }
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
