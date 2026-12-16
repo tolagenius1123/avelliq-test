@@ -2,10 +2,16 @@ import { formatCurrency } from "@/lib/currency"
 
 import type { Booking } from "../types"
 
-type PaymentDetails = Pick<Booking, "status" | "price" | "paymentLabel">
+type PaymentDetails = Pick<Booking, "status" | "price" | "paymentLabel" | "paidAt" | "refundedAt">
 
 /** A booking that is still awaiting confirmation has not been charged. */
-export function describePayment({ status, price, paymentLabel }: PaymentDetails) {
+export function describePayment({
+  status,
+  price,
+  paymentLabel,
+  paidAt,
+  refundedAt,
+}: PaymentDetails) {
   const total = formatCurrency(price.total)
 
   if (status === "pending") {
@@ -14,6 +20,24 @@ export function describePayment({ status, price, paymentLabel }: PaymentDetails)
       headline: `Estimated ${total}`,
       receipt: `Estimated ${total} · No charge yet`,
       note: `${paymentLabel} is only charged once confirmed.`,
+    }
+  }
+
+  if (refundedAt) {
+    return {
+      amount: `${total} refunded`,
+      headline: `Refunded ${total}`,
+      receipt: `Refunded ${total} · ${paymentLabel}`,
+      note: `Refunded to ${paymentLabel}. It can take 5 to 10 business days to appear.`,
+    }
+  }
+
+  if (status === "cancelled" && !paidAt) {
+    return {
+      amount: "Not charged",
+      headline: "Not charged",
+      receipt: "You were not charged",
+      note: "You were not charged for this booking.",
     }
   }
 

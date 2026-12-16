@@ -4,6 +4,7 @@ export interface Payment {
   /** The booking reference, which doubles as the transaction id. */
   id: string
   paidAt: Date
+  refundedAt: Date | null
   amount: number
   service: string
   serviceDetail: string

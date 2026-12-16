@@ -6,7 +6,9 @@ import { TextInput } from "../text-input"
 import { FormikField, type FormikFieldBaseProps } from "./formik-field"
 
 type FormikInputFieldProps = FormikFieldBaseProps &
-  Omit<ComponentProps<typeof TextInput>, "name" | "value" | "onChange" | "onBlur" | "id">
+  Omit<ComponentProps<typeof TextInput>, "name" | "value" | "onChange" | "onBlur" | "id"> & {
+    controlClassName?: string
+  }
 
 export function FormikInputField({
   name,
@@ -15,6 +17,7 @@ export function FormikInputField({
   description,
   hint,
   className,
+  controlClassName,
   ...inputProps
 }: FormikInputFieldProps) {
   return (
@@ -32,6 +35,7 @@ export function FormikInputField({
           {...field}
           value={field.value ?? ""}
           id={id}
+          className={controlClassName}
           aria-invalid={invalid}
           aria-describedby={describedBy}
         />

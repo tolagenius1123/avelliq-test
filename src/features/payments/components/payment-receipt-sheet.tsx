@@ -22,7 +22,7 @@ import { formatDateTime } from "@/lib/date"
 import { cn } from "@/lib/utils"
 
 import type { Payment } from "../types"
-import { PaidBadge, PaymentMethod, describeService } from "./payment-parts"
+import { PaymentMethod, PaymentStatusBadge, describeService } from "./payment-parts"
 
 function ReceiptSection({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -43,7 +43,7 @@ function ReceiptRow({ label, children }: { label: string; children: ReactNode })
 }
 
 function ReceiptBody({ payment }: { payment: Payment }) {
-  const { id, paidAt, amount, service, professional, method } = payment
+  const { id, paidAt, refundedAt, amount, service, professional, method } = payment
 
   return (
     <div className="flex flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-6 pb-6 text-sm leading-[1.4] text-ink-body">
@@ -52,8 +52,14 @@ function ReceiptBody({ payment }: { payment: Payment }) {
           <CircleCheck aria-hidden="true" strokeWidth={1.75} className="size-4.5 text-primary" />
         </span>
         <div className="flex flex-col gap-0.5 text-black">
-          <p className="text-base font-medium">Payment successful</p>
-          <p>Your payment was processed successfully.</p>
+          <p className="text-base font-medium">
+            {refundedAt ? "Payment refunded" : "Payment successful"}
+          </p>
+          <p>
+            {refundedAt
+              ? "Your booking was cancelled and the full amount was returned to your card."
+              : "Your payment was processed successfully."}
+          </p>
         </div>
       </div>
 
@@ -94,9 +100,10 @@ function ReceiptBody({ payment }: { payment: Payment }) {
             <PaymentMethod label={method} />
           </ReceiptRow>
           <ReceiptRow label="Payment status">
-            <PaidBadge />
+            <PaymentStatusBadge refundedAt={refundedAt} />
           </ReceiptRow>
           <ReceiptRow label="Payment date">{formatDateTime(paidAt)}</ReceiptRow>
+          {refundedAt && <ReceiptRow label="Refund date">{formatDateTime(refundedAt)}</ReceiptRow>}
           <ReceiptRow label="Amount">{formatCurrency(amount)}</ReceiptRow>
         </dl>
       </ReceiptSection>

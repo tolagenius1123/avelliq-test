@@ -7,6 +7,7 @@ interface FormikSelectFieldProps extends FormikFieldBaseProps {
   options: readonly SelectOption[]
   placeholder?: string
   disabled?: boolean
+  controlClassName?: string
 }
 
 export function FormikSelectField({
@@ -19,6 +20,7 @@ export function FormikSelectField({
   options,
   placeholder,
   disabled,
+  controlClassName,
 }: FormikSelectFieldProps) {
   return (
     <FormikField<string>
@@ -39,6 +41,7 @@ export function FormikSelectField({
           onBlur={() => helpers.setTouched(true, false)}
           placeholder={placeholder}
           disabled={disabled}
+          className={controlClassName}
           aria-invalid={invalid}
           aria-describedby={describedBy}
         />

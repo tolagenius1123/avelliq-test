@@ -35,6 +35,7 @@ interface DirectoryFilterProps<T extends string> {
   options: readonly { value: T; label: string }[]
   value: T
   onChange: (value: T) => void
+  className?: string
 }
 
 export function DirectoryFilter<T extends string>({
@@ -42,6 +43,7 @@ export function DirectoryFilter<T extends string>({
   options,
   value,
   onChange,
+  className,
 }: DirectoryFilterProps<T>) {
   return (
     <OptionSelect
@@ -49,7 +51,7 @@ export function DirectoryFilter<T extends string>({
       options={options}
       value={value}
       onValueChange={onChange}
-      className={DIRECTORY_FILTER_SELECT_CLASS}
+      className={cn(DIRECTORY_FILTER_SELECT_CLASS, className)}
     />
   )
 }

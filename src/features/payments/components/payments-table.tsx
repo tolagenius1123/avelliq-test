@@ -23,7 +23,7 @@ import { formatCurrency } from "@/lib/currency"
 import { formatShortDate, formatTime } from "@/lib/date"
 
 import type { Payment } from "../types"
-import { PaidBadge, PaymentMethod, describeService } from "./payment-parts"
+import { PaymentMethod, PaymentStatusBadge, describeService } from "./payment-parts"
 
 interface PaymentsTableProps {
   payments: Payment[]
@@ -101,7 +101,7 @@ export function PaymentsTable({ payments, onViewReceipt }: PaymentsTableProps) {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <span className="flex items-center gap-3">
                 <PaymentMethod label={payment.method} />
-                <PaidBadge />
+                <PaymentStatusBadge refundedAt={payment.refundedAt} />
               </span>
               <span className="flex items-center gap-2">
                 <ViewReceiptButton payment={payment} onViewReceipt={onViewReceipt} />
@@ -158,7 +158,7 @@ export function PaymentsTable({ payments, onViewReceipt }: PaymentsTableProps) {
                   <PaymentMethod label={payment.method} />
                 </TableCell>
                 <TableCell>
-                  <PaidBadge />
+                  <PaymentStatusBadge refundedAt={payment.refundedAt} />
                 </TableCell>
                 <TableCell>
                   <span className="flex items-center justify-end gap-2">

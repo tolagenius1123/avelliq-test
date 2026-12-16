@@ -8,14 +8,12 @@ import { toast } from "sonner"
 
 import { useAuthenticatedUser } from "@/features/auth/hooks/use-auth-queries"
 import { createBooking, syncBookingPayment } from "@/features/bookings/api"
-import { bookingKeys } from "@/features/bookings/hooks/use-bookings"
 import { formatCardLabel } from "@/features/bookings/lib/payment"
+import { refreshBookings } from "@/features/bookings/lib/refresh-bookings"
 import { getLocalTimeZone } from "@/features/bookings/lib/time-zone"
 import type { Booking } from "@/features/bookings/types"
-import { dashboardKeys } from "@/features/dashboard/hooks/use-dashboard-queries"
-import { conversationKeys } from "@/features/messages/lib/conversation-cache"
 import type { Professional } from "@/features/professionals/types"
-import { getApiErrorMessage } from "@/lib/api/api-client"
+import { ApiError, getApiErrorMessage } from "@/lib/api/api-client"
 import { toIsoDate } from "@/lib/date"
 import { BOOKING_SCHEMAS, type BookingFormValues } from "@/schemas/validation-schemas"
 
@@ -33,6 +31,9 @@ class PaymentError extends Error {}
 
 const describeError = (error: unknown) =>
   error instanceof PaymentError ? error.message : getApiErrorMessage(error, ERROR_MESSAGE)
+
+/** Someone else booked the professional for that time, so another time is needed. */
+const isSlotTaken = (error: unknown) => error instanceof ApiError && error.status === 409
 
 /** A single-use Stripe confirmation token for the card entered on the payment step. */
 export interface PreparedPayment {
@@ -101,7 +102,7 @@ export function useBookingFlow(professional: Professional, today: Date) {
       } catch (error) {
         toast.error(describeError(error))
         setPayment(null)
-        goToStep("payment")
+        goToStep(isSlotTaken(error) ? "schedule" : "payment")
       }
     },
   })
@@ -159,9 +160,7 @@ export function useBookingFlow(professional: Professional, today: Date) {
       confirmed = await syncBookingPayment(result.booking.id)
     }
 
-    void queryClient.invalidateQueries({ queryKey: bookingKeys.all })
-    void queryClient.invalidateQueries({ queryKey: dashboardKeys.overview })
-    void queryClient.invalidateQueries({ queryKey: conversationKeys.all })
+    void refreshBookings(queryClient)
     return confirmed
   }
 

@@ -39,6 +39,10 @@ export interface Booking {
   price: BookingPrice
   paymentLabel: string
   paidAt: Date | null
+  /** Set when the whole payment was returned. */
+  refundedAt: Date | null
+  /** Cancelling up to this time returns the whole payment; null when nothing was charged. */
+  refundableUntil: Date | null
 }
 
 export interface CreateBookingInput {

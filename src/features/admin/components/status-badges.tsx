@@ -3,11 +3,18 @@ import { cn } from "@/lib/utils"
 
 import {
   BOOKING_STATUS_LABELS,
+  CONTENT_STATUS_LABELS,
   PAYMENT_STATUS_LABELS,
   REVIEW_STATUS_LABELS,
   SERVICE_STATUS_LABELS,
 } from "../lib/filter-records"
-import type { AdminBookingStatus, PaymentStatus, ReviewStatus, ServiceStatus } from "../types"
+import type {
+  AdminBookingStatus,
+  ContentStatus,
+  PaymentStatus,
+  ReviewStatus,
+  ServiceStatus,
+} from "../types"
 
 const TONE_CLASS = {
   success: "bg-mint text-success",
@@ -15,6 +22,7 @@ const TONE_CLASS = {
   error: "bg-error-soft text-error",
   info: "bg-info/10 text-info",
   muted: "bg-stroke/40 text-muted-foreground",
+  neutral: "bg-background text-muted-foreground",
 }
 
 type Tone = keyof typeof TONE_CLASS
@@ -40,6 +48,12 @@ const REVIEW_TONES: Record<ReviewStatus, Tone> = {
 }
 
 const SERVICE_TONES: Record<ServiceStatus, Tone> = { active: "success", inactive: "muted" }
+
+const CONTENT_TONES: Record<ContentStatus, Tone> = {
+  published: "success",
+  scheduled: "info",
+  draft: "neutral",
+}
 
 function ToneBadge({ tone, label }: { tone: Tone; label: string }) {
   return (
@@ -68,4 +82,8 @@ export const ReviewBadge = ({ status }: { status: ReviewStatus }) => (
 
 export const ServiceBadge = ({ status }: { status: ServiceStatus }) => (
   <ToneBadge tone={SERVICE_TONES[status]} label={SERVICE_STATUS_LABELS[status]} />
+)
+
+export const ContentBadge = ({ status }: { status: ContentStatus }) => (
+  <ToneBadge tone={CONTENT_TONES[status]} label={CONTENT_STATUS_LABELS[status]} />
 )

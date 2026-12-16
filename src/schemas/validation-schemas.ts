@@ -5,6 +5,12 @@ import {
   EXPERIENCE_OPTIONS,
   US_STATE_OPTIONS,
 } from "@/features/auth/data/options"
+import {
+  CANCELLATION_WINDOW_OPTIONS,
+  CURRENCY_OPTIONS,
+  MINIMUM_NOTICE_OPTIONS,
+  TIME_ZONE_OPTIONS,
+} from "@/features/admin/data/settings-options"
 import type { ProfessionalSignUpStep } from "@/features/auth/types"
 import type { BookingStep } from "@/features/booking-flow/types"
 import {
@@ -374,3 +380,29 @@ export const reviewReplyValidationSchema = yup.object({
 })
 
 export type ReviewReplyFormValues = yup.InferType<typeof reviewReplyValidationSchema>
+
+export const adminSettingsValidationSchema = yup.object({
+  workspaceName: requiredText("Workspace name is required.").max(
+    80,
+    "Keep this under 80 characters."
+  ),
+  supportEmail: emailAddress,
+  timeZone: oneOfOptions(optionValues(TIME_ZONE_OPTIONS), "Select a time zone."),
+  currency: oneOfOptions(optionValues(CURRENCY_OPTIONS), "Select a currency."),
+  minimumNoticeHours: oneOfOptions(
+    optionValues(MINIMUM_NOTICE_OPTIONS),
+    "Select a minimum booking notice."
+  ),
+  cancellationWindowHours: oneOfOptions(
+    optionValues(CANCELLATION_WINDOW_OPTIONS),
+    "Select a cancellation window."
+  ),
+  requireConfirmation: yup.boolean().required(),
+  notifyBookingUpdates: yup.boolean().required(),
+  notifyPaymentExceptions: yup.boolean().required(),
+  sendWeeklySummary: yup.boolean().required(),
+  requireTwoFactor: yup.boolean().required(),
+  sendSignInAlerts: yup.boolean().required(),
+})
+
+export type AdminSettingsFormValues = yup.InferType<typeof adminSettingsValidationSchema>

@@ -242,6 +242,27 @@ export interface ServiceMetrics {
 
 export type ServiceFilters = DateFilters<ServiceStatus>
 
+export type ContentType = "website-page" | "help-article" | "announcement"
+
+export type ContentStatus = "published" | "scheduled" | "draft"
+
+export interface AdminContent {
+  id: string
+  title: string
+  path: string
+  type: ContentType
+  status: ContentStatus
+  updatedAt: Date
+  /** In the future for scheduled content; null until a draft is given one. */
+  publishAt: Date | null
+}
+
+export interface ContentFilters {
+  query: string
+  type: ContentType | "all"
+  status: ContentStatus | "all"
+}
+
 export interface ServicePerformance {
   service: ServiceCategory
   bookings: number

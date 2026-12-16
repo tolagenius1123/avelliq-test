@@ -20,21 +20,23 @@ export const PAYMENT_PERIODS: readonly {
 
 export function toPayments(bookings: Booking[]): Payment[] {
   return bookings
-    .flatMap(({ id, paidAt, price, service, serviceDetail, professional, paymentLabel }) =>
-      paidAt
-        ? [
-            {
-              id,
-              paidAt,
-              amount: price.total,
-              service,
-              serviceDetail,
-              hours: price.hours,
-              professional,
-              method: paymentLabel,
-            },
-          ]
-        : []
+    .flatMap(
+      ({ id, paidAt, refundedAt, price, service, serviceDetail, professional, paymentLabel }) =>
+        paidAt
+          ? [
+              {
+                id,
+                paidAt,
+                refundedAt,
+                amount: price.total,
+                service,
+                serviceDetail,
+                hours: price.hours,
+                professional,
+                method: paymentLabel,
+              },
+            ]
+          : []
     )
     .sort((first, second) => second.paidAt.getTime() - first.paidAt.getTime())
 }
@@ -69,15 +71,16 @@ function describeMonthChange(thisMonth: number, lastMonth: number) {
 }
 
 export function summarizePayments(payments: Payment[], now: Date): DashboardStat[] {
-  const thisMonth = sumAmounts(filterPayments(payments, "this-month", now))
-  const lastMonth = sumAmounts(filterPayments(payments, "last-month", now))
+  const kept = payments.filter(({ refundedAt }) => !refundedAt)
+  const thisMonth = sumAmounts(filterPayments(kept, "this-month", now))
+  const lastMonth = sumAmounts(filterPayments(kept, "last-month", now))
   const latest = payments.at(0)
 
   return [
     {
       icon: Wallet,
       label: "Total spent",
-      value: formatCurrency(sumAmounts(payments)),
+      value: formatCurrency(sumAmounts(kept)),
       hint: "For all services",
     },
     {
@@ -89,7 +92,7 @@ export function summarizePayments(payments: Payment[], now: Date): DashboardStat
     {
       icon: CircleCheck,
       label: "Successful payments",
-      value: payments.length,
+      value: kept.length,
       hint: "Card payments completed",
     },
     {

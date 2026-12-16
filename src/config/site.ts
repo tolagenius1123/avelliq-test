@@ -73,6 +73,8 @@ export const ROUTES = {
   adminReviews: "/admin/reviews",
   adminServices: "/admin/services",
   adminReports: "/admin/reports",
+  adminContents: "/admin/contents",
+  adminSettings: "/admin/settings",
 } as const
 
 export const MAIN_NAV: NavItem[] = [

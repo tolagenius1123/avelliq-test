@@ -18,11 +18,13 @@ import { cn } from "@/lib/utils"
 
 import { useBookings } from "../hooks/use-bookings"
 import { describePayment } from "../lib/payment"
+import { isUpcoming } from "../lib/status"
 import { formatCareAddress } from "../lib/summary"
 import { getLocalTimeZone } from "../lib/time-zone"
 import type { Booking, BookingStatus } from "../types"
 import { BookingStatusBadge } from "./booking-status-badge"
 import { BookingSummary } from "./booking-summary"
+import { CancelBookingDialog } from "./cancel-booking-dialog"
 
 const DESCRIPTIONS: Record<BookingStatus, (booking: Booking) => string> = {
   confirmed: () => "Everything you need for your upcoming care.",
@@ -92,9 +94,7 @@ function BookingRecord({ booking }: { booking: Booking }) {
           <CreditCard aria-hidden="true" strokeWidth={1.5} className="size-4.5" />
         </span>
         <div className="flex min-w-0 flex-col gap-1.5">
-          <p className="text-base leading-[1.4] text-primary">
-            {payment.receipt}
-          </p>
+          <p className="text-base leading-[1.4] text-primary">{payment.receipt}</p>
           <p className="text-sm leading-[1.3] text-muted-foreground">
             Care {formatCurrency(price.care)} + service fee {formatCurrency(price.serviceFee)}
           </p>
@@ -167,6 +167,10 @@ export function BookingDetails({ bookingId }: { bookingId: string }) {
         eyebrow={<BackToBookings />}
         title="Booking details"
         description={DESCRIPTIONS[booking.status](booking)}
+        action={
+          isUpcoming(booking) &&
+          booking.start > data.now && <CancelBookingDialog booking={booking} now={data.now} />
+        }
       />
       {booking.status !== "cancelled" && <BookingProgress currentIndex={BOOKING_STEPS.length} />}
       <div className="grid grid-cols-1 items-start gap-6 @5xl/page:grid-cols-[minmax(0,1fr)_384px]">

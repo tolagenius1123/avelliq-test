@@ -11,7 +11,15 @@ export const describeService = ({
   serviceDetail,
 }: Pick<Payment, "hours" | "serviceDetail">) => `${formatHours(hours)} · ${serviceDetail}`
 
-export function PaidBadge() {
+export function PaymentStatusBadge({ refundedAt }: Pick<Payment, "refundedAt">) {
+  if (refundedAt) {
+    return (
+      <Badge className="h-6 border-[0.3px] border-black/5 bg-background px-2 text-sm font-normal text-muted-foreground">
+        Refunded
+      </Badge>
+    )
+  }
+
   return (
     <Badge className="h-6 gap-1 border-[0.3px] border-black/5 bg-mint px-2 text-sm font-normal text-success">
       <span aria-hidden="true" className="size-1.5 rounded-full bg-success" />

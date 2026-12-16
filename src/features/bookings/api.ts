@@ -17,6 +17,8 @@ interface BookingResponse {
   price: BookingPrice
   paymentLabel: string
   paidAt: string | null
+  refundedAt: string | null
+  refundableUntil: string | null
 }
 
 interface CreateBookingResponse {
@@ -26,16 +28,22 @@ interface CreateBookingResponse {
 
 const BOOKINGS_PATH = "/v1/bookings"
 
+const toDate = (value: string | null) => (value ? new Date(value) : null)
+
 const toBooking = ({
   startsAt,
   endsAt,
   serviceCategory,
   professional,
   paidAt,
+  refundedAt,
+  refundableUntil,
   ...booking
 }: BookingResponse): Booking => ({
   ...booking,
-  paidAt: paidAt ? new Date(paidAt) : null,
+  paidAt: toDate(paidAt),
+  refundedAt: toDate(refundedAt),
+  refundableUntil: toDate(refundableUntil),
   service: getCategoryLabel(serviceCategory),
   start: new Date(startsAt),
   end: new Date(endsAt),
@@ -64,6 +72,15 @@ export async function createBooking(input: CreateBookingInput) {
 export async function syncBookingPayment(reference: string) {
   const { data } = await apiClient.post<BookingResponse>(
     `${BOOKINGS_PATH}/${encodeURIComponent(reference)}/payment/sync`
+  )
+  return toBooking(data)
+}
+
+/** Fails when a refund was expected but the free cancellation period has ended. */
+export async function cancelBooking(reference: string, refundExpected: boolean) {
+  const { data } = await apiClient.post<BookingResponse>(
+    `${BOOKINGS_PATH}/${encodeURIComponent(reference)}/cancel`,
+    { refundExpected }
   )
   return toBooking(data)
 }

@@ -2,10 +2,14 @@ import { SAMPLE_NOW } from "../data/sample-clock"
 import type {
   AdminBooking,
   AdminBookingStatus,
+  AdminContent,
   AdminPayment,
   AdminReview,
   AdminService,
   BookingFilters,
+  ContentFilters,
+  ContentStatus,
+  ContentType,
   DateFilters,
   DateJoinedFilter,
   PaymentFilters,
@@ -52,12 +56,27 @@ export const SERVICE_STATUS_LABELS: Record<ServiceStatus, string> = {
   inactive: "Inactive",
 }
 
-export function statusOptions<T extends string>(labels: Record<T, string>) {
+export const CONTENT_STATUS_LABELS: Record<ContentStatus, string> = {
+  published: "Published",
+  scheduled: "Scheduled",
+  draft: "Draft",
+}
+
+export const CONTENT_TYPE_LABELS: Record<ContentType, string> = {
+  "website-page": "Website page",
+  "help-article": "Help article",
+  announcement: "Announcement",
+}
+
+export function filterOptions<T extends string>(labels: Record<T, string>, allLabel: string) {
   return [
-    { value: "all" as const, label: "All statuses" },
+    { value: "all" as const, label: allLabel },
     ...(Object.entries(labels) as [T, string][]).map(([value, label]) => ({ value, label })),
   ]
 }
+
+export const statusOptions = <T extends string>(labels: Record<T, string>) =>
+  filterOptions(labels, "All statuses")
 
 /** The same ranges everywhere; only the unfiltered label names the date being filtered. */
 export const dateOptions = (allLabel: string) =>
@@ -78,6 +97,7 @@ export const INITIAL_BOOKING_FILTERS: BookingFilters = INITIAL_DATE_FILTERS
 export const INITIAL_PAYMENT_FILTERS: PaymentFilters = INITIAL_DATE_FILTERS
 export const INITIAL_SERVICE_FILTERS: ServiceFilters = INITIAL_DATE_FILTERS
 export const INITIAL_REVIEW_FILTERS: ReviewFilters = { query: "", rating: "all", status: "all" }
+export const INITIAL_CONTENT_FILTERS: ContentFilters = { query: "", type: "all", status: "all" }
 
 /** Every word must appear somewhere in the record, in any order. IDs match with or without their "#". */
 function matchesQuery(query: string, fields: string[]) {
@@ -128,6 +148,14 @@ export const filterServices = (services: AdminService[], filters: ServiceFilters
     filters,
     ({ addedAt }) => addedAt,
     ({ name, services: offered }) => [name, offered]
+  )
+
+export const filterContents = (contents: AdminContent[], { query, type, status }: ContentFilters) =>
+  contents.filter(
+    (content) =>
+      (type === "all" || content.type === type) &&
+      (status === "all" || content.status === status) &&
+      matchesQuery(query, [content.title, content.path])
   )
 
 /** Flagged reviews lead the queue; within each group the newest comes first. */

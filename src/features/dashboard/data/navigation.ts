@@ -111,7 +111,6 @@ const PROFESSIONAL_NAVIGATION: DashboardNavigation = {
   ],
 }
 
-/** Items without an href are screens that have not been designed yet. */
 const ADMIN_NAVIGATION: DashboardNavigation = {
   rootHref: ROUTES.adminDashboard,
   showHelpCard: false,
@@ -131,8 +130,8 @@ const ADMIN_NAVIGATION: DashboardNavigation = {
         { title: "Reviews", icon: Newspaper, href: ROUTES.adminReviews },
         { title: "Services", icon: Layers, href: ROUTES.adminServices },
         { title: "Reports", icon: ChartNoAxesColumn, href: ROUTES.adminReports },
-        { title: "Contents", icon: FileText },
-        { title: "Settings", icon: Settings },
+        { title: "Contents", icon: FileText, href: ROUTES.adminContents },
+        { title: "Settings", icon: Settings, href: ROUTES.adminSettings },
       ],
     },
   ],
