@@ -1,8 +1,7 @@
 import { Clock, MapPin, type LucideIcon } from "lucide-react"
 import Link from "next/link"
 
-import { ComingSoonButton } from "@/components/shared/coming-soon-button"
-import { buttonVariants } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { ROUTES } from "@/config/site"
 import { conversationHref } from "@/features/messages/lib/routes"
 import { ProfessionalPortrait } from "@/features/professionals/components/professional-portrait"
@@ -14,6 +13,7 @@ import { bookingDetailsHref } from "../lib/routes"
 import { getLocalTimeZone } from "../lib/time-zone"
 import type { Booking } from "../types"
 import { BookingDateTile } from "./booking-date-tile"
+import { RescheduleDialog } from "./reschedule-dialog"
 
 const HERO_CLASS =
   "flex flex-col justify-between gap-6 rounded-[16px] bg-primary p-4 text-white @md/page:p-5"
@@ -96,23 +96,24 @@ function BookingHeroDetails({ booking }: { booking: Booking }) {
   )
 }
 
-export function NextBookingHero({ booking }: { booking?: Booking }) {
+export function NextBookingHero({ booking, now }: { booking?: Booking; now: Date }) {
   return (
     <section aria-labelledby="next-booking" className={HERO_CLASS}>
       <div className="flex items-center justify-between gap-4">
-        <h2
-          id="next-booking"
-          className="font-heading text-xl leading-[1.2] font-medium uppercase"
-        >
+        <h2 id="next-booking" className="font-heading text-xl leading-[1.2] font-medium uppercase">
           Next booking
         </h2>
-        {booking && (
-          <ComingSoonButton
-            variant="link"
-            className="relative h-auto p-0 font-normal text-white underline after:absolute after:-inset-3"
-          >
-            Reschedule
-          </ComingSoonButton>
+        {booking && booking.start > now && (
+          <RescheduleDialog
+            booking={booking}
+            now={now}
+            trigger={
+              <Button
+                variant="link"
+                className="relative h-auto p-0 font-normal text-white underline after:absolute after:-inset-3"
+              />
+            }
+          />
         )}
       </div>
       {booking ? (
@@ -122,7 +123,10 @@ export function NextBookingHero({ booking }: { booking?: Booking }) {
           <p className="text-base leading-[1.4]">You have no upcoming bookings yet.</p>
           <Link
             href={ROUTES.findCare}
-            className={cn(buttonVariants({ variant: "white" }), "h-11 rounded-full px-7 font-normal")}
+            className={cn(
+              buttonVariants({ variant: "white" }),
+              "h-11 rounded-full px-7 font-normal"
+            )}
           >
             Find care
           </Link>

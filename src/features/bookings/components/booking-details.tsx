@@ -25,6 +25,7 @@ import type { Booking, BookingStatus } from "../types"
 import { BookingStatusBadge } from "./booking-status-badge"
 import { BookingSummary } from "./booking-summary"
 import { CancelBookingDialog } from "./cancel-booking-dialog"
+import { RescheduleDialog } from "./reschedule-dialog"
 
 const DESCRIPTIONS: Record<BookingStatus, (booking: Booking) => string> = {
   confirmed: () => "Everything you need for your upcoming care.",
@@ -169,7 +170,16 @@ export function BookingDetails({ bookingId }: { bookingId: string }) {
         description={DESCRIPTIONS[booking.status](booking)}
         action={
           isUpcoming(booking) &&
-          booking.start > data.now && <CancelBookingDialog booking={booking} now={data.now} />
+          booking.start > data.now && (
+            <div className="flex flex-wrap gap-3">
+              <CancelBookingDialog booking={booking} now={data.now} />
+              <RescheduleDialog
+                booking={booking}
+                now={data.now}
+                trigger={<Button size="pill-lg" className="font-normal" />}
+              />
+            </div>
+          )
         }
       />
       {booking.status !== "cancelled" && <BookingProgress currentIndex={BOOKING_STEPS.length} />}

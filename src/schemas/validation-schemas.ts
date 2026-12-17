@@ -20,6 +20,7 @@ import {
 } from "@/features/care-request/data/options"
 import { CARE_CATEGORIES, getCareTypes } from "@/features/professionals/data/categories"
 import type { CareCategorySlug } from "@/features/professionals/types"
+import { QUESTIONS, type QuestionKey } from "@/features/questionnaire/data/questions"
 import { SERVICE_OPTIONS } from "@/features/services/data/service-options"
 import { optionValues } from "@/lib/options"
 import {
@@ -92,9 +93,6 @@ export const loginValidationSchema = yup.object({
 export const clientSignUpValidationSchema = yup.object({
   fullName: requiredText("Full name is required.").min(2, "Please enter your full name."),
   emailAddress,
-  phoneNumber,
-  city: requiredText("City is required."),
-  homeAddress: requiredText("Home address is required."),
   password: newPassword,
   confirmPassword,
   agreeToTerms: acceptance("Please accept the Terms of Service and Privacy Policy."),
@@ -192,9 +190,14 @@ const END_TIME_REQUIRED = "Choose an end time."
 const END_AFTER_START = "End time must be after the start time."
 const isAfter = (startTime: string) => (value?: string) => Boolean(value && value > startTime)
 
-const bookingScheduleSchema = yup.object({
+export const rescheduleValidationSchema = yup.object({
   date: scheduleDate,
   startTime: yup.string().required("Choose a start time."),
+})
+
+export type RescheduleFormValues = yup.InferType<typeof rescheduleValidationSchema>
+
+const bookingScheduleSchema = rescheduleValidationSchema.shape({
   endTime: yup
     .string()
     .required(END_TIME_REQUIRED)
@@ -248,6 +251,48 @@ export const BOOKING_SCHEMAS = {
 /** Card details are collected by Stripe's payment form, outside Formik. */
 export type BookingFormValues = yup.InferType<typeof bookingScheduleSchema> &
   yup.InferType<typeof bookingCareSchema>
+
+const choices = (options: readonly { value: string }[], message: string) =>
+  yup
+    .array(yup.string().required().oneOf(optionValues(options)))
+    .min(1, message)
+    .required(message)
+
+const questionnaireSchema = yup.object({
+  supportRecipients: choices(
+    QUESTIONS.supportRecipients.options,
+    "Select who you are looking to support."
+  ),
+  supportAreas: choices(QUESTIONS.supportAreas.options, "Select at least one area of support."),
+  supportFrequency: oneOfOptions(
+    optionValues(QUESTIONS.supportFrequency.options),
+    "Select how often you need support."
+  ),
+  involvement: oneOfOptions(
+    optionValues(QUESTIONS.involvement.options),
+    "Select how involved you would like to be."
+  ),
+  priorities: choices(QUESTIONS.priorities.options, "Select at least one priority."),
+  lifeSeasons: choices(QUESTIONS.lifeSeasons.options, "Select at least one season of life."),
+  startTimeline: oneOfOptions(
+    optionValues(QUESTIONS.startTimeline.options),
+    "Select when you would like to begin."
+  ),
+  zipCode,
+} satisfies Record<QuestionKey, yup.Schema>)
+
+export const QUESTIONNAIRE_SCHEMAS: Record<QuestionKey, yup.AnyObjectSchema> = {
+  supportRecipients: questionnaireSchema.pick(["supportRecipients"]),
+  supportAreas: questionnaireSchema.pick(["supportAreas"]),
+  supportFrequency: questionnaireSchema.pick(["supportFrequency"]),
+  involvement: questionnaireSchema.pick(["involvement"]),
+  priorities: questionnaireSchema.pick(["priorities"]),
+  lifeSeasons: questionnaireSchema.pick(["lifeSeasons"]),
+  startTimeline: questionnaireSchema.pick(["startTimeline"]),
+  zipCode: questionnaireSchema.pick(["zipCode"]),
+}
+
+export type QuestionnaireFormValues = yup.InferType<typeof questionnaireSchema>
 
 export type LoginFormValues = yup.InferType<typeof loginValidationSchema>
 export type ClientSignUpFormValues = yup.InferType<typeof clientSignUpValidationSchema>
@@ -326,12 +371,20 @@ export const LOGIN_INITIAL_VALUES: LoginFormValues = {
 export const CLIENT_SIGN_UP_INITIAL_VALUES: ClientSignUpFormValues = {
   fullName: "",
   emailAddress: "",
-  phoneNumber: "",
-  city: "",
-  homeAddress: "",
   password: "",
   confirmPassword: "",
   agreeToTerms: false,
+}
+
+export const QUESTIONNAIRE_INITIAL_VALUES: QuestionnaireFormValues = {
+  supportRecipients: [],
+  supportAreas: [],
+  supportFrequency: "",
+  involvement: "",
+  priorities: [],
+  lifeSeasons: [],
+  startTimeline: "",
+  zipCode: "",
 }
 
 export const PROFESSIONAL_SIGN_UP_INITIAL_VALUES: ProfessionalSignUpFormValues = {

@@ -49,7 +49,7 @@ src/
   components/
     ui/                      shadcn primitives only (button has custom variants and sizes)
     form/                    TextInput, SelectInput, PillSearchInput, PillSelect (styled, usable without a form) and react-hook-form bound InputField, SelectField, TextareaField, CheckboxField built on a shared FormField (label, optional marker, description, error, aria wiring)
-    layout/                  announcement-bar, site-header, header-actions, main-nav, mobile-nav (Sheet), logo, site-footer, newsletter-form, cta-banner
+    layout/                  announcement-bar, site-header, header-actions, main-nav, mobile-nav (Sheet), logo (home link), wordmark (Wordmark and BrandMark SVGs, colored with `currentColor`), site-footer, newsletter-form, cta-banner
     shared/                  Section, SectionHeading (eyebrow or label, title, description, align), HeroTexture, SectionTitle, SectionDescription, EyebrowBadge, UnderlineTabs, PageNavigation, ListFooter, EmptyResults, PhotoCard, CarouselDots, CheckListItem, IconTile, StarRating, CirclePattern, ComingSoonButton
     motion/                  HeroMotion (intro-synced hero entrance), SmoothScroll, IntroOverlay, Reveal, RevealText, ImageReveal, Magnetic, CountUp
   features/
@@ -113,7 +113,7 @@ Carousels:
 - Always use `REVEAL_TRIGGER` for scroll reveals. It uses `toggleActions: "play complete none none"` so fast flicks never leave content invisible
 - `SmoothScroll` refreshes ScrollTrigger on body resize and `document.fonts.ready`; needed because font loading re-wraps headings on mobile
 - `SectionTitle` reveals line by line automatically; `SectionDescription` and `EyebrowBadge` fade up (pass `animate={false}` to opt out)
-- Intro overlay plays once per session (`sessionStorage`), locks Lenis, and dispatches an intro-complete event that the hero waits for; a CSS fallback hides it after 3s
+- Intro overlay plays the logo video (`public/videos/logo-intro.mp4`, a 4s trim and crop of the supplied animation) once per session (`sessionStorage`), skips on click or key press, goes straight to the page if autoplay is refused, locks Lenis, and dispatches an intro-complete event that the hero waits for; a CSS fallback hides it after 3s
 - Use `useScrollLock` for any dialog or sheet (stops Lenis), and add `data-lenis-prevent` to scrollable overlay content
 - Sections stay server components; only the thin motion wrappers are client components
 - Reduced motion: no intro, no Lenis, no pins, content renders static
@@ -151,9 +151,10 @@ Carousels:
 - Booking times run 6:00 AM to 10:00 PM in 30 minute slots, one hour minimum, from tomorrow, on the professional's available weekdays. The $10 service fee is from Figma. Times are wall-clock and labelled Eastern Time
 - `/dashboard/find-care?professional=<id>` opens that profile panel
 - My bookings: 17 mock bookings as in Figma, with dates relative to today, so counts shift as today's booking ends. Confirmed bookings become Completed once over; unanswered requests become Cancelled. References are AV-YYMMDD, with a suffix for a second booking on the same day
-- My bookings Figma fixes: sidebar highlights My bookings (not Message), "19:00 AM" is 9:00 AM, duplicate rows are unique, upcoming rows really come first, and Reschedule is white because maroon on green is unreadable. Reschedule shows Coming soon
+- My bookings Figma fixes: sidebar highlights My bookings (not Message), "19:00 AM" is 9:00 AM, duplicate rows are unique, upcoming rows really come first, and Reschedule is white because maroon on green is unreadable.
 - Messages (both roles): conversations, messages and read state come from the API (`/v1/conversations`), one conversation per contact, addressed by the contact's user id. Two people can write to each other while a pending, confirmed or completed booking links them; booked contacts are listed before anyone has written. `useConversationEvents` (mounted by `MessagesLayout`) keeps the cache live over Server-Sent Events, so only the Messages pages hold a connection. `/dashboard/messages` previews the latest conversation on wide screens without marking it read until the user interacts with it; phones show the inbox first. The linked booking is the next one with that contact, or the latest past one. Archiving lasts until reload (no column for it yet), search covers names and the latest message, and attach and voice show Coming soon. The info button opens a menu (profile, booking, archive) because Figma does not define it
 - Payment wording comes from `describePayment`: pending bookings read "estimated, no charge yet" everywhere (Figma Messages), replacing "paid" on My bookings. Figma Messages also labels Grace's pending booking "Confirmed"; the code shows Awaiting
+- Rescheduling: `RescheduleDialog` on My bookings and Booking details calls `POST /v1/bookings/:reference/reschedule` with the new start. The length and price stay the same, it closes 24 hours before the start (`reschedulableUntil`), and there is no Figma design, so it reuses the booking flow's calendar
 - Cancelling: `CancelBookingDialog` on Booking details calls `POST /v1/bookings/:reference/cancel`. Cancelling at least 24 hours before the start refunds the whole payment, later refunds nothing; the server owns the rule and sends `refundableUntil`. Refunded payments read "Refunded" on bookings, Payments and the statement, and are left out of the spending totals. A slot someone else booked answers 409 and returns the booking flow to the schedule step
 - Professional dashboard: client rows reuse `BookingRowLayout`, `BookingFilterBar` and `useFilteredList` from bookings. Job statuses resolve with the clock (confirmed becomes In progress, then Completed; unanswered requests lapse to Cancelled). "View details" opens `/professional/calendar?booking=<id>` with that booking selected, because Figma has no professional booking details page. Mock client photos reuse the professional portraits, as Figma does
 - Professional calendar: Month, Week and Day views start on Sunday (Figma). On narrow month views events show as coloured bars and the Bookings list below is the tap target. Blocked time saves to memory only and is lost on reload. Block Time's start and end times reuse the booking flow's 30 minute slots
@@ -166,7 +167,7 @@ Carousels:
 
 ## Next Steps
 
-1. Dashboard: Payment and Settings need designs; Reschedule, Post a Care Request and Request details need flows
+1. Dashboard: Payment and Settings need designs; Post a Care Request and Request details need flows
 2. Messages: store archiving, add attachments and voice messages, and notify people of new messages while they are on other pages
 3. Decide whether the home gallery dialog (service-detail.tsx) should be replaced by the new service CTA modal or redesigned separately
 4. Build the remaining page (Resources)
@@ -186,6 +187,7 @@ Carousels:
 - On a 401 from an authenticated call, the client refreshes once and retries; concurrent 401s share one refresh because the API rotates refresh tokens. Public auth calls pass `skipAuthRefresh`
 - Auth calls live in `src/features/auth/api.ts` (form values to API payloads). `useCurrentUser` (query key `["auth", "current-user"]`), `useAuthenticatedUser` (inside `AuthGuard` only), `useLogin` (seeds the current user) and `useLogout` are in `src/features/auth/hooks/use-auth-queries.ts`; other forms call `useMutation` directly
 - `AuthGuard` wraps the dashboard layout: spinner while loading, signed-out visitors go to `/sign-in`, other roles go to their landing page, and network or server errors show a Try again screen
+- Client sign up asks only for name, email and password. `QuestionnaireGate` (inside `AuthGuard` in the `(dashboard)` layout) replaces every client dashboard page with the questionnaire while the API reports `needsQuestionnaire`, for existing clients too. Questions live in `src/features/questionnaire/data/questions.ts` and their values are mirrored in avelliq-server `questionnaire-options.ts`; answers are saved with `PUT /v1/client/questionnaire`. The client's mockup says "1 of 9" but only eight questions were supplied
 - Professional sign up keeps the email verification token from the code step in a ref and sends it with the final step. The token lasts 30 minutes; if it expires the API says to verify again and the user has to go back to the account step
 - The profile menu shows initials, because accounts have no avatar yet. Location, notifications, bookings and saved cards are still mock data (`CURRENT_USER` in `features/dashboard/data/mock.ts`), including the booking flow's default contact name
 - Local development against Neon in AWS us-east-2 is slow from high-latency networks: a new database connection can take 2 to 20 seconds. The API keeps pooled connections open for 5 minutes to avoid paying that on every request

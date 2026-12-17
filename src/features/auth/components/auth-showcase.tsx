@@ -3,6 +3,7 @@
 import Image from "next/image"
 import Link from "next/link"
 
+import { BrandMark } from "@/components/layout/wordmark"
 import { CarouselDots } from "@/components/shared/carousel-dots"
 import { Carousel, CarouselContent, CarouselItem } from "@/components/ui/carousel"
 import { ROUTES, siteConfig } from "@/config/site"
@@ -46,9 +47,9 @@ export function AuthShowcase({ tagline }: { tagline: AuthTagline }) {
       <Link
         href={ROUTES.home}
         aria-label={`${siteConfig.name} home`}
-        className="absolute top-[2.6%] left-[5%] flex w-[7.6cqw] items-center justify-center rounded-[1cqw] bg-primary py-[0.8cqw] font-inter text-[4.9cqw] leading-[1.2] font-semibold text-white outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="absolute top-[2.6%] left-[5%] flex size-[7.6cqw] items-center justify-center rounded-[1cqw] bg-primary text-white outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
-        A
+        <BrandMark className="h-auto w-3/4" />
       </Link>
 
       <CarouselDots

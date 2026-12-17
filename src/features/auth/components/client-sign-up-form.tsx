@@ -46,27 +46,6 @@ export function ClientSignUpForm() {
           autoComplete="email"
         />
         <FieldRow>
-          <FormikInputField
-            name="phoneNumber"
-            label="Phone Number"
-            type="tel"
-            placeholder="(555) 123-4567"
-            autoComplete="tel"
-          />
-          <FormikInputField
-            name="city"
-            label="City"
-            placeholder="San Francisco"
-            autoComplete="address-level2"
-          />
-        </FieldRow>
-        <FormikInputField
-          name="homeAddress"
-          label="Home Address"
-          placeholder="123 Wellness Ave, Apt 4"
-          autoComplete="street-address"
-        />
-        <FieldRow>
           <FormikPasswordField name="password" label="Password" autoComplete="new-password" />
           <FormikPasswordField
             name="confirmPassword"

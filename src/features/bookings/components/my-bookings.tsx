@@ -46,7 +46,7 @@ export function MyBookings() {
         <>
           <BookingsOverview bookings={data.bookings} upcoming={data.upcoming} />
           <div className="grid grid-cols-1 gap-6 @5xl:grid-cols-[minmax(0,1fr)_360px]">
-            <NextBookingHero booking={data.next} />
+            <NextBookingHero booking={data.next} now={data.now} />
             <WeekOverviewCard scheduled={data.scheduled} next={data.next} today={data.now} />
           </div>
           <BookingList bookings={data.bookings} now={data.now} />

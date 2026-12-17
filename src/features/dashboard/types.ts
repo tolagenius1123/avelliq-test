@@ -42,7 +42,7 @@ export interface DashboardStat {
 export interface DashboardHeader {
   fullName: string
   firstName: string
-  /** A client's city, or a professional's "City, ST"; null when the account has neither. */
+  /** A professional's "City, ST", or the city an older client account has; null otherwise. */
   location: string | null
   unreadNotifications: number
 }

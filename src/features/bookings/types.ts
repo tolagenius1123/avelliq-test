@@ -43,6 +43,8 @@ export interface Booking {
   refundedAt: Date | null
   /** Cancelling up to this time returns the whole payment; null when nothing was charged. */
   refundableUntil: Date | null
+  /** The booking can move to another date or time up to this point. */
+  reschedulableUntil: Date
 }
 
 export interface CreateBookingInput {

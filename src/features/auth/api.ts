@@ -30,9 +30,6 @@ export async function registerClient(values: ClientSignUpFormValues) {
     {
       fullName: values.fullName,
       email: values.emailAddress,
-      phoneNumber: values.phoneNumber,
-      city: values.city,
-      homeAddress: values.homeAddress,
       password: values.password,
       acceptedTerms: values.agreeToTerms,
     },

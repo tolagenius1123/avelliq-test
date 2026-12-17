@@ -4,6 +4,7 @@ import { render } from "@react-email/components"
 import { z } from "zod"
 
 import { getRequiredEnv, getResendClient } from "@/lib/resend"
+import { getSiteUrl } from "@/lib/site-url"
 
 import { CONTACT_TOPICS } from "./data/content"
 import { ContactInquiryEmail } from "./emails/contact-inquiry-email"
@@ -37,6 +38,7 @@ export async function sendContactMessage(values: unknown): Promise<ContactFormRe
       topicLabel,
       message,
       receivedAt: `${receivedAtFormatter.format(new Date())} ET`,
+      logoUrl: new URL("/images/email/logo-white.png", getSiteUrl()).toString(),
     })
     const [html, text] = await Promise.all([
       render(emailElement),

@@ -121,8 +121,8 @@ function UserDetails({ user }: { user: AdminUserDetail }) {
               </span>
             </SheetDetail>
           </div>
-          <SheetDetail label="Phone number">{user.phone}</SheetDetail>
-          <SheetDetail label="Location">{user.location}</SheetDetail>
+          <SheetDetail label="Phone number">{user.phone || "Not provided"}</SheetDetail>
+          <SheetDetail label="Location">{user.location || "Not provided"}</SheetDetail>
           <SheetDetail label="Date joined">
             <time dateTime={user.joinedAt.toISOString()}>{formatShortDate(user.joinedAt)}</time>
           </SheetDetail>

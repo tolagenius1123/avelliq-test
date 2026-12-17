@@ -3,11 +3,11 @@ import Link from "next/link"
 import { Fragment } from "react"
 
 import footerTexture from "@/assets/images/textures/footer-linen.jpg"
-import { RevealText } from "@/components/motion/reveal-text"
 import { FOOTER_NAV, LEGAL_NAV, SOCIAL_LINKS, siteConfig } from "@/config/site"
 
 import { Logo } from "./logo"
 import { NewsletterForm } from "./newsletter-form"
+import { Wordmark } from "./wordmark"
 
 function Separator() {
   return (
@@ -97,12 +97,7 @@ export function SiteFooter() {
         </div>
       </div>
 
-      <p
-        aria-hidden="true"
-        className="pointer-events-none -mx-5 -mb-[3vw] text-center font-heading text-[24vw] leading-[0.85] font-medium text-white/6 select-none sm:-mx-10 lg:-mx-17.5"
-      >
-        <RevealText>{siteConfig.name}</RevealText>
-      </p>
+      <Wordmark className="pointer-events-none h-auto w-full pt-4 pb-8 text-white/6 lg:pb-12" />
     </footer>
   )
 }

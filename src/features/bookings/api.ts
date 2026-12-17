@@ -2,6 +2,7 @@ import { getCategoryLabel } from "@/features/professionals/data/categories"
 import type { CareCategorySlug } from "@/features/professionals/types"
 import { apiClient } from "@/lib/api/api-client"
 
+import { getLocalTimeZone } from "./lib/time-zone"
 import type { Booking, BookingCare, BookingPrice, BookingStatus, CreateBookingInput } from "./types"
 
 interface BookingResponse {
@@ -19,6 +20,7 @@ interface BookingResponse {
   paidAt: string | null
   refundedAt: string | null
   refundableUntil: string | null
+  reschedulableUntil: string
 }
 
 interface CreateBookingResponse {
@@ -38,12 +40,14 @@ const toBooking = ({
   paidAt,
   refundedAt,
   refundableUntil,
+  reschedulableUntil,
   ...booking
 }: BookingResponse): Booking => ({
   ...booking,
   paidAt: toDate(paidAt),
   refundedAt: toDate(refundedAt),
   refundableUntil: toDate(refundableUntil),
+  reschedulableUntil: new Date(reschedulableUntil),
   service: getCategoryLabel(serviceCategory),
   start: new Date(startsAt),
   end: new Date(endsAt),
@@ -81,6 +85,15 @@ export async function cancelBooking(reference: string, refundExpected: boolean) 
   const { data } = await apiClient.post<BookingResponse>(
     `${BOOKINGS_PATH}/${encodeURIComponent(reference)}/cancel`,
     { refundExpected }
+  )
+  return toBooking(data)
+}
+
+/** The length and price stay the same, so only the new start is sent. */
+export async function rescheduleBooking(reference: string, start: Date) {
+  const { data } = await apiClient.post<BookingResponse>(
+    `${BOOKINGS_PATH}/${encodeURIComponent(reference)}/reschedule`,
+    { startsAt: start.toISOString(), timeZone: getLocalTimeZone(start).id }
   )
   return toBooking(data)
 }

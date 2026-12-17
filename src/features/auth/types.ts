@@ -28,4 +28,6 @@ export interface AuthUser {
   displayName: string
   emailVerified: boolean
   applicationStatus: ProfessionalApplicationStatus | null
+  /** True while a client still has to answer the questionnaire that opens their dashboard. */
+  needsQuestionnaire: boolean
 }

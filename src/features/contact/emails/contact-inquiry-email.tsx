@@ -7,6 +7,7 @@ import {
   Heading,
   Hr,
   Html,
+  Img,
   Link,
   Preview,
   Section,
@@ -37,6 +38,7 @@ export interface ContactInquiryEmailProps {
   topicLabel: string
   message: string
   receivedAt: string
+  logoUrl: string
 }
 
 export function ContactInquiryEmail({
@@ -46,6 +48,7 @@ export function ContactInquiryEmail({
   topicLabel,
   message,
   receivedAt,
+  logoUrl,
 }: ContactInquiryEmailProps) {
   const replyHref = `mailto:${email}?subject=${encodeURIComponent(`Re: Your Avelliq inquiry (${topicLabel})`)}`
   const details = [
@@ -83,7 +86,7 @@ export function ContactInquiryEmail({
       <Body style={styles.body}>
         <Container style={styles.container}>
           <Section style={styles.header}>
-            <Text style={styles.wordmark}>Avelliq</Text>
+            <Img src={logoUrl} width={205} height={30} alt="Avelliq" style={styles.logo} />
             <Text style={styles.headerTagline}>Trusted care, thoughtfully matched</Text>
           </Section>
 
@@ -142,6 +145,7 @@ ContactInquiryEmail.PreviewProps = {
   message:
     "Hi there, I am looking for a part-time nanny for my two children (ages 4 and 7) starting next month. Could someone walk me through how vetting works?",
   receivedAt: "Thursday, November 26, 2026 at 10:30 AM ET",
+  logoUrl: "http://localhost:3000/images/email/logo-white.png",
 } satisfies ContactInquiryEmailProps
 
 export default ContactInquiryEmail
@@ -165,13 +169,11 @@ const styles = {
     padding: "28px 32px",
     textAlign: "center",
   },
-  wordmark: {
-    margin: 0,
+  logo: {
+    margin: "0 auto",
     fontFamily: HEADING_FONT,
     fontSize: "30px",
-    fontWeight: 500,
-    lineHeight: "36px",
-    letterSpacing: "0.5px",
+    lineHeight: "30px",
     color: BRAND.white,
   },
   headerTagline: {

@@ -35,6 +35,13 @@ export const START_TIME_OPTIONS = createTimeOptions(
   LATEST_MINUTES - MIN_DURATION_MINUTES
 )
 
+/** Start times that leave room for a booking of a fixed length before closing time. */
+export const getStartTimeOptions = (hours: number) =>
+  createTimeOptions(EARLIEST_MINUTES, LATEST_MINUTES - hours * MINUTES_PER_HOUR)
+
+export const toTimeValue = (date: Date) =>
+  toTime(date.getHours() * MINUTES_PER_HOUR + date.getMinutes())
+
 export const getEndTimeOptions = (startTime: string) =>
   createTimeOptions(toMinutes(startTime) + MIN_DURATION_MINUTES, LATEST_MINUTES)
 
@@ -46,6 +53,8 @@ export function shiftEndTime(previousStart: string, previousEnd: string, nextSta
 
 export function getFirstAvailableDate(today: Date, availableDays: number[]) {
   const tomorrow = addDays(today, 1)
-  const candidates = Array.from({ length: DAYS_TO_SEARCH }, (_, offset) => addDays(tomorrow, offset))
+  const candidates = Array.from({ length: DAYS_TO_SEARCH }, (_, offset) =>
+    addDays(tomorrow, offset)
+  )
   return candidates.find((date) => availableDays.includes(date.getDay())) ?? tomorrow
 }
