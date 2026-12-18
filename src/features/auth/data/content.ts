@@ -8,14 +8,7 @@ import slide5 from "@/assets/images/auth/auth-slide-5.webp"
 import slide6 from "@/assets/images/auth/auth-slide-6.webp"
 import { LEGAL_NAV, ROUTES } from "@/config/site"
 
-import type {
-  AuthMode,
-  AuthRole,
-  AuthScreenContent,
-  AuthTagline,
-  ProfessionalSignUpStage,
-  UserRole,
-} from "../types"
+import type { AuthMode, AuthRole, AuthScreenContent, AuthTagline, UserRole } from "../types"
 
 export const AUTH_SLIDES: { image: StaticImageData; alt: string }[] = [
   { image: slide1, alt: "A caregiver and a mother laughing with a young boy at home" },
@@ -127,11 +120,6 @@ export const ADMIN_SIGN_IN_CONTENT: AuthScreenContent = {
     description: "Review professionals, support families and keep the marketplace running.",
   },
 }
-
-export const PROFESSIONAL_SIGN_UP_STAGES: { stage: ProfessionalSignUpStage; label: string }[] = [
-  { stage: "personal", label: "Personal" },
-  { stage: "professional", label: "Professional" },
-]
 
 const legalHref = (title: string) => LEGAL_NAV.find((item) => item.title === title)?.href ?? "#"
 

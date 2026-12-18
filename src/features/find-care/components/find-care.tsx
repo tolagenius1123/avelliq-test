@@ -3,10 +3,11 @@
 import { useQueryClient } from "@tanstack/react-query"
 import { useRef, useState } from "react"
 
-import { ComingSoonButton } from "@/components/shared/coming-soon-button"
 import { UnderlineTabs } from "@/components/shared/underline-tabs"
 import { Tabs, TabsContent } from "@/components/ui/tabs"
 import { ROUTES } from "@/config/site"
+import { Button } from "@/components/ui/button"
+import { PostCareRequestDialog } from "@/features/care-request/components/post-care-request-dialog"
 import { DashboardPageHeader } from "@/features/dashboard/components/dashboard-page-header"
 import { ProfileSheet } from "@/features/professionals/components/profile-sheet"
 import { CARE_CATEGORIES, getCategoryLabel } from "@/features/professionals/data/categories"
@@ -77,9 +78,10 @@ export function FindCare({ initialProfessionalId }: FindCareProps) {
         title="Find care that feels right"
         description="Discover trusted professionals for the people and places you love."
         action={
-          <ComingSoonButton size="pill-lg" className="font-normal">
-            Post a Care Request
-          </ComingSoonButton>
+          <PostCareRequestDialog
+            trigger={<Button size="pill-lg" className="font-normal" />}
+            triggerLabel="Post a Care Request"
+          />
         }
       />
 

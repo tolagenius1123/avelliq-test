@@ -47,7 +47,7 @@ const WEEKDAY_OPTIONS = [
 ]
 
 const toFormValues = (listing: ProfessionalListing): ProfessionalListingFormValues => ({
-  serviceCategory: listing.serviceCategory,
+  serviceCategory: listing.serviceCategory ?? "",
   careType: listing.careType ?? "",
   roleTitle: listing.roleTitle,
   hourlyRate: listing.hourlyRate?.toString() ?? "",

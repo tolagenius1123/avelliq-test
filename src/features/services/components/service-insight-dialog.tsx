@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react"
 
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog"
-import { CareRequestForm } from "@/features/care-request/components/care-request-form"
+import { GuestCareRequestForm } from "@/features/care-request/components/guest-care-request-form"
 import { useScrollLock } from "@/hooks/use-scroll-lock"
 import { cn } from "@/lib/utils"
 
@@ -18,7 +18,11 @@ interface ServiceInsightDialogProps {
   triggerClassName?: string
 }
 
-export function ServiceInsightDialog({ slug, trigger, triggerClassName }: ServiceInsightDialogProps) {
+export function ServiceInsightDialog({
+  slug,
+  trigger,
+  triggerClassName,
+}: ServiceInsightDialogProps) {
   const setScrollLocked = useScrollLock()
   const [step, setStep] = useState<DialogStep>("insight")
   const insight = SERVICE_INSIGHTS_BY_SLUG.get(slug)
@@ -42,7 +46,7 @@ export function ServiceInsightDialog({ slug, trigger, triggerClassName }: Servic
         {step === "insight" ? (
           <ServiceInsight insight={insight} onContinue={() => setStep("care-request")} />
         ) : (
-          <CareRequestForm serviceSlug={slug} />
+          <GuestCareRequestForm serviceSlug={slug} />
         )}
       </DialogContent>
     </Dialog>

@@ -2,7 +2,6 @@
 
 import { Calendar, MapPin, X } from "lucide-react"
 import { useFormik } from "formik"
-import { useRouter } from "next/navigation"
 import { useEffect, useRef } from "react"
 
 import { FieldRow } from "@/components/form/field-row"
@@ -14,12 +13,10 @@ import { FormikTextareaField } from "@/components/form/formik/formik-textarea-fi
 import { SubmitButton } from "@/components/form/submit-button"
 import { Button } from "@/components/ui/button"
 import { DialogClose, DialogDescription, DialogTitle } from "@/components/ui/dialog"
-import { authHref } from "@/features/auth/utils"
 import { SERVICE_OPTIONS } from "@/features/services/data/service-options"
 import { toIsoDate } from "@/lib/date"
 import {
   careRequestValidationSchema,
-  createCareRequestInitialValues,
   type CareRequestFormValues,
 } from "@/schemas/validation-schemas"
 
@@ -28,18 +25,27 @@ import {
   NUMBER_OF_CHILDREN_OPTIONS,
   TIME_OF_DAY_OPTIONS,
 } from "../data/options"
-import { saveCareRequest } from "../storage"
 
-export function CareRequestForm({ serviceSlug }: { serviceSlug: string }) {
-  const router = useRouter()
+interface CareRequestFormProps {
+  initialValues: CareRequestFormValues
+  submitLabel: string
+  loadingLabel: string
+  onSubmit: (values: CareRequestFormValues) => void | Promise<unknown>
+}
+
+export function CareRequestForm({
+  initialValues,
+  submitLabel,
+  loadingLabel,
+  onSubmit,
+}: CareRequestFormProps) {
   const titleRef = useRef<HTMLHeadingElement>(null)
 
   const formik = useFormik<CareRequestFormValues>({
-    initialValues: createCareRequestInitialValues(serviceSlug),
+    initialValues,
     validationSchema: careRequestValidationSchema,
-    onSubmit: (values) => {
-      saveCareRequest(values)
-      router.push(authHref("sign-up", "client"))
+    onSubmit: async (values) => {
+      await onSubmit(values)
     },
   })
 
@@ -79,7 +85,10 @@ export function CareRequestForm({ serviceSlug }: { serviceSlug: string }) {
         </DialogClose>
       </header>
 
-      <div data-lenis-prevent className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-5 sm:p-8">
+      <div
+        data-lenis-prevent
+        className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-5 sm:p-8"
+      >
         <FieldRow className="gap-5">
           <FormikSelectField
             name="serviceType"
@@ -141,10 +150,10 @@ export function CareRequestForm({ serviceSlug }: { serviceSlug: string }) {
         <SubmitButton
           size="pill-lg"
           isLoading={formik.isSubmitting}
-          loadingLabel="Continuing..."
+          loadingLabel={loadingLabel}
           className="w-full px-7 font-semibold sm:w-auto"
         >
-          Continue to Sign Up
+          {submitLabel}
         </SubmitButton>
       </footer>
     </FormikForm>

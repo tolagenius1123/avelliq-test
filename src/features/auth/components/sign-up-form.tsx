@@ -9,22 +9,26 @@ import { FormikInputField } from "@/components/form/formik/formik-input-field"
 import { FormikPasswordField } from "@/components/form/formik/formik-password-field"
 import { SubmitButton } from "@/components/form/submit-button"
 import {
-  CLIENT_SIGN_UP_INITIAL_VALUES,
-  clientSignUpValidationSchema,
+  SIGN_UP_INITIAL_VALUES,
+  signUpValidationSchema,
+  type SignUpFormValues,
 } from "@/schemas/validation-schemas"
 
-import { registerClient } from "../api"
+import { registerAccount } from "../api"
 import { useAuthForm } from "../hooks/use-auth-form"
+import type { AuthRole } from "../types"
 import { authHref } from "../utils"
 import { TermsAgreementLabel } from "./terms-agreement-label"
 
-export function ClientSignUpForm() {
-  const { mutateAsync: createAccount } = useMutation({ mutationFn: registerClient })
+export function SignUpForm({ role }: { role: AuthRole }) {
+  const { mutateAsync: createAccount } = useMutation({
+    mutationFn: (values: SignUpFormValues) => registerAccount(role, values),
+  })
   const formik = useAuthForm({
-    initialValues: CLIENT_SIGN_UP_INITIAL_VALUES,
-    validationSchema: clientSignUpValidationSchema,
+    initialValues: SIGN_UP_INITIAL_VALUES,
+    validationSchema: signUpValidationSchema,
     request: createAccount,
-    redirectTo: authHref("sign-in", "client"),
+    redirectTo: authHref("sign-in", role),
     successMessage: "Account created. Please sign in to continue.",
     errorMessage: "We couldn't create your account. Please try again.",
   })

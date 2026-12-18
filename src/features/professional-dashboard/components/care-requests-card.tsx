@@ -1,13 +1,13 @@
 import { ROUTES } from "@/config/site"
+import type { ProfessionalCareRequest } from "@/features/care-request/types"
 import { DashboardCard } from "@/features/dashboard/components/dashboard-card"
 import { cn } from "@/lib/utils"
 
-import type { CareRequest } from "../types"
 import { CardHeading, ViewAllLink } from "./card-heading"
 import { CareRequestItem } from "./care-request-item"
 
 interface CareRequestsCardProps {
-  requests: CareRequest[]
+  requests: ProfessionalCareRequest[]
   className?: string
 }
 

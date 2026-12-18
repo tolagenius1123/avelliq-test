@@ -13,10 +13,6 @@ export interface AuthScreenContent {
   tagline: AuthTagline
 }
 
-export type ProfessionalSignUpStage = "personal" | "professional"
-
-export type ProfessionalSignUpStep = "account" | "verify" | ProfessionalSignUpStage
-
 export type UserRole = "CLIENT" | "PROFESSIONAL" | "AGENCY" | "ADMIN"
 
 export type ProfessionalApplicationStatus = "PENDING_REVIEW" | "APPROVED" | "REJECTED"
@@ -28,6 +24,6 @@ export interface AuthUser {
   displayName: string
   emailVerified: boolean
   applicationStatus: ProfessionalApplicationStatus | null
-  /** True while a client still has to answer the questionnaire that opens their dashboard. */
+  /** True while a client or professional still has to answer the questionnaire that opens their dashboard. */
   needsQuestionnaire: boolean
 }

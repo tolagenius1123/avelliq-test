@@ -1,17 +1,12 @@
 import * as yup from "yup"
 
-import {
-  AVAILABILITY_OPTIONS,
-  EXPERIENCE_OPTIONS,
-  US_STATE_OPTIONS,
-} from "@/features/auth/data/options"
+import { US_STATE_OPTIONS } from "@/features/auth/data/options"
 import {
   CANCELLATION_WINDOW_OPTIONS,
   CURRENCY_OPTIONS,
   MINIMUM_NOTICE_OPTIONS,
   TIME_ZONE_OPTIONS,
 } from "@/features/admin/data/settings-options"
-import type { ProfessionalSignUpStep } from "@/features/auth/types"
 import type { BookingStep } from "@/features/booking-flow/types"
 import {
   HOURS_PER_SESSION_OPTIONS,
@@ -20,17 +15,20 @@ import {
 } from "@/features/care-request/data/options"
 import { CARE_CATEGORIES, getCareTypes } from "@/features/professionals/data/categories"
 import type { CareCategorySlug } from "@/features/professionals/types"
-import { QUESTIONS, type QuestionKey } from "@/features/questionnaire/data/questions"
+import { DETAIL_QUESTIONS } from "@/features/professional-onboarding/data/detail-sections"
+import type { RegistrationStepKey } from "@/features/professional-onboarding/data/registration-steps"
+import { PROFESSIONAL_SERVICE_OPTIONS } from "@/features/professional-onboarding/data/services"
+import { SCALE_OPTIONS } from "@/features/professional-onboarding/lib/details-form"
+import type { DetailQuestion } from "@/features/professional-onboarding/types"
+import {
+  CLIENT_QUESTIONS,
+  type ClientQuestionKey,
+} from "@/features/questionnaire/data/client-questions"
+import { YES_NO_OPTIONS } from "@/features/questionnaire/data/yes-no"
 import { SERVICE_OPTIONS } from "@/features/services/data/service-options"
 import { optionValues } from "@/lib/options"
-import {
-  PHONE_PATTERN,
-  VERIFICATION_CODE_LENGTH,
-  VERIFICATION_CODE_PATTERN,
-  ZIP_CODE_PATTERN,
-} from "@/lib/patterns"
+import { PHONE_PATTERN, ZIP_CODE_PATTERN } from "@/lib/patterns"
 
-const MINIMUM_AGE = 18
 const MIN_PASSWORD_LENGTH = 8
 
 const requiredText = (message: string) => yup.string().trim().required(message)
@@ -68,15 +66,6 @@ const oneOfOptions = (values: string[], message: string) =>
 
 const acceptance = (message: string) => yup.boolean().required(message).oneOf([true], message)
 
-function isAtLeastAge(value: string | undefined, age: number) {
-  if (!value) return false
-  const birthDate = new Date(`${value}T00:00:00`)
-  if (Number.isNaN(birthDate.getTime())) return false
-  const cutoff = new Date()
-  cutoff.setFullYear(cutoff.getFullYear() - age)
-  return birthDate <= cutoff
-}
-
 export const forgotPasswordValidationSchema = yup.object({ emailAddress })
 
 export const resetPasswordValidationSchema = yup.object({
@@ -90,60 +79,13 @@ export const loginValidationSchema = yup.object({
   rememberMe: yup.boolean().default(false),
 })
 
-export const clientSignUpValidationSchema = yup.object({
+export const signUpValidationSchema = yup.object({
   fullName: requiredText("Full name is required.").min(2, "Please enter your full name."),
   emailAddress,
   password: newPassword,
   confirmPassword,
   agreeToTerms: acceptance("Please accept the Terms of Service and Privacy Policy."),
 })
-
-const professionalAccountSchema = yup.object({
-  emailAddress,
-  password: newPassword,
-  agreeToTerms: acceptance(
-    "Please accept the terms and consent to a background check to continue."
-  ),
-})
-
-const professionalVerifySchema = yup.object({
-  verificationCode: requiredText(
-    `Enter the ${VERIFICATION_CODE_LENGTH} digit code from your email.`
-  ).matches(
-    VERIFICATION_CODE_PATTERN,
-    `Enter the ${VERIFICATION_CODE_LENGTH} digit code from your email.`
-  ),
-})
-
-const professionalPersonalSchema = yup.object({
-  firstName: requiredText("First name is required."),
-  lastName: requiredText("Last name is required."),
-  phoneNumber,
-  dateOfBirth: yup
-    .string()
-    .required("Date of birth is required.")
-    .test("minimum-age", `You must be at least ${MINIMUM_AGE} years old.`, (value) =>
-      isAtLeastAge(value, MINIMUM_AGE)
-    ),
-  state: oneOfOptions(optionValues(US_STATE_OPTIONS), "Select your state."),
-  city: requiredText("Select your city."),
-  homeAddress: requiredText("Home address is required."),
-  zipCode,
-})
-
-const professionalDetailsSchema = yup.object({
-  serviceCategory: oneOfOptions(optionValues(SERVICE_OPTIONS), "Select a service category."),
-  yearsOfExperience: oneOfOptions(optionValues(EXPERIENCE_OPTIONS), "Select your experience."),
-  availability: oneOfOptions(optionValues(AVAILABILITY_OPTIONS), "Select your availability."),
-  certifications: yup.string().trim().max(300, "Keep this under 300 characters.").default(""),
-})
-
-export const PROFESSIONAL_SIGN_UP_SCHEMAS = {
-  account: professionalAccountSchema,
-  verify: professionalVerifySchema,
-  personal: professionalPersonalSchema,
-  professional: professionalDetailsSchema,
-} satisfies Record<ProfessionalSignUpStep, yup.AnyObjectSchema>
 
 function isTodayOrLater(value: string | undefined) {
   if (!value) return false
@@ -165,7 +107,7 @@ export const careRequestValidationSchema = yup.object({
     "Select how many children."
   ),
   childrenAges: yup.string().trim().max(100, "Keep this under 100 characters.").default(""),
-  location: requiredText("Location is required."),
+  location: requiredText("Location is required.").max(100, "Keep this under 100 characters."),
   startDate: yup
     .string()
     .required("Preferred start date is required.")
@@ -180,6 +122,12 @@ export const careRequestValidationSchema = yup.object({
     .max(1000, "Keep this under 1000 characters.")
     .default(""),
 })
+
+export const careRequestApplicationSchema = yup.object({
+  message: yup.string().trim().max(500, "Keep this under 500 characters.").default(""),
+})
+
+export type CareRequestApplicationValues = yup.InferType<typeof careRequestApplicationSchema>
 
 const scheduleDate = yup
   .string()
@@ -260,28 +208,34 @@ const choices = (options: readonly { value: string }[], message: string) =>
 
 const questionnaireSchema = yup.object({
   supportRecipients: choices(
-    QUESTIONS.supportRecipients.options,
+    CLIENT_QUESTIONS.supportRecipients.field.options,
     "Select who you are looking to support."
   ),
-  supportAreas: choices(QUESTIONS.supportAreas.options, "Select at least one area of support."),
+  supportAreas: choices(
+    CLIENT_QUESTIONS.supportAreas.field.options,
+    "Select at least one area of support."
+  ),
   supportFrequency: oneOfOptions(
-    optionValues(QUESTIONS.supportFrequency.options),
+    optionValues(CLIENT_QUESTIONS.supportFrequency.field.options),
     "Select how often you need support."
   ),
   involvement: oneOfOptions(
-    optionValues(QUESTIONS.involvement.options),
+    optionValues(CLIENT_QUESTIONS.involvement.field.options),
     "Select how involved you would like to be."
   ),
-  priorities: choices(QUESTIONS.priorities.options, "Select at least one priority."),
-  lifeSeasons: choices(QUESTIONS.lifeSeasons.options, "Select at least one season of life."),
+  priorities: choices(CLIENT_QUESTIONS.priorities.field.options, "Select at least one priority."),
+  lifeSeasons: choices(
+    CLIENT_QUESTIONS.lifeSeasons.field.options,
+    "Select at least one season of life."
+  ),
   startTimeline: oneOfOptions(
-    optionValues(QUESTIONS.startTimeline.options),
+    optionValues(CLIENT_QUESTIONS.startTimeline.field.options),
     "Select when you would like to begin."
   ),
   zipCode,
-} satisfies Record<QuestionKey, yup.Schema>)
+} satisfies Record<ClientQuestionKey, yup.Schema>)
 
-export const QUESTIONNAIRE_SCHEMAS: Record<QuestionKey, yup.AnyObjectSchema> = {
+export const QUESTIONNAIRE_SCHEMAS: Record<ClientQuestionKey, yup.AnyObjectSchema> = {
   supportRecipients: questionnaireSchema.pick(["supportRecipients"]),
   supportAreas: questionnaireSchema.pick(["supportAreas"]),
   supportFrequency: questionnaireSchema.pick(["supportFrequency"]),
@@ -294,15 +248,52 @@ export const QUESTIONNAIRE_SCHEMAS: Record<QuestionKey, yup.AnyObjectSchema> = {
 
 export type QuestionnaireFormValues = yup.InferType<typeof questionnaireSchema>
 
+const mustAnswerYes = (message: string) =>
+  yup
+    .string()
+    .required("Select yes or no.")
+    .test("is-yes", message, (value) => value === "yes")
+
+const professionalRegistrationSchema = yup.object({
+  legalName: requiredText("Enter your full legal name.")
+    .min(2, "Enter your full legal name.")
+    .max(150, "Keep this under 150 characters."),
+  phoneNumber,
+  state: oneOfOptions(optionValues(US_STATE_OPTIONS), "Select your state."),
+  city: requiredText("Select your city."),
+  zipCode,
+  isAdult: mustAnswerYes("You must be 18 or older to join Avelliq."),
+  services: choices(PROFESSIONAL_SERVICE_OPTIONS, "Select at least one service."),
+  hasQualifications: oneOfOptions(optionValues(YES_NO_OPTIONS), "Select yes or no."),
+  screeningConsent: mustAnswerYes(
+    "Identity verification and background screening are required to join Avelliq."
+  ),
+  informationConfirmed: acceptance("Confirm that your information is accurate."),
+  privacyAcknowledged: acceptance("Acknowledge the Privacy Policy to continue."),
+})
+
+export const PROFESSIONAL_REGISTRATION_SCHEMAS: Record<RegistrationStepKey, yup.AnyObjectSchema> = {
+  legalName: professionalRegistrationSchema.pick(["legalName"]),
+  phoneNumber: professionalRegistrationSchema.pick(["phoneNumber"]),
+  location: professionalRegistrationSchema.pick(["state", "city", "zipCode"]),
+  isAdult: professionalRegistrationSchema.pick(["isAdult"]),
+  services: professionalRegistrationSchema.pick(["services"]),
+  hasQualifications: professionalRegistrationSchema.pick(["hasQualifications"]),
+  screeningConsent: professionalRegistrationSchema.pick(["screeningConsent"]),
+  acknowledgment: professionalRegistrationSchema.pick([
+    "informationConfirmed",
+    "privacyAcknowledged",
+  ]),
+}
+
+export type ProfessionalRegistrationFormValues = yup.InferType<
+  typeof professionalRegistrationSchema
+>
+
 export type LoginFormValues = yup.InferType<typeof loginValidationSchema>
-export type ClientSignUpFormValues = yup.InferType<typeof clientSignUpValidationSchema>
+export type SignUpFormValues = yup.InferType<typeof signUpValidationSchema>
 export type ForgotPasswordFormValues = yup.InferType<typeof forgotPasswordValidationSchema>
 export type ResetPasswordFormValues = yup.InferType<typeof resetPasswordValidationSchema>
-export type ProfessionalSignUpFormValues = yup.InferType<typeof professionalAccountSchema> &
-  yup.InferType<typeof professionalVerifySchema> &
-  yup.InferType<typeof professionalPersonalSchema> &
-  yup.InferType<typeof professionalDetailsSchema>
-
 const optionalText = (max: number) =>
   yup.string().trim().max(max, `Keep this under ${max} characters.`).default("")
 
@@ -368,7 +359,7 @@ export const LOGIN_INITIAL_VALUES: LoginFormValues = {
   rememberMe: false,
 }
 
-export const CLIENT_SIGN_UP_INITIAL_VALUES: ClientSignUpFormValues = {
+export const SIGN_UP_INITIAL_VALUES: SignUpFormValues = {
   fullName: "",
   emailAddress: "",
   password: "",
@@ -387,23 +378,18 @@ export const QUESTIONNAIRE_INITIAL_VALUES: QuestionnaireFormValues = {
   zipCode: "",
 }
 
-export const PROFESSIONAL_SIGN_UP_INITIAL_VALUES: ProfessionalSignUpFormValues = {
-  firstName: "",
-  lastName: "",
-  emailAddress: "",
+export const PROFESSIONAL_REGISTRATION_INITIAL_VALUES: ProfessionalRegistrationFormValues = {
+  legalName: "",
   phoneNumber: "",
-  dateOfBirth: "",
-  city: "",
   state: "",
-  homeAddress: "",
+  city: "",
   zipCode: "",
-  serviceCategory: "",
-  yearsOfExperience: "",
-  availability: "",
-  certifications: "",
-  password: "",
-  agreeToTerms: false,
-  verificationCode: "",
+  isAdult: "",
+  services: [],
+  hasQualifications: "",
+  screeningConsent: "",
+  informationConfirmed: false,
+  privacyAcknowledged: false,
 }
 
 export const FORGOT_PASSWORD_INITIAL_VALUES: ForgotPasswordFormValues = {
@@ -459,3 +445,45 @@ export const adminSettingsValidationSchema = yup.object({
 })
 
 export type AdminSettingsFormValues = yup.InferType<typeof adminSettingsValidationSchema>
+
+function detailAnswerSchema(question: DetailQuestion) {
+  switch (question.kind) {
+    case "choice":
+      return yup
+        .string()
+        .default("")
+        .oneOf(["", ...optionValues(question.options)])
+    case "choices":
+      return yup.array(yup.string().required().oneOf(optionValues(question.options))).default([])
+    case "scale":
+      return yup
+        .string()
+        .default("")
+        .oneOf(["", ...optionValues(SCALE_OPTIONS)])
+    case "number":
+      return optionalWholeNumber(
+        question.min,
+        question.max,
+        `Enter a whole number from ${question.min} to ${question.max}.`
+      )
+    case "text":
+    case "longText":
+      return optionalText(question.maxLength)
+  }
+}
+
+export const professionalDetailsValidationSchema = yup
+  .object(
+    Object.fromEntries(
+      DETAIL_QUESTIONS.map((question) => [question.name, detailAnswerSchema(question)])
+    )
+  )
+  .test("workload-range", function ({ minWeeklyHours, maxWeeklyHours }) {
+    if (!minWeeklyHours || !maxWeeklyHours || Number(maxWeeklyHours) >= Number(minWeeklyHours)) {
+      return true
+    }
+    return this.createError({
+      path: "maxWeeklyHours",
+      message: "Your maximum weekly workload must be at least your minimum.",
+    })
+  })

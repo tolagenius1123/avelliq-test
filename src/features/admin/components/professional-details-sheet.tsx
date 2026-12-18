@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button"
 import { notifyComingSoon } from "@/lib/coming-soon"
 import { formatDateTime, formatShortDate } from "@/lib/date"
 
-import { SERVICE_LABELS } from "../lib/filter-professionals"
+import { professionalServiceLabel } from "../lib/filter-professionals"
 import { useAdminProfessional } from "../hooks/use-admin-queries"
 import type {
   AdminProfessional,
@@ -108,7 +108,7 @@ function ProfessionalDetails({ professional }: { professional: AdminProfessional
           <VerificationBadge status={professional.verification} />
         </div>
         <p className="text-base leading-[1.4] text-muted-foreground">
-          {SERVICE_LABELS[professional.service]}
+          {professionalServiceLabel(professional.service)}
           <span aria-hidden="true" className="px-2">
             ·
           </span>

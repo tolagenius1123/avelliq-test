@@ -18,7 +18,7 @@ import { useRowSelection } from "../hooks/use-row-selection"
 import {
   hasActiveProfessionalFilters,
   INITIAL_PROFESSIONAL_FILTERS,
-  SERVICE_LABELS,
+  professionalServiceLabel,
   SERVICE_OPTIONS,
   VERIFICATION_OPTIONS,
 } from "../lib/filter-professionals"
@@ -112,7 +112,7 @@ export function ProfessionalsDirectory({ directory, onViewDetails }: Professiona
                       onViewDetails={onViewDetails}
                     />
                     <p className="text-sm text-ink-strong">
-                      {SERVICE_LABELS[professional.service]}
+                      {professionalServiceLabel(professional.service)}
                     </p>
                     <div className="flex flex-wrap items-center gap-2">
                       <VerificationBadge status={professional.verification} />
@@ -184,7 +184,7 @@ export function ProfessionalsDirectory({ directory, onViewDetails }: Professiona
                         />
                       </TableCell>
                       <TableCell className="text-ink-strong">
-                        {SERVICE_LABELS[professional.service]}
+                        {professionalServiceLabel(professional.service)}
                       </TableCell>
                       <TableCell>
                         <VerificationBadge status={professional.verification} />

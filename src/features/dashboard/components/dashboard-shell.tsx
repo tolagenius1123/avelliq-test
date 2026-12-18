@@ -7,11 +7,12 @@ import type { UserRole } from "@/features/auth/types"
 import type { DashboardNavigationKey } from "../data/navigation"
 import { DashboardHeader } from "./dashboard-header"
 import { DashboardSidebar } from "./dashboard-sidebar"
+import { QuestionnaireGate } from "./questionnaire-gate"
 
 const SIDEBAR_STYLE = { "--sidebar-width": "15rem" } as CSSProperties
 
 interface DashboardShellProps {
-  /** The role allowed in. Without one the dashboard is public. */
+  /** The role allowed in, once its questionnaire is answered. Without one the dashboard is public. */
   role?: UserRole
   navigation: DashboardNavigationKey
   header?: ReactNode
@@ -34,5 +35,11 @@ export function DashboardShell({
     </SidebarProvider>
   )
 
-  return role ? <AuthGuard role={role}>{shell}</AuthGuard> : shell
+  return role ? (
+    <AuthGuard role={role}>
+      <QuestionnaireGate>{shell}</QuestionnaireGate>
+    </AuthGuard>
+  ) : (
+    shell
+  )
 }

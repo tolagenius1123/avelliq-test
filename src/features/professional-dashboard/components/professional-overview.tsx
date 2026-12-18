@@ -10,12 +10,14 @@ import { formatMonthDayYear } from "@/lib/date"
 
 import { EARNINGS_SUMMARIES, PROFESSIONAL_PROFILE } from "../data/mock-dashboard"
 import { useProfessionalActivity } from "../hooks/use-professional-activity"
+import { useProfessionalCareRequests } from "../hooks/use-professional-care-requests"
 import { useProfessionalSchedule } from "../hooks/use-professional-schedule"
 import { CareRequestsCard } from "./care-requests-card"
 import { GrowBusinessCard } from "./grow-business-card"
 import { JobsLoadError } from "./jobs-load-error"
 import { ProfessionalWelcomeBanner } from "./professional-welcome-banner"
 import { ProfileCompletionCard } from "./profile-completion-card"
+import { ProfileDetailsCard } from "./profile-details-card"
 import { ProfileSummaryCard } from "./profile-summary-card"
 import { RecentActivityCard } from "./recent-activity-card"
 import { ScheduleSnapshotCard } from "./schedule-snapshot-card"
@@ -24,6 +26,7 @@ import { UpcomingJobsCard } from "./upcoming-jobs-card"
 export function ProfessionalOverview() {
   const { data: schedule, isError, refetch } = useProfessionalSchedule()
   const activity = useProfessionalActivity()
+  const { data: openRequests } = useProfessionalCareRequests("open")
 
   const stats: DashboardStat[] | null =
     schedule && activity
@@ -38,9 +41,9 @@ export function ProfessionalOverview() {
           },
           {
             icon: Clock,
-            label: "Pending Requests",
-            value: activity.pendingRequests.length,
-            hint: "Awaiting your response",
+            label: "Open Requests",
+            value: openRequests?.total ?? "–",
+            hint: "In your service category",
           },
           {
             icon: Star,
@@ -77,11 +80,12 @@ export function ProfessionalOverview() {
             <UpcomingJobsCard jobs={schedule.upcoming} today={schedule.now} />
             <div className="grid grid-cols-1 content-start gap-5 @2xl/page:col-span-2 @2xl/page:grid-cols-2 @6xl/page:col-span-1 @6xl/page:grid-cols-1">
               <ProfileCompletionCard />
+              <ProfileDetailsCard />
               <RecentActivityCard activity={activity.activity} now={activity.now} />
             </div>
           </div>
           <div className="grid grid-cols-1 gap-5 @4xl/page:grid-cols-2">
-            <CareRequestsCard requests={activity.pendingRequests} />
+            <CareRequestsCard requests={openRequests?.items ?? []} />
             <GrowBusinessCard />
           </div>
         </>

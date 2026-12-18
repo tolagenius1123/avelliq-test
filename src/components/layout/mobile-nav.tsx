@@ -19,6 +19,7 @@ import { useScrollLock } from "@/hooks/use-scroll-lock"
 import { cn } from "@/lib/utils"
 
 import { HeaderActions } from "./header-actions"
+import { Wordmark } from "./wordmark"
 
 export function MobileNav() {
   const pathname = usePathname()
@@ -35,8 +36,9 @@ export function MobileNav() {
       </SheetTrigger>
       <SheetContent data-lenis-prevent side="right" className="w-full gap-0 bg-background sm:max-w-sm">
         <SheetHeader className="border-b-[0.5px] border-stroke p-5">
-          <SheetTitle className="font-heading text-2xl font-medium text-primary">
-            {siteConfig.name}
+          <SheetTitle className="text-primary">
+            <Wordmark className="h-5 w-auto" />
+            <span className="sr-only">{siteConfig.name}</span>
           </SheetTitle>
           <SheetDescription className="sr-only">Site navigation</SheetDescription>
         </SheetHeader>

@@ -9,6 +9,9 @@ export const SERVICE_LABELS: Record<ServiceCategory, string> = {
   "pet-care": "Pet care",
 }
 
+export const professionalServiceLabel = (service: ServiceCategory | null) =>
+  service ? SERVICE_LABELS[service] : "No service yet"
+
 export const SERVICE_OPTIONS: {
   value: ServiceCategory | "all"
   label: string

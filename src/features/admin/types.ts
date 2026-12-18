@@ -119,7 +119,8 @@ export interface AdminProfessional {
   id: string
   name: string
   email: string
-  service: ServiceCategory
+  /** Null until the professional's registration names a service that Find Care lists. */
+  service: ServiceCategory | null
   serviceArea: string
   verification: VerificationStatus
   availability: ProfessionalAvailability

@@ -47,6 +47,7 @@ export const ROUTES = {
   resetPassword: "/reset-password",
   dashboard: "/dashboard",
   findCare: "/dashboard/find-care",
+  careRequests: "/dashboard/care-requests",
   bookings: "/dashboard/bookings",
   messages: "/dashboard/messages",
   payments: "/dashboard/payments",
@@ -62,6 +63,7 @@ export const ROUTES = {
   professionalReviews: "/professional/reviews",
   professionalMessages: "/professional/messages",
   professionalProfile: "/professional/profile",
+  professionalProfileDetails: "/professional/profile/details",
   professionalHelp: "/professional/help",
   professionalSettings: "/professional/settings",
   adminDashboard: "/admin",
@@ -81,7 +83,8 @@ export const MAIN_NAV: NavItem[] = [
   { title: "Home", href: ROUTES.home },
   { title: "Services", href: ROUTES.services },
   { title: "Trust & Safety", href: ROUTES.trustSafety },
-  { title: "Resources", href: "#", hasMenu: true },
+  // Hidden until the client decides what Resources should contain.
+  // { title: "Resources", href: "#", hasMenu: true },
   { title: "Contact Us", href: ROUTES.contact },
   { title: "FAQs", href: ROUTES.faqs },
 ]

@@ -2,8 +2,7 @@ import type { Metadata } from "next"
 
 import { AuthEntry } from "@/features/auth/components/auth-entry"
 import { AuthScreen } from "@/features/auth/components/auth-screen"
-import { ClientSignUpForm } from "@/features/auth/components/client-sign-up-form"
-import { ProfessionalSignUpForm } from "@/features/auth/components/professional-sign-up-form"
+import { SignUpForm } from "@/features/auth/components/sign-up-form"
 import { parseAuthRole } from "@/features/auth/utils"
 
 export const metadata: Metadata = {
@@ -16,13 +15,9 @@ export default async function SignUpPage({ searchParams }: PageProps<"/sign-up">
 
   return (
     <AuthScreen mode="sign-up" role={role}>
-      {role === "professional" ? (
-        <ProfessionalSignUpForm />
-      ) : (
-        <AuthEntry mode="sign-up" role={role}>
-          <ClientSignUpForm />
-        </AuthEntry>
-      )}
+      <AuthEntry mode="sign-up" role={role}>
+        <SignUpForm role={role} />
+      </AuthEntry>
     </AuthScreen>
   )
 }

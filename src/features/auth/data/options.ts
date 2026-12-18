@@ -1,19 +1,5 @@
 import type { SelectOption } from "@/components/form/select-input"
 
-export const EXPERIENCE_OPTIONS: SelectOption[] = [
-  { value: "under-1", label: "Less than 1 year" },
-  { value: "1-2", label: "1 to 2 years" },
-  { value: "3-5", label: "3 to 5 years" },
-  { value: "5-plus", label: "5+ years" },
-]
-
-export const AVAILABILITY_OPTIONS: SelectOption[] = [
-  { value: "full-time", label: "Full-time" },
-  { value: "part-time", label: "Part-time" },
-  { value: "weekends", label: "Weekends only" },
-  { value: "flexible", label: "Flexible / On call" },
-]
-
 const US_STATES: [code: string, name: string][] = [
   ["AL", "Alabama"],
   ["AK", "Alaska"],

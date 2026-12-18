@@ -11,15 +11,18 @@ import { useMyListing } from "@/features/professional-dashboard/hooks/use-my-lis
 import type { ProfessionalListing } from "@/features/professional-dashboard/types"
 import { ProfileDetails } from "@/features/professionals/components/profile-details"
 import { getCategoryLabel } from "@/features/professionals/data/categories"
-import type { Professional } from "@/features/professionals/types"
+import type { CareCategorySlug, Professional } from "@/features/professionals/types"
 import { cn } from "@/lib/utils"
 
 import type { SettingsSectionCopy } from "../types"
 import { SettingsPanel } from "./settings-parts"
 
-function toPreview(id: string, listing: ProfessionalListing): Professional {
-  const { firstName, lastName, serviceCategory, headline, tagline, about, likes, dislikes, pitch } =
-    listing
+function toPreview(
+  id: string,
+  listing: ProfessionalListing,
+  serviceCategory: CareCategorySlug
+): Professional {
+  const { firstName, lastName, headline, tagline, about, likes, dislikes, pitch } = listing
 
   return {
     id,
@@ -75,7 +78,12 @@ export function AccountSettings({ section }: { section: SettingsSectionCopy }) {
               {listing.completion.nextStep ?? "Finish your profile to appear in Find Care."}
             </p>
           )}
-          <ProfileDetails professional={toPreview(id, listing)} actions={null} />
+          {listing.serviceCategory && (
+            <ProfileDetails
+              professional={toPreview(id, listing, listing.serviceCategory)}
+              actions={null}
+            />
+          )}
         </div>
       ) : (
         <Skeleton className="h-150 rounded-[12px]" />

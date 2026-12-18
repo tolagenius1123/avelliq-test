@@ -20,7 +20,10 @@ export function ProfileSummaryCard() {
   const { displayName } = useAuthenticatedUser()
   const { data: listing } = useMyListing()
   const { rating, reviewCount } = PROFESSIONAL_PROFILE
-  const role = listing && (listing.roleTitle || getCategoryLabel(listing.serviceCategory))
+  const role =
+    listing &&
+    (listing.roleTitle ||
+      (listing.serviceCategory ? getCategoryLabel(listing.serviceCategory) : "Care professional"))
   const isVerified = listing?.isVerified ?? false
 
   return (
