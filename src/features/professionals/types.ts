@@ -1,12 +1,7 @@
 import type { StaticImageData } from "next/image"
 
 export type CareCategorySlug =
-  | "housekeeping"
-  | "house-sitters"
-  | "concierge"
-  | "childcare"
-  | "senior-care"
-  | "pet-care"
+  "housekeeping" | "house-sitters" | "concierge" | "childcare" | "senior-care" | "pet-care"
 
 export interface CareCategory {
   slug: CareCategorySlug
@@ -28,15 +23,6 @@ export interface ProfessionalGalleryImage {
   alt: string
 }
 
-export interface ProfessionalReview {
-  id: string
-  author: string
-  avatar?: StaticImageData
-  date: Date
-  rating: number
-  quote: string
-}
-
 export interface ProfessionalProfile {
   headline: string
   tagline: string
@@ -46,7 +32,6 @@ export interface ProfessionalProfile {
   pitch: string
   interests: ProfessionalInterest[]
   gallery: ProfessionalGalleryImage[]
-  reviews: ProfessionalReview[]
 }
 
 export interface Professional {

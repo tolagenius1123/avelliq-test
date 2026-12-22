@@ -118,6 +118,8 @@ const HOURS_PER_DAY = 24
 
 export function formatTimeAgo(date: Date, now: Date) {
   const minutes = Math.round((now.getTime() - date.getTime()) / (HOUR_MS / MINUTES_PER_HOUR))
+  // `now` comes from useNow, which rounds down to the minute, so new dates can be slightly ahead of it.
+  if (minutes < 1) return "just now"
   if (minutes < MINUTES_PER_HOUR) return relativeTimeFormat.format(-minutes, "minute")
   const hours = Math.round(minutes / MINUTES_PER_HOUR)
   if (hours < HOURS_PER_DAY) return relativeTimeFormat.format(-hours, "hour")

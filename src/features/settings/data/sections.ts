@@ -7,6 +7,12 @@ import type { SettingsAudience, SettingsSection, SettingsSectionId } from "../ty
 export const SETTINGS_SECTION_PARAM = "section"
 
 const SECTIONS: Record<SettingsSectionId, SettingsSection> = {
+  profile: {
+    id: "profile",
+    title: "Personal details",
+    description: "Keep your name and contact details up to date.",
+    icon: UserRound,
+  },
   account: {
     id: "account",
     title: "Account settings",
@@ -34,7 +40,7 @@ const SECTIONS: Record<SettingsSectionId, SettingsSection> = {
 }
 
 const AUDIENCE_SECTIONS: Record<SettingsAudience, SettingsSectionId[]> = {
-  client: ["notifications", "privacy"],
+  client: ["profile", "notifications", "privacy"],
   professional: ["account", "notifications", "privacy", "payments"],
 }
 

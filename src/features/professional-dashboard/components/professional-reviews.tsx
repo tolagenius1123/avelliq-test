@@ -1,24 +1,31 @@
 "use client"
 
-import { MessageSquareText } from "lucide-react"
-import { useMemo, useState } from "react"
+import { CloudOff, MessageSquareText } from "lucide-react"
+import { useState } from "react"
 
+import { EmptyResults } from "@/components/shared/empty-results"
 import { EmptyState } from "@/components/shared/empty-state"
+import { ListFooter } from "@/components/shared/list-footer"
 import { ListSkeleton } from "@/components/shared/list-skeleton"
+import { Skeleton } from "@/components/ui/skeleton"
 import { DashboardPageHeader } from "@/features/dashboard/components/dashboard-page-header"
-import { useNow } from "@/hooks/use-now"
+import { useRatingSummary, useReceivedReviews } from "@/features/reviews/hooks/use-received-reviews"
+import { REVIEW_FILTERS, type ReviewFilter } from "@/features/reviews/lib/ratings"
 
-import { createMockReviews, RATING_SUMMARY } from "../data/mock-reviews"
-import { matchesReviewFilter, REVIEW_FILTERS, type ReviewFilter } from "../lib/reviews"
 import { OptionSelect } from "./option-select"
 import { RatingSummary } from "./rating-summary"
 import { ReviewCard } from "./review-card"
 
 export function ProfessionalReviews() {
-  const now = useNow()
-  const reviews = useMemo(() => (now ? createMockReviews(now) : null), [now])
   const [filter, setFilter] = useState<ReviewFilter>("all")
-  const visible = reviews?.filter((review) => matchesReviewFilter(review, filter)) ?? []
+  const [page, setPage] = useState(1)
+  const summary = useRatingSummary()
+  const { data: reviews, isError, refetch } = useReceivedReviews(filter, page)
+
+  const retry = () => {
+    void summary.refetch()
+    void refetch()
+  }
 
   return (
     <>
@@ -26,7 +33,11 @@ export function ProfessionalReviews() {
         title="Reviews"
         description="See what clients are saying about your services."
       />
-      <RatingSummary summary={RATING_SUMMARY} />
+      {summary.data ? (
+        <RatingSummary summary={summary.data} />
+      ) : (
+        !summary.isError && <Skeleton className="h-32 rounded-[8px] bg-white" />
+      )}
 
       <section aria-labelledby="recent-reviews-heading" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -40,23 +51,44 @@ export function ProfessionalReviews() {
             aria-label="Filter reviews by rating"
             options={REVIEW_FILTERS}
             value={filter}
-            onValueChange={setFilter}
+            onValueChange={(next) => {
+              setFilter(next)
+              setPage(1)
+            }}
             className="h-12 min-w-40 rounded-full bg-white px-5 text-base"
           />
         </div>
 
-        {!reviews ? (
+        {isError || summary.isError ? (
+          <EmptyResults
+            icon={CloudOff}
+            title="We couldn't load your reviews"
+            description="Check your connection and try again."
+            actionLabel="Try again"
+            onReset={retry}
+          />
+        ) : !reviews ? (
           <ListSkeleton />
-        ) : visible.length === 0 ? (
-          <EmptyState icon={MessageSquareText} message="No recent reviews with this rating." />
+        ) : reviews.total === 0 ? (
+          <EmptyState
+            icon={MessageSquareText}
+            message={
+              filter === "all"
+                ? "No reviews yet. Clients can review you once their care is complete."
+                : "No reviews with this rating."
+            }
+          />
         ) : (
-          <ul className="flex flex-col gap-3">
-            {visible.map((review) => (
-              <li key={review.id}>
-                <ReviewCard review={review} />
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="flex flex-col gap-3">
+              {reviews.items.map((review) => (
+                <li key={review.id}>
+                  <ReviewCard review={review} />
+                </li>
+              ))}
+            </ul>
+            <ListFooter slice={reviews} noun="reviews" onPageChange={setPage} />
+          </>
         )}
       </section>
     </>

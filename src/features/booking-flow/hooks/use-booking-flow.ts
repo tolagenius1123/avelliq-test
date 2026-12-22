@@ -12,6 +12,7 @@ import { formatCardLabel } from "@/features/bookings/lib/payment"
 import { refreshBookings } from "@/features/bookings/lib/refresh-bookings"
 import { getLocalTimeZone } from "@/features/bookings/lib/time-zone"
 import type { Booking } from "@/features/bookings/types"
+import type { ClientProfile } from "@/features/client-profile/types"
 import type { Professional } from "@/features/professionals/types"
 import { ApiError, getApiErrorMessage } from "@/lib/api/api-client"
 import { toIsoDate } from "@/lib/date"
@@ -44,18 +45,19 @@ export interface PreparedPayment {
 const createInitialValues = (
   professional: Professional,
   today: Date,
-  contactName: string
+  contactName: string,
+  contact: ClientProfile | undefined
 ): BookingFormValues => ({
   date: toIsoDate(getFirstAvailableDate(today, professional.availableDays)),
   startTime: DEFAULT_START_TIME,
   endTime: DEFAULT_END_TIME,
   recipient: "",
   careService: professional.careType,
-  address: "",
-  city: "",
+  address: contact?.homeAddress ?? "",
+  city: contact?.city ?? "",
   zipCode: "",
   contactName,
-  contactPhone: "",
+  contactPhone: contact?.phoneNumber ?? "",
   notes: "",
 })
 
@@ -69,7 +71,11 @@ const toCareDetails = ({
   notes,
 }: BookingFormValues) => ({ recipient, address, city, zipCode, contactName, contactPhone, notes })
 
-export function useBookingFlow(professional: Professional, today: Date) {
+export function useBookingFlow(
+  professional: Professional,
+  today: Date,
+  contact: ClientProfile | undefined
+) {
   const stripe = useStripe()
   const elements = useElements()
   const queryClient = useQueryClient()
@@ -77,7 +83,9 @@ export function useBookingFlow(professional: Professional, today: Date) {
   const [step, setStep] = useState<BookingStep>("schedule")
   const [booking, setBooking] = useState<Booking | null>(null)
   const [payment, setPayment] = useState<PreparedPayment | null>(null)
-  const [initialValues] = useState(() => createInitialValues(professional, today, displayName))
+  const [initialValues] = useState(() =>
+    createInitialValues(professional, today, displayName, contact)
+  )
   const stepIndex = BOOKING_STEPS.findIndex((content) => content.step === step)
 
   const formik = useFormik<BookingFormValues>({

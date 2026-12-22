@@ -22,9 +22,11 @@ import { isUpcoming } from "../lib/status"
 import { formatCareAddress } from "../lib/summary"
 import { getLocalTimeZone } from "../lib/time-zone"
 import type { Booking, BookingStatus } from "../types"
+import { BookingReview } from "./booking-review"
 import { BookingStatusBadge } from "./booking-status-badge"
 import { BookingSummary } from "./booking-summary"
 import { CancelBookingDialog } from "./cancel-booking-dialog"
+import { LeaveReviewDialog } from "./leave-review-dialog"
 import { RescheduleDialog } from "./reschedule-dialog"
 
 const DESCRIPTIONS: Record<BookingStatus, (booking: Booking) => string> = {
@@ -169,8 +171,9 @@ export function BookingDetails({ bookingId }: { bookingId: string }) {
         title="Booking details"
         description={DESCRIPTIONS[booking.status](booking)}
         action={
-          isUpcoming(booking) &&
-          booking.start > data.now && (
+          booking.status === "completed" ? (
+            !booking.review && <LeaveReviewDialog booking={booking} />
+          ) : isUpcoming(booking) && booking.start > data.now ? (
             <div className="flex flex-wrap gap-3">
               <CancelBookingDialog booking={booking} now={data.now} />
               <RescheduleDialog
@@ -179,12 +182,20 @@ export function BookingDetails({ bookingId }: { bookingId: string }) {
                 trigger={<Button size="pill-lg" className="font-normal" />}
               />
             </div>
-          )
+          ) : null
         }
       />
       {booking.status !== "cancelled" && <BookingProgress currentIndex={BOOKING_STEPS.length} />}
       <div className="grid grid-cols-1 items-start gap-6 @5xl/page:grid-cols-[minmax(0,1fr)_384px]">
-        <BookingRecord booking={booking} />
+        <div className="flex min-w-0 flex-col gap-6">
+          <BookingRecord booking={booking} />
+          {booking.review && (
+            <BookingReview
+              review={booking.review}
+              professionalName={booking.professional.shortName}
+            />
+          )}
+        </div>
         <BookingSummary
           title="Your Booking"
           summary={booking}

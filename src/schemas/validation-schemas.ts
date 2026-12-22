@@ -297,6 +297,20 @@ export type ResetPasswordFormValues = yup.InferType<typeof resetPasswordValidati
 const optionalText = (max: number) =>
   yup.string().trim().max(max, `Keep this under ${max} characters.`).default("")
 
+export const clientProfileValidationSchema = yup.object({
+  fullName: requiredText("Full name is required.")
+    .min(2, "Please enter your full name.")
+    .max(100, "Keep this under 100 characters."),
+  phoneNumber: yup.string().trim().default("").matches(PHONE_PATTERN, {
+    message: "Enter a valid phone number.",
+    excludeEmptyString: true,
+  }),
+  city: optionalText(100),
+  homeAddress: optionalText(200),
+})
+
+export type ClientProfileFormValues = yup.InferType<typeof clientProfileValidationSchema>
+
 /** A blank field or a whole number in [min, max]; inputs hold strings until the form is sent. */
 const optionalWholeNumber = (min: number, max: number, message: string) =>
   yup
@@ -407,6 +421,19 @@ export const BLOCK_TIME_INITIAL_VALUES: BlockTimeFormValues = {
   startTime: "",
   endTime: "",
 }
+
+export const REVIEW_COMMENT_MAX_LENGTH = 1000
+
+export const reviewValidationSchema = yup.object({
+  rating: yup.number().required().min(1, "Choose a rating.").max(5),
+  comment: yup
+    .string()
+    .trim()
+    .max(REVIEW_COMMENT_MAX_LENGTH, `Keep this under ${REVIEW_COMMENT_MAX_LENGTH} characters.`)
+    .default(""),
+})
+
+export type ReviewFormValues = yup.InferType<typeof reviewValidationSchema>
 
 export const REVIEW_REPLY_MAX_LENGTH = 500
 

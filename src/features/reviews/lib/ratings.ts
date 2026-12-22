@@ -1,4 +1,4 @@
-import type { Review, StarRatingValue } from "../types"
+import type { RatingCounts, StarRatingValue } from "../types"
 
 export const STAR_VALUES: StarRatingValue[] = [5, 4, 3, 2, 1]
 
@@ -14,12 +14,9 @@ export const REVIEW_FILTERS: { value: ReviewFilter; label: string }[] = [
   })),
 ]
 
-export const matchesReviewFilter = ({ rating }: Review, filter: ReviewFilter) =>
-  filter === "all" || String(rating) === filter
-
 const roundTo = (value: number, places: number) => Number(value.toFixed(places))
 
-export function summarizeRatings(counts: Record<StarRatingValue, number>) {
+export function summarizeRatings(counts: RatingCounts) {
   const total = STAR_VALUES.reduce((sum, stars) => sum + counts[stars], 0)
   const weighted = STAR_VALUES.reduce((sum, stars) => sum + stars * counts[stars], 0)
   const recommending = STAR_VALUES.filter((stars) => stars >= RECOMMEND_THRESHOLD).reduce(
@@ -30,12 +27,10 @@ export function summarizeRatings(counts: Record<StarRatingValue, number>) {
 
   return {
     total,
-    average: total === 0 ? 0 : roundTo(weighted / total, 1),
+    /** Null until the first review. */
+    average: total === 0 ? null : roundTo(weighted / total, 1),
     recommendPercent: percentOf(recommending),
-    breakdown: STAR_VALUES.map((stars) => ({
-      stars,
-      percent: percentOf(counts[stars]),
-    })),
+    breakdown: STAR_VALUES.map((stars) => ({ stars, percent: percentOf(counts[stars]) })),
   }
 }
 

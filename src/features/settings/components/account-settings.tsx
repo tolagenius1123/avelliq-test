@@ -12,6 +12,8 @@ import type { ProfessionalListing } from "@/features/professional-dashboard/type
 import { ProfileDetails } from "@/features/professionals/components/profile-details"
 import { getCategoryLabel } from "@/features/professionals/data/categories"
 import type { CareCategorySlug, Professional } from "@/features/professionals/types"
+import { useRatingSummary } from "@/features/reviews/hooks/use-received-reviews"
+import type { RatingSummary } from "@/features/reviews/lib/ratings"
 import { cn } from "@/lib/utils"
 
 import type { SettingsSectionCopy } from "../types"
@@ -20,7 +22,8 @@ import { SettingsPanel } from "./settings-parts"
 function toPreview(
   id: string,
   listing: ProfessionalListing,
-  serviceCategory: CareCategorySlug
+  serviceCategory: CareCategorySlug,
+  ratings: RatingSummary | undefined
 ): Professional {
   const { firstName, lastName, headline, tagline, about, likes, dislikes, pitch } = listing
 
@@ -33,8 +36,8 @@ function toPreview(
     role: listing.roleTitle || getCategoryLabel(serviceCategory),
     hourlyRate: listing.hourlyRate ?? 0,
     experienceYears: listing.experienceYears ?? 0,
-    rating: null,
-    reviewCount: 0,
+    rating: ratings?.average ?? null,
+    reviewCount: ratings?.total ?? 0,
     area: listing.serviceArea,
     distanceMiles: null,
     isVerified: listing.isVerified,
@@ -49,7 +52,6 @@ function toPreview(
       pitch,
       interests: [],
       gallery: [],
-      reviews: [],
     },
   }
 }
@@ -66,6 +68,7 @@ const editProfileLink = (
 export function AccountSettings({ section }: { section: SettingsSectionCopy }) {
   const { id } = useAuthenticatedUser()
   const { data: listing } = useMyListing()
+  const { data: ratings } = useRatingSummary()
 
   return (
     <SettingsPanel title="My profile" description={section.description} action={editProfileLink}>
@@ -80,7 +83,7 @@ export function AccountSettings({ section }: { section: SettingsSectionCopy }) {
           )}
           {listing.serviceCategory && (
             <ProfileDetails
-              professional={toPreview(id, listing, listing.serviceCategory)}
+              professional={toPreview(id, listing, listing.serviceCategory, ratings)}
               actions={null}
             />
           )}

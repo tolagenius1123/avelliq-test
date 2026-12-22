@@ -7,6 +7,7 @@ import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ROUTES } from "@/config/site"
 import { SERVICE_FEE } from "@/features/bookings/lib/pricing"
+import { useClientProfile } from "@/features/client-profile/hooks/use-client-profile"
 import { DashboardPageHeader } from "@/features/dashboard/components/dashboard-page-header"
 import { useProfessionalListing } from "@/features/find-care/hooks/use-professional-listing"
 import { useNow } from "@/hooks/use-now"
@@ -19,11 +20,12 @@ const ELEMENTS_OPTIONS = createElementsOptions(SERVICE_FEE)
 export function BookingFlow({ professionalId }: { professionalId: string }) {
   const now = useNow()
   const { data: professional, isError, isLoading } = useProfessionalListing(professionalId)
+  const { data: contact, isPending: isContactPending } = useClientProfile()
 
-  if (professional && now) {
+  if (professional && now && !isContactPending) {
     return (
       <Elements stripe={stripePromise} options={ELEMENTS_OPTIONS}>
-        <BookingWizard professional={professional} today={now} />
+        <BookingWizard professional={professional} today={now} contact={contact} />
       </Elements>
     )
   }

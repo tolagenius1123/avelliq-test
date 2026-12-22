@@ -8,12 +8,14 @@ import { AccountSettings } from "./account-settings"
 import { NotificationSettings } from "./notification-settings"
 import { PaymentSettings } from "./payment-settings"
 import { PrivacySettings } from "./privacy-settings"
+import { ProfileSettings } from "./profile-settings"
 import { SettingsNav } from "./settings-nav"
 
 const SECTION_CONTENT: Record<
   SettingsSectionId,
   ComponentType<{ section: SettingsSectionCopy }>
 > = {
+  profile: ProfileSettings,
   account: AccountSettings,
   notifications: NotificationSettings,
   privacy: PrivacySettings,

@@ -1,7 +1,6 @@
 "use client"
 
 import { Trash2 } from "lucide-react"
-import { toast } from "sonner"
 
 import {
   AlertDialog,
@@ -17,7 +16,8 @@ import {
 import { Button } from "@/components/ui/button"
 import { formatDateTime } from "@/lib/date"
 
-import { deleteReviewReply, type ReviewReply } from "../lib/review-reply-store"
+import { useDeleteReviewReply } from "@/features/reviews/hooks/use-received-reviews"
+import type { ReviewReply } from "@/features/reviews/types"
 
 interface ReviewResponseProps {
   reviewId: string
@@ -25,6 +25,8 @@ interface ReviewResponseProps {
 }
 
 export function ReviewResponse({ reviewId, reply }: ReviewResponseProps) {
+  const { mutate, isPending } = useDeleteReviewReply()
+
   return (
     <section
       aria-label="Your response"
@@ -65,10 +67,8 @@ export function ReviewResponse({ reviewId, reply }: ReviewResponseProps) {
               <AlertDialogAction
                 size="pill-sm"
                 className="h-11 bg-support hover:bg-support/90"
-                onClick={() => {
-                  deleteReviewReply(reviewId)
-                  toast.success("Your response was deleted.")
-                }}
+                disabled={isPending}
+                onClick={() => mutate(reviewId)}
               >
                 Delete response
               </AlertDialogAction>

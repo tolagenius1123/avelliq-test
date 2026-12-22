@@ -3,7 +3,6 @@
 import { Archive, ArchiveRestore, ChevronLeft, Info } from "lucide-react"
 import Link from "next/link"
 import type { ReactNode } from "react"
-import { toast } from "sonner"
 
 import { Button, buttonVariants } from "@/components/ui/button"
 import {
@@ -16,7 +15,7 @@ import {
 import { ProfessionalPortrait } from "@/features/professionals/components/professional-portrait"
 import { cn } from "@/lib/utils"
 
-import { toggleArchived } from "../lib/archive-store"
+import { useSetArchived } from "../hooks/use-set-archived"
 import type { Conversation } from "../types"
 
 interface ConversationHeaderProps {
@@ -35,10 +34,7 @@ export function ConversationHeader({
 }: ConversationHeaderProps) {
   const { id, contact, lastMessage, isArchived } = conversation
 
-  const handleArchive = () => {
-    toggleArchived(id)
-    toast.success(isArchived ? "Conversation moved to inbox." : "Conversation archived.")
-  }
+  const { mutate: setArchived } = useSetArchived()
 
   return (
     <header className="flex items-center gap-3 p-4 @3xl/page:p-5">
@@ -81,7 +77,9 @@ export function ConversationHeader({
           {lastMessage && (
             <>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={handleArchive}>
+              <DropdownMenuItem
+                onClick={() => setArchived({ contactId: id, isArchived: !isArchived })}
+              >
                 {isArchived ? (
                   <ArchiveRestore aria-hidden="true" />
                 ) : (

@@ -1,5 +1,6 @@
 import { getCategoryLabel } from "@/features/professionals/data/categories"
 import type { CareCategorySlug } from "@/features/professionals/types"
+import { toReview, type ReviewResponse } from "@/features/reviews/lib/to-review"
 import { apiClient } from "@/lib/api/api-client"
 
 import { getLocalTimeZone } from "./lib/time-zone"
@@ -21,6 +22,12 @@ interface BookingResponse {
   refundedAt: string | null
   refundableUntil: string | null
   reschedulableUntil: string
+  review: ReviewResponse | null
+}
+
+export interface ReviewInput {
+  rating: number
+  comment: string
 }
 
 interface CreateBookingResponse {
@@ -41,6 +48,7 @@ const toBooking = ({
   refundedAt,
   refundableUntil,
   reschedulableUntil,
+  review,
   ...booking
 }: BookingResponse): Booking => ({
   ...booking,
@@ -48,6 +56,7 @@ const toBooking = ({
   refundedAt: toDate(refundedAt),
   refundableUntil: toDate(refundableUntil),
   reschedulableUntil: new Date(reschedulableUntil),
+  review: review && toReview(review),
   service: getCategoryLabel(serviceCategory),
   start: new Date(startsAt),
   end: new Date(endsAt),
@@ -57,8 +66,6 @@ const toBooking = ({
     shortName: professional.firstName,
     category: serviceCategory,
     role: booking.serviceDetail,
-    rating: null,
-    reviewCount: 0,
   },
 })
 
@@ -94,6 +101,15 @@ export async function rescheduleBooking(reference: string, start: Date) {
   const { data } = await apiClient.post<BookingResponse>(
     `${BOOKINGS_PATH}/${encodeURIComponent(reference)}/reschedule`,
     { startsAt: start.toISOString(), timeZone: getLocalTimeZone(start).id }
+  )
+  return toBooking(data)
+}
+
+/** One review per booking, once the care has ended. */
+export async function reviewBooking(reference: string, review: ReviewInput) {
+  const { data } = await apiClient.post<BookingResponse>(
+    `${BOOKINGS_PATH}/${encodeURIComponent(reference)}/review`,
+    review
   )
   return toBooking(data)
 }

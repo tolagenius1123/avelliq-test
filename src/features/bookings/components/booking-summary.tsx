@@ -22,7 +22,7 @@ function SummaryDivider() {
 
 export function BookingSummary({ title, summary, note }: BookingSummaryProps) {
   const { professional, location, start, end, price } = summary
-  const { name, role, category } = professional
+  const { name, role, category, rating, reviewCount = 0 } = professional
   const duration = formatHours(price.hours)
 
   const appointment: { icon: LucideIcon; text: string }[] = [
@@ -32,7 +32,10 @@ export function BookingSummary({ title, summary, note }: BookingSummaryProps) {
   ]
 
   const lines = [
-    { label: `Care · ${duration} × ${formatCompactCurrency(price.hourlyRate)}`, amount: price.care },
+    {
+      label: `Care · ${duration} × ${formatCompactCurrency(price.hourlyRate)}`,
+      amount: price.care,
+    },
     { label: "Service fee", amount: price.serviceFee },
   ]
 
@@ -51,7 +54,7 @@ export function BookingSummary({ title, summary, note }: BookingSummaryProps) {
             <p>
               {role} · {getCategoryLabel(category)}
             </p>
-            <p>{formatReviewSummary(professional)}</p>
+            {rating !== undefined && <p>{formatReviewSummary({ rating, reviewCount })}</p>}
           </div>
         </div>
         <SummaryDivider />

@@ -11,15 +11,16 @@ import { DashboardCard } from "@/features/dashboard/components/dashboard-card"
 import { useAuthenticatedUser } from "@/features/auth/hooks/use-auth-queries"
 import { ROUTES } from "@/config/site"
 import { getCategoryLabel } from "@/features/professionals/data/categories"
+import { formatRating, formatReviewCount } from "@/features/professionals/lib/format"
+import { useRatingSummary } from "@/features/reviews/hooks/use-received-reviews"
 import { cn, getInitials } from "@/lib/utils"
 
-import { PROFESSIONAL_PROFILE } from "../data/mock-dashboard"
 import { useMyListing } from "../hooks/use-my-listing"
 
 export function ProfileSummaryCard() {
   const { displayName } = useAuthenticatedUser()
   const { data: listing } = useMyListing()
-  const { rating, reviewCount } = PROFESSIONAL_PROFILE
+  const { data: ratings } = useRatingSummary()
   const role =
     listing &&
     (listing.roleTitle ||
@@ -53,8 +54,16 @@ export function ProfileSummaryCard() {
           <dt className="sr-only">Rating</dt>
           <dd className="flex items-center gap-1 text-muted-foreground">
             <Star aria-hidden="true" className="size-3.5 fill-star text-star" />
-            <span className="font-semibold text-ink-strong">{rating}</span>
-            <span className="text-xs">({reviewCount} reviews)</span>
+            {ratings?.average ? (
+              <>
+                <span className="font-semibold text-ink-strong">
+                  {formatRating(ratings.average)}
+                </span>
+                <span className="text-xs">({formatReviewCount(ratings.total)})</span>
+              </>
+            ) : (
+              <span className="text-xs">{ratings ? "No reviews yet" : "–"}</span>
+            )}
           </dd>
         </dl>
       </div>

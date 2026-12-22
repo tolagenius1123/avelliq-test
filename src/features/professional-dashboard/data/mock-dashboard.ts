@@ -1,14 +1,11 @@
 import { addDays } from "@/lib/date"
 
 import type { Activity, EarningsSummary, MonthlyEarning, Transaction } from "../types"
-import { RATING_SUMMARY } from "./mock-reviews"
 
 const MINUTE_MS = 60_000
 
 export const PROFESSIONAL_PROFILE = {
   role: "House Keeper",
-  rating: RATING_SUMMARY.average,
-  reviewCount: RATING_SUMMARY.total,
   isVerified: true,
   completion: 80,
   nextProfileStep: "Add your qualifications",

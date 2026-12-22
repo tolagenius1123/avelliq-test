@@ -102,19 +102,6 @@ export interface Subscription {
   paymentMethod: PaymentCard
 }
 
-export type StarRatingValue = 1 | 2 | 3 | 4 | 5
-
-export interface Review {
-  id: string
-  client: CareClient
-  rating: StarRatingValue
-  comment: string
-  service: string
-  serviceDetail: string
-  jobReference: string
-  reviewedAt: Date
-}
-
 export type ApplicationStatus = "PENDING_REVIEW" | "APPROVED" | "REJECTED"
 
 /** The professional's own listing, as GET /v1/professionals/me/profile returns it. */

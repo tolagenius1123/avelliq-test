@@ -21,9 +21,8 @@ interface ConversationResponse {
   unreadCount: number
   contactLastReadAt: string | null
   canMessage: boolean
+  isArchived: boolean
 }
-
-export type ApiConversation = Omit<Conversation, "isArchived">
 
 export interface ConversationEventHandlers {
   /** Runs on every connection, including reconnections after missed events. */
@@ -55,7 +54,7 @@ const toConversation = ({
   lastMessage,
   contactLastReadAt,
   ...conversation
-}: ConversationResponse): ApiConversation => ({
+}: ConversationResponse): Conversation => ({
   ...conversation,
   id: contact.id,
   contact: {
@@ -93,6 +92,11 @@ export async function sendMessage(contactId: string, { id, text }: Pick<Message,
 
 export async function markConversationRead(contactId: string) {
   await apiClient.post(`${conversationPath(contactId)}/read`)
+}
+
+export async function setConversationArchived(contactId: string, isArchived: boolean) {
+  const path = `${conversationPath(contactId)}/archive`
+  await (isArchived ? apiClient.put(path) : apiClient.delete(path))
 }
 
 /** Returns a function that disconnects. */

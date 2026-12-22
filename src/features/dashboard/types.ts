@@ -3,14 +3,6 @@ import type { StaticImageData } from "next/image"
 
 import type { CareCategorySlug } from "@/features/professionals/types"
 
-export interface DashboardUser {
-  firstName: string
-  fullName: string
-  location: string
-  avatar: StaticImageData
-  unreadNotifications: number
-}
-
 export interface DashboardNavItem {
   title: string
   icon: LucideIcon
@@ -42,7 +34,7 @@ export interface DashboardStat {
 export interface DashboardHeader {
   fullName: string
   firstName: string
-  /** A professional's "City, ST", or the city an older client account has; null otherwise. */
+  /** A professional's "City, ST", or the city a client saved in Settings; null otherwise. */
   location: string | null
   unreadNotifications: number
 }

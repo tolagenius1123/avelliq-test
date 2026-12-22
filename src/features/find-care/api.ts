@@ -24,6 +24,8 @@ interface ProfessionalListingResponse {
   dislikes: string
   pitch: string
   isSaved: boolean
+  rating: number | null
+  reviewCount: number
 }
 
 interface ProfessionalSearchResponse {
@@ -52,8 +54,6 @@ function toListedProfessional({
     ...listing,
     name: `${firstName} ${lastName}`,
     shortName: firstName,
-    rating: null,
-    reviewCount: 0,
     distanceMiles: null,
     profile: {
       headline,
@@ -64,7 +64,6 @@ function toListedProfessional({
       pitch,
       interests: [],
       gallery: [],
-      reviews: [],
     },
   }
   return { ...professional, isSaved }

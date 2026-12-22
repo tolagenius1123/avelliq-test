@@ -1,8 +1,9 @@
 import { apiClient } from "@/lib/api/api-client"
 
-import type { AppNotification, NotificationList } from "./types"
+import type { AppNotification, NotificationList, NotificationPreferences } from "./types"
 
 const NOTIFICATIONS_PATH = "/v1/notifications"
+const PREFERENCES_PATH = `${NOTIFICATIONS_PATH}/preferences`
 
 type NotificationResponse = Omit<AppNotification, "createdAt"> & {
   createdAt: string
@@ -29,4 +30,13 @@ export async function markNotificationRead(id: string) {
 
 export async function markAllNotificationsRead() {
   await apiClient.post(`${NOTIFICATIONS_PATH}/read-all`)
+}
+
+export async function getNotificationPreferences() {
+  const { data } = await apiClient.get<NotificationPreferences>(PREFERENCES_PATH)
+  return data
+}
+
+export async function updateNotificationPreferences(changes: Partial<NotificationPreferences>) {
+  await apiClient.patch(PREFERENCES_PATH, changes)
 }

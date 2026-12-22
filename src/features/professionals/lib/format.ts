@@ -3,8 +3,15 @@ import type { Professional } from "../types"
 
 export const formatRating = (rating: number) => rating.toFixed(1)
 
-export const formatReviewSummary = ({ rating, reviewCount }: Pick<Professional, "rating" | "reviewCount">) =>
-  rating === null ? "No reviews yet" : `${formatRating(rating)} / 5 · ${reviewCount} reviews`
+export const formatReviewCount = (count: number) => `${count} ${count === 1 ? "review" : "reviews"}`
+
+export const formatReviewSummary = ({
+  rating,
+  reviewCount,
+}: Pick<Professional, "rating" | "reviewCount">) =>
+  rating === null
+    ? "No reviews yet"
+    : `${formatRating(rating)} / 5 · ${formatReviewCount(reviewCount)}`
 
 export const formatDistance = (miles: number) => `${miles.toFixed(1)} mi`
 

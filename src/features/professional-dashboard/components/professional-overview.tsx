@@ -5,10 +5,12 @@ import { CalendarDays, Clock, Star, Wallet } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { StatGrid } from "@/features/dashboard/components/stat-grid"
 import type { DashboardStat } from "@/features/dashboard/types"
+import { formatRating } from "@/features/professionals/lib/format"
+import { useRatingSummary } from "@/features/reviews/hooks/use-received-reviews"
 import { formatCurrency } from "@/lib/currency"
 import { formatMonthDayYear } from "@/lib/date"
 
-import { EARNINGS_SUMMARIES, PROFESSIONAL_PROFILE } from "../data/mock-dashboard"
+import { EARNINGS_SUMMARIES } from "../data/mock-dashboard"
 import { useProfessionalActivity } from "../hooks/use-professional-activity"
 import { useProfessionalCareRequests } from "../hooks/use-professional-care-requests"
 import { useProfessionalSchedule } from "../hooks/use-professional-schedule"
@@ -27,6 +29,7 @@ export function ProfessionalOverview() {
   const { data: schedule, isError, refetch } = useProfessionalSchedule()
   const activity = useProfessionalActivity()
   const { data: openRequests } = useProfessionalCareRequests("open")
+  const { data: ratings } = useRatingSummary()
 
   const stats: DashboardStat[] | null =
     schedule && activity
@@ -48,8 +51,10 @@ export function ProfessionalOverview() {
           {
             icon: Star,
             label: "Total Reviews",
-            value: PROFESSIONAL_PROFILE.reviewCount,
-            hint: `${PROFESSIONAL_PROFILE.rating} average rating`,
+            value: ratings?.total ?? "–",
+            hint: ratings?.average
+              ? `${formatRating(ratings.average)} average rating`
+              : "No reviews yet",
           },
           {
             icon: Wallet,

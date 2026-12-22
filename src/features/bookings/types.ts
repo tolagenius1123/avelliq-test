@@ -1,4 +1,5 @@
 import type { Professional } from "@/features/professionals/types"
+import type { Review } from "@/features/reviews/types"
 
 export type BookingStatus = "confirmed" | "pending" | "completed" | "cancelled"
 
@@ -22,8 +23,10 @@ export interface BookingCare {
 
 export type BookingProfessional = Pick<
   Professional,
-  "id" | "name" | "shortName" | "category" | "role" | "rating" | "reviewCount" | "photo"
->
+  "id" | "name" | "shortName" | "category" | "role" | "photo"
+> &
+  /** Known when booking from a listing; the bookings API leaves it out. */
+  Partial<Pick<Professional, "rating" | "reviewCount">>
 
 export interface Booking {
   /** The booking reference, e.g. "AV-261208-7KQ2". */
@@ -45,6 +48,8 @@ export interface Booking {
   refundableUntil: Date | null
   /** The booking can move to another date or time up to this point. */
   reschedulableUntil: Date
+  /** Null until the client leaves one. */
+  review: Review | null
 }
 
 export interface CreateBookingInput {

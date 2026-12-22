@@ -6,7 +6,6 @@ import homeImage from "@/assets/images/professionals/eneoma/interest-home.png"
 import readingImage from "@/assets/images/professionals/eneoma/interest-reading.png"
 import researchImage from "@/assets/images/professionals/eneoma/interest-research.png"
 import teachingImage from "@/assets/images/professionals/eneoma/interest-teaching.png"
-import richFedlin from "@/assets/images/professionals/eneoma/reviewer-rich-fedlin.png"
 
 import type { ProfessionalProfile } from "../types"
 
@@ -29,29 +28,5 @@ export const ENEOMA_PROFILE: ProfessionalProfile = {
     { image: gallery1, alt: "Reading a magazine over coffee and a croissant" },
     { image: gallery2, alt: "Sitting beside a fireplace in a lounge" },
     { image: gallery3, alt: "Speaking with a colleague in a full lecture hall" },
-  ],
-  reviews: [
-    {
-      id: "review-1",
-      author: "Rich Fedlin",
-      avatar: richFedlin,
-      date: new Date(2026, 9, 12),
-      rating: 5,
-      quote: "The process was simple with Avelliq. Eneoma did a great job with the kids.",
-    },
-    {
-      id: "review-2",
-      author: "Dana Whitfield",
-      date: new Date(2026, 8, 28),
-      rating: 5,
-      quote: "Punctual, warm and well prepared. Homework was done before we got home.",
-    },
-    {
-      id: "review-3",
-      author: "Marcus Lee",
-      date: new Date(2026, 8, 3),
-      rating: 5,
-      quote: "Clear communication from the first message. We would happily book again.",
-    },
   ],
 }

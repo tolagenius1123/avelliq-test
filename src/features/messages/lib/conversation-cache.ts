@@ -1,7 +1,6 @@
 import type { InfiniteData, QueryClient } from "@tanstack/react-query"
 
-import type { ApiConversation } from "../api"
-import type { Message, MessagePage } from "../types"
+import type { Conversation, Message, MessagePage } from "../types"
 
 export const conversationKeys = {
   all: ["conversations"] as const,
@@ -35,9 +34,9 @@ function updateMessages(
 export function updateConversation(
   queryClient: QueryClient,
   contactId: string,
-  update: (conversation: ApiConversation) => ApiConversation
+  update: (conversation: Conversation) => Conversation
 ) {
-  queryClient.setQueryData<ApiConversation[]>(conversationKeys.list, (conversations) =>
+  queryClient.setQueryData<Conversation[]>(conversationKeys.list, (conversations) =>
     conversations?.map((conversation) =>
       conversation.id === contactId ? update(conversation) : conversation
     )
@@ -51,14 +50,16 @@ export function putMessage(queryClient: QueryClient, contactId: string, message:
       ? latest.map((existing) => (existing.id === message.id ? message : existing))
       : [...latest, message]
   )
-  updateConversation(queryClient, contactId, (conversation) => ({
-    ...conversation,
-    lastMessage: message,
-    unreadCount:
-      message.isOwn || conversation.lastMessage?.id === message.id
-        ? conversation.unreadCount
-        : conversation.unreadCount + 1,
-  }))
+  updateConversation(queryClient, contactId, (conversation) => {
+    const isNew = conversation.lastMessage?.id !== message.id
+    return {
+      ...conversation,
+      lastMessage: message,
+      unreadCount: conversation.unreadCount + (isNew && !message.isOwn ? 1 : 0),
+      // A new message brings an archived conversation back to the inbox, as the API does.
+      isArchived: conversation.isArchived && !isNew,
+    }
+  })
 }
 
 export function removeMessage(queryClient: QueryClient, contactId: string, messageId: string) {
@@ -71,7 +72,7 @@ export function receiveMessage(queryClient: QueryClient, contactId: string, mess
   void restartFetch(queryClient, conversationKeys.messages(contactId))
 
   const isListed = queryClient
-    .getQueryData<ApiConversation[]>(conversationKeys.list)
+    .getQueryData<Conversation[]>(conversationKeys.list)
     ?.some(({ id }) => id === contactId)
   if (isListed) void restartFetch(queryClient, conversationKeys.list)
   else void queryClient.invalidateQueries({ queryKey: conversationKeys.list })

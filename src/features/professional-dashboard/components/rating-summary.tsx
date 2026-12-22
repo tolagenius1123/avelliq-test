@@ -4,7 +4,7 @@ import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress
 import { DashboardCard } from "@/features/dashboard/components/dashboard-card"
 import { StatCard } from "@/features/dashboard/components/stat-card"
 
-import type { RatingSummary as RatingSummaryData } from "../lib/reviews"
+import type { RatingSummary as RatingSummaryData } from "@/features/reviews/lib/ratings"
 
 function OverallRatingCard({ average, total }: Pick<RatingSummaryData, "average" | "total">) {
   return (
@@ -16,14 +16,16 @@ function OverallRatingCard({ average, total }: Pick<RatingSummaryData, "average"
         <p className="flex items-center gap-3">
           <Star aria-hidden="true" className="size-9 fill-current" />
           <span className="font-heading text-4xl leading-none">
-            {average}
-            <span className="sr-only"> out of 5</span>
+            {average ?? "New"}
+            {average !== null && <span className="sr-only"> out of 5</span>}
           </span>
         </p>
         <p className="text-base">Overall rating</p>
       </div>
       <p className="border-l border-white/30 pl-5 text-base leading-[1.4]">
-        Based on {total} client reviews
+        {total === 0
+          ? "No client reviews yet"
+          : `Based on ${total} client ${total === 1 ? "review" : "reviews"}`}
       </p>
     </section>
   )
@@ -72,7 +74,7 @@ export function RatingSummary({ summary }: { summary: RatingSummaryData }) {
       <StatCard
         icon={ThumbsUp}
         label="Would recommend"
-        value={`${recommendPercent}%`}
+        value={total === 0 ? "–" : `${recommendPercent}%`}
         hint="Rated 4 stars or more"
       />
       <StatCard icon={MessageSquareText} label="Total reviews" value={total} hint="All time" />

@@ -3,6 +3,8 @@
 import { useQueryClient } from "@tanstack/react-query"
 import { useEffect } from "react"
 
+import { notificationKeys } from "@/features/notifications/hooks/use-notifications"
+
 import { subscribeToConversations } from "../api"
 import { conversationKeys, receiveMessage, updateConversation } from "../lib/conversation-cache"
 
@@ -36,7 +38,12 @@ export function useConversationEvents() {
           }, reconnectDelay)
           reconnectDelay = Math.min(reconnectDelay * 2, MAX_RECONNECT_DELAY_MS)
         },
-        onMessage: (contactId, message) => receiveMessage(queryClient, contactId, message),
+        onMessage: (contactId, message) => {
+          receiveMessage(queryClient, contactId, message)
+          if (!message.isOwn) {
+            void queryClient.invalidateQueries({ queryKey: notificationKeys.list })
+          }
+        },
         onRead: (contactId, readAt, isByContact) =>
           updateConversation(queryClient, contactId, (conversation) =>
             isByContact

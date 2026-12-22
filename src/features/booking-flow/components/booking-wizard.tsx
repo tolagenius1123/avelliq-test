@@ -5,6 +5,7 @@ import { useEffect, useRef, type ReactNode } from "react"
 import { FormikForm } from "@/components/form/formik/formik-form"
 import { BookingSummary } from "@/features/bookings/components/booking-summary"
 import { describePayment } from "@/features/bookings/lib/payment"
+import type { ClientProfile } from "@/features/client-profile/types"
 import { DashboardCard } from "@/features/dashboard/components/dashboard-card"
 import { DashboardPageHeader } from "@/features/dashboard/components/dashboard-page-header"
 import { profileHref } from "@/features/professionals/lib/routes"
@@ -39,12 +40,15 @@ const FIELD_CLASS = cn(
 interface BookingWizardProps {
   professional: Professional
   today: Date
+  /** Fills in the care details; undefined when it could not be loaded. */
+  contact: ClientProfile | undefined
 }
 
-export function BookingWizard({ professional, today }: BookingWizardProps) {
+export function BookingWizard({ professional, today, contact }: BookingWizardProps) {
   const { formik, step, stepIndex, booking, paymentLabel, goToStep, goBack } = useBookingFlow(
     professional,
-    today
+    today,
+    contact
   )
   const headingRef = useRef<HTMLHeadingElement>(null)
   const stage = booking ? "confirmed" : step

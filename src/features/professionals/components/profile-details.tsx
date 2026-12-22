@@ -9,7 +9,13 @@ import { conversationHref } from "@/features/messages/lib/routes"
 import { cn } from "@/lib/utils"
 
 import { getCategoryLabel } from "../data/categories"
-import { describeProfessional, formatExperience, formatLocation, formatRating } from "../lib/format"
+import {
+  describeProfessional,
+  formatExperience,
+  formatLocation,
+  formatRating,
+  formatReviewCount,
+} from "../lib/format"
 import { bookingHref } from "../lib/routes"
 import type { Professional } from "../types"
 import { ProfessionalPortrait } from "./professional-portrait"
@@ -49,7 +55,7 @@ export function ProfileDetails({ professional, actions }: ProfileDetailsProps) {
       ? { value: "New", label: "No reviews yet" }
       : {
           value: `${formatRating(rating)} / 5`,
-          label: `${reviewCount} reviews`,
+          label: formatReviewCount(reviewCount),
         },
   ]
 
@@ -136,7 +142,9 @@ export function ProfileDetails({ professional, actions }: ProfileDetailsProps) {
         )}
 
         <ProfileQualifications isVerified={isVerified} />
-        {profile && profile.reviews.length > 0 && <ProfileReviews reviews={profile.reviews} />}
+        {reviewCount > 0 && (
+          <ProfileReviews professionalId={professional.id} shortName={shortName} />
+        )}
 
         <section className="flex flex-col gap-2 rounded-[12px] bg-background px-4 py-3">
           <ProfileSectionTitle>A little clarity, more peace of mind</ProfileSectionTitle>

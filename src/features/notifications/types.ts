@@ -18,3 +18,7 @@ export interface NotificationList {
   unreadCount: number
   unreadByCategory: Record<NotificationCategory, number>
 }
+
+export type NotificationChannel = "email" | "push" | "sms" | "inApp"
+
+export type NotificationPreferences = Record<NotificationChannel, boolean>

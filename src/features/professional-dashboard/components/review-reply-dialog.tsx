@@ -3,7 +3,6 @@
 import { useFormik } from "formik"
 import { Reply } from "lucide-react"
 import { useState } from "react"
-import { toast } from "sonner"
 
 import { FormikForm } from "@/components/form/formik/formik-form"
 import { FormikTextareaField } from "@/components/form/formik/formik-textarea-field"
@@ -28,11 +27,11 @@ import {
   type ReviewReplyFormValues,
 } from "@/schemas/validation-schemas"
 
-import { postReviewReply } from "../lib/review-reply-store"
-import type { Review } from "../types"
+import { usePostReviewReply } from "@/features/reviews/hooks/use-received-reviews"
+import type { ReceivedReview } from "@/features/reviews/types"
 
-function ClientReviewSummary({ review }: { review: Review }) {
-  const { client, rating, comment, reviewedAt } = review
+function ClientReviewSummary({ review }: { review: ReceivedReview }) {
+  const { client, rating, comment, createdAt } = review
 
   return (
     <section
@@ -48,31 +47,29 @@ function ClientReviewSummary({ review }: { review: Review }) {
           />
           <div className="flex flex-col">
             <p className="font-medium text-ink-strong">{client.name}</p>
-            <p className="text-xs text-muted-foreground">{formatMonthDayYear(reviewedAt)}</p>
+            <p className="text-xs text-muted-foreground">{formatMonthDayYear(createdAt)}</p>
           </div>
         </div>
         <StarRating rating={rating} />
       </div>
-      <p className="text-ink-body">{comment}</p>
+      {comment && <p className="wrap-break-word whitespace-pre-line text-ink-body">{comment}</p>}
     </section>
   )
 }
 
-export function ReviewReplyDialog({ review }: { review: Review }) {
+export function ReviewReplyDialog({ review }: { review: ReceivedReview }) {
   const [open, setOpen] = useState(false)
+  const { mutate, isPending } = usePostReviewReply()
 
   const formik = useFormik<ReviewReplyFormValues>({
     initialValues: { reply: "" },
     validationSchema: reviewReplyValidationSchema,
-    onSubmit: ({ reply }, helpers) => {
-      postReviewReply(review.id, reply.trim())
-      toast.success(`Your reply to ${review.client.name} is posted.`)
-      helpers.resetForm()
-      setOpen(false)
-    },
+    onSubmit: ({ reply }) =>
+      mutate({ id: review.id, reply: reply.trim() }, { onSuccess: () => setOpen(false) }),
   })
 
   const handleOpenChange = (nextOpen: boolean) => {
+    if (isPending) return
     setOpen(nextOpen)
     if (!nextOpen) formik.resetForm()
   }
@@ -121,7 +118,7 @@ export function ReviewReplyDialog({ review }: { review: Review }) {
             </DialogClose>
             <SubmitButton
               size="pill"
-              isLoading={formik.isSubmitting}
+              isLoading={isPending}
               loadingLabel="Posting..."
               className="font-normal"
             >
