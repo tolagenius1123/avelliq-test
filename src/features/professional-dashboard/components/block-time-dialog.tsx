@@ -3,7 +3,6 @@
 import { useFormik } from "formik"
 import { CalendarX2 } from "lucide-react"
 import { useId, useState } from "react"
-import { toast } from "sonner"
 
 import { FormikDateField } from "@/components/form/formik/formik-date-field"
 import { FormikField } from "@/components/form/formik/formik-field"
@@ -24,14 +23,15 @@ import {
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { getEndTimeOptions, START_TIME_OPTIONS } from "@/features/booking-flow/lib/schedule"
 import { useNow } from "@/hooks/use-now"
-import { addDays, formatMonthDayYear, parseLocalDateTime } from "@/lib/date"
+import { addDays, parseLocalDateTime, rangesOverlap } from "@/lib/date"
 import {
   BLOCK_TIME_INITIAL_VALUES,
   blockTimeValidationSchema,
   type BlockTimeFormValues,
 } from "@/schemas/validation-schemas"
 
-import { addBlockedTime } from "../lib/blocked-time-store"
+import { MAX_BLOCK_DAYS_AHEAD, useCreateBlockedTime } from "../hooks/use-blocked-times"
+import type { BlockedTime, Job } from "../types"
 
 const BLOCK_TYPE_OPTIONS = [
   { value: "full-day", label: "Full Day", description: "Block the entire day" },
@@ -42,7 +42,12 @@ const BLOCK_TYPE_OPTIONS = [
   },
 ] as const
 
-function toBlockedTime({ blockType, date, startTime, endTime }: BlockTimeFormValues) {
+function toBlockedTime({
+  blockType,
+  date,
+  startTime,
+  endTime,
+}: BlockTimeFormValues): Omit<BlockedTime, "id"> {
   if (blockType === "full-day") {
     const start = parseLocalDateTime(date)
     return { start, end: addDays(start, 1), isFullDay: true }
@@ -52,6 +57,18 @@ function toBlockedTime({ blockType, date, startTime, endTime }: BlockTimeFormVal
     end: parseLocalDateTime(date, endTime),
     isFullDay: false,
   }
+}
+
+/** Bookings that stay in place even though the time around them is blocked. */
+function countAffectedJobs(values: BlockTimeFormValues, jobs: Job[]) {
+  const { blockType, date, startTime, endTime } = values
+  if (!date || (blockType === "specific-hours" && !(startTime && endTime))) return 0
+
+  const blockedTime = toBlockedTime(values)
+  return jobs.filter(
+    (job) =>
+      job.status !== "cancelled" && job.status !== "completed" && rangesOverlap(job, blockedTime)
+  ).length
 }
 
 function BlockTypeField() {
@@ -90,22 +107,27 @@ function BlockTypeField() {
   )
 }
 
-export function BlockTimeDialog() {
+export function BlockTimeDialog({ jobs }: { jobs: Job[] }) {
   const [open, setOpen] = useState(false)
   const today = useNow()
+  const { mutateAsync } = useCreateBlockedTime()
 
   const formik = useFormik<BlockTimeFormValues>({
     initialValues: BLOCK_TIME_INITIAL_VALUES,
     validationSchema: blockTimeValidationSchema,
-    onSubmit: (values, helpers) => {
-      addBlockedTime(toBlockedTime(values))
-      toast.success(`${formatMonthDayYear(parseLocalDateTime(values.date))} is blocked.`)
-      helpers.resetForm()
-      setOpen(false)
+    onSubmit: async (values, helpers) => {
+      try {
+        await mutateAsync(toBlockedTime(values))
+        helpers.resetForm()
+        setOpen(false)
+      } catch {
+        // The mutation already explained the problem; the dialog stays open to change the time.
+      }
     },
   })
   const { values, isSubmitting } = formik
   const isSpecificHours = values.blockType === "specific-hours"
+  const affectedJobs = countAffectedJobs(values, jobs)
 
   const handleOpenChange = (nextOpen: boolean) => {
     setOpen(nextOpen)
@@ -134,6 +156,7 @@ export function BlockTimeDialog() {
             label="Date"
             placeholder="Choose a date"
             minDate={today ?? undefined}
+            maxDate={today ? addDays(today, MAX_BLOCK_DAYS_AHEAD) : undefined}
           />
           {isSpecificHours && (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -155,6 +178,16 @@ export function BlockTimeDialog() {
           <p className="rounded-[8px] border border-stroke bg-background px-4 py-3 text-sm text-ink-body">
             Clients won&apos;t be able to book during this time.
           </p>
+          {affectedJobs > 0 && (
+            <p
+              role="status"
+              className="rounded-[8px] bg-warning/12 px-4 py-3 text-sm text-ink-strong"
+            >
+              You already have {affectedJobs === 1 ? "a booking" : `${affectedJobs} bookings`}{" "}
+              during this time. Blocking it won&apos;t cancel{" "}
+              {affectedJobs === 1 ? "that booking" : "those bookings"}.
+            </p>
+          )}
           <DialogFooter className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5">
             <DialogClose
               render={<Button variant="secondary" size="pill" className="font-normal" />}

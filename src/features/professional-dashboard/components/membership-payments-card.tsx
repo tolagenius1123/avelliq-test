@@ -8,7 +8,7 @@ import { formatCurrency } from "@/lib/currency"
 import { formatMonthDayYear, toIsoDate } from "@/lib/date"
 import { cn } from "@/lib/utils"
 
-import { getMembershipPlan } from "../data/mock-membership"
+import { getMembershipPlan } from "../data/membership-plans"
 import { receiptHref } from "../lib/routes"
 import type { MembershipPayment } from "../types"
 import { CardHeading } from "./card-heading"

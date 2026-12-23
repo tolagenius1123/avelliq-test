@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { Suspense } from "react"
 
 import { MyCareRequests } from "@/features/care-request/components/my-care-requests"
 import { DashboardPage } from "@/features/dashboard/components/dashboard-page"
@@ -12,7 +13,9 @@ export const metadata: Metadata = {
 export default function CareRequestsPage() {
   return (
     <DashboardPage>
-      <MyCareRequests />
+      <Suspense>
+        <MyCareRequests />
+      </Suspense>
     </DashboardPage>
   )
 }

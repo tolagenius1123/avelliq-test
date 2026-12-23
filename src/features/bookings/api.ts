@@ -105,6 +105,15 @@ export async function rescheduleBooking(reference: string, start: Date) {
   return toBooking(data)
 }
 
+/** Only paid bookings have one; refunded bookings keep theirs, marked as refunded. */
+export async function getReceiptPdf(reference: string) {
+  const { data } = await apiClient.get<Blob>(
+    `${BOOKINGS_PATH}/${encodeURIComponent(reference)}/receipt`,
+    { responseType: "blob" }
+  )
+  return data
+}
+
 /** One review per booking, once the care has ended. */
 export async function reviewBooking(reference: string, review: ReviewInput) {
   const { data } = await apiClient.post<BookingResponse>(

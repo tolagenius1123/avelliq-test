@@ -1,5 +1,6 @@
 import type { CareCategorySlug, Professional } from "@/features/professionals/types"
 import { apiClient } from "@/lib/api/api-client"
+import { addDays, type TimeRange } from "@/lib/date"
 import type { PageSlice } from "@/lib/pagination"
 
 import type { ListedProfessional, ProfessionalSearchParams } from "./types"
@@ -17,6 +18,7 @@ interface ProfessionalListingResponse {
   availableDays: number[]
   isVerified: boolean
   isBackgroundChecked: boolean
+  isFeatured: boolean
   headline: string
   tagline: string
   about: string
@@ -37,6 +39,8 @@ interface ProfessionalSearchResponse {
 }
 
 const PROFESSIONALS_PATH = "/v1/professionals"
+/** Covers the 90 days ahead the server takes bookings for. */
+const UNAVAILABLE_DAYS_AHEAD = 92
 
 function toListedProfessional({
   firstName,
@@ -85,6 +89,21 @@ export async function searchProfessionals(
 export async function getProfessionalListing(id: string) {
   const { data } = await apiClient.get<ProfessionalListingResponse>(`${PROFESSIONALS_PATH}/${id}`)
   return toListedProfessional(data)
+}
+
+/** Times the professional has blocked. Their other bookings are not included. */
+export async function getUnavailableTimes(id: string): Promise<TimeRange[]> {
+  const from = new Date()
+  const { data } = await apiClient.get<{ startsAt: string; endsAt: string }[]>(
+    `${PROFESSIONALS_PATH}/${id}/unavailable-times`,
+    {
+      params: {
+        from: from.toISOString(),
+        to: addDays(from, UNAVAILABLE_DAYS_AHEAD).toISOString(),
+      },
+    }
+  )
+  return data.map(({ startsAt, endsAt }) => ({ start: new Date(startsAt), end: new Date(endsAt) }))
 }
 
 export async function getServiceAreas(category: CareCategorySlug) {

@@ -9,6 +9,7 @@ import { Separator } from "@/components/ui/separator"
 
 import { formatExperience, formatLocation, formatRating } from "../lib/format"
 import type { Professional } from "../types"
+import { FeaturedBadge } from "./featured-badge"
 import { ProfessionalPortrait } from "./professional-portrait"
 import { SaveProfessionalButton } from "./save-professional-button"
 
@@ -35,12 +36,15 @@ export function ProfessionalCard({
           sizes="(min-width: 1440px) 256px, (min-width: 768px) 50vw, 100vw"
           className="h-55 w-full rounded-[12px] text-5xl"
         />
-        {professional.isVerified && (
-          <Badge className="absolute top-3 left-3 rounded-[6px] px-2 py-1 text-[11px] font-semibold [&>svg]:size-2.5!">
-            <Check aria-hidden="true" strokeWidth={3} />
-            Verified
-          </Badge>
-        )}
+        <div className="absolute top-3 left-3 flex flex-col items-start gap-1.5">
+          {professional.isVerified && (
+            <Badge className="rounded-[6px] px-2 py-1 text-[11px] font-semibold [&>svg]:size-2.5!">
+              <Check aria-hidden="true" strokeWidth={3} />
+              Verified
+            </Badge>
+          )}
+          {professional.isFeatured && <FeaturedBadge />}
+        </div>
         <SaveProfessionalButton
           name={name}
           isSaved={isSaved}

@@ -10,10 +10,12 @@ import { useRatingSummary } from "@/features/reviews/hooks/use-received-reviews"
 import { formatCurrency } from "@/lib/currency"
 import { formatMonthDayYear } from "@/lib/date"
 
-import { EARNINGS_SUMMARIES } from "../data/mock-dashboard"
+import { useBlockedTimes } from "../hooks/use-blocked-times"
+import { useEarnings } from "../hooks/use-earnings"
 import { useProfessionalActivity } from "../hooks/use-professional-activity"
 import { useProfessionalCareRequests } from "../hooks/use-professional-care-requests"
 import { useProfessionalSchedule } from "../hooks/use-professional-schedule"
+import { sumEarnings } from "../lib/earnings"
 import { CareRequestsCard } from "./care-requests-card"
 import { GrowBusinessCard } from "./grow-business-card"
 import { JobsLoadError } from "./jobs-load-error"
@@ -27,9 +29,11 @@ import { UpcomingJobsCard } from "./upcoming-jobs-card"
 
 export function ProfessionalOverview() {
   const { data: schedule, isError, refetch } = useProfessionalSchedule()
+  const { data: blockedTimes = [] } = useBlockedTimes()
   const activity = useProfessionalActivity()
   const { data: openRequests } = useProfessionalCareRequests("open")
   const { data: ratings } = useRatingSummary()
+  const { data: earnings } = useEarnings()
 
   const stats: DashboardStat[] | null =
     schedule && activity
@@ -59,7 +63,9 @@ export function ProfessionalOverview() {
           {
             icon: Wallet,
             label: "Total Earnings",
-            value: formatCurrency(EARNINGS_SUMMARIES["this-month"].total),
+            value: earnings
+              ? formatCurrency(sumEarnings(earnings.months, "this-month", schedule.now).amount)
+              : "–",
             hint: "This month",
           },
         ]
@@ -80,7 +86,7 @@ export function ProfessionalOverview() {
             <ScheduleSnapshotCard
               today={schedule.now}
               jobs={schedule.jobs}
-              blockedTimes={schedule.blockedTimes}
+              blockedTimes={blockedTimes}
             />
             <UpcomingJobsCard jobs={schedule.upcoming} today={schedule.now} />
             <div className="grid grid-cols-1 content-start gap-5 @2xl/page:col-span-2 @2xl/page:grid-cols-2 @6xl/page:col-span-1 @6xl/page:grid-cols-1">

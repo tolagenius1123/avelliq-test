@@ -54,6 +54,8 @@ export interface CareRequestPage<Item> {
 export interface ProfessionalCareRequestPage extends CareRequestPage<ProfessionalCareRequest> {
   /** False until the professional's listing is complete. */
   canApply: boolean
+  /** Applications left this month on the Free plan; null when unlimited. */
+  applicationsLeft: number | null
 }
 
 export type ProfessionalCareRequestView = "open" | "applied"

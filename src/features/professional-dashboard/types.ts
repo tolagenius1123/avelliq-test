@@ -1,5 +1,6 @@
 import type { BookingStatus } from "@/features/bookings/types"
 import type { CareCategorySlug, ProfessionalPhoto } from "@/features/professionals/types"
+import type { TimeRange } from "@/lib/date"
 
 export interface CareClient {
   id: string
@@ -22,16 +23,15 @@ export interface Job {
   end: Date
   hours: number
   amount: number
+  payment: "unpaid" | "paid" | "refunded"
   status: JobStatus
   address: string
   city: string
   notes: string
 }
 
-export interface BlockedTime {
+export interface BlockedTime extends TimeRange {
   id: string
-  start: Date
-  end: Date
   isFullDay: boolean
 }
 
@@ -44,7 +44,7 @@ export interface Activity {
   at: Date
 }
 
-export type TransactionStatus = "completed" | "pending"
+export type TransactionStatus = "completed" | "upcoming" | "cancelled"
 
 export interface Transaction {
   id: string
@@ -60,15 +60,33 @@ export interface MonthlyEarning {
   amount: number | null
 }
 
-export interface EarningsSummary {
-  total: number
-  pending: number
-  paidOut: number
+export interface EarningsTotals {
+  amount: number
+  /** The part of `amount` from late cancellations, which add no hours or bookings. */
+  lateCancellationAmount: number
+  hours: number
   bookings: number
-  periodLabel: string
 }
 
-export type MembershipPlanId = "free" | "standard" | "premium"
+export interface MonthlyEarningsTotals extends EarningsTotals {
+  /** e.g. "2026-12". */
+  month: string
+}
+
+export interface UpcomingEarnings {
+  amount: number
+  bookings: number
+  nextStart: Date | null
+}
+
+export interface Earnings {
+  /** This year and last year; months without earnings are left out. */
+  months: MonthlyEarningsTotals[]
+  upcoming: UpcomingEarnings
+  transactions: Transaction[]
+}
+
+export type MembershipPlanId = "FREE" | "STANDARD" | "PREMIUM"
 
 export interface MembershipPlan {
   id: MembershipPlanId
@@ -86,20 +104,30 @@ export interface MembershipPayment {
   paidAt: Date
   planId: MembershipPlanId
   amount: number
+  receiptUrl: string | null
 }
 
 export interface PaymentCard {
+  /** Stripe's name for the brand, e.g. "visa". */
   brand: string
   last4: string
   expiry: string
 }
 
 export interface Subscription {
-  planId: MembershipPlanId
-  status: "active" | "cancelled"
-  billingFrequency: string
-  nextBillingDate: Date
-  paymentMethod: PaymentCard
+  /** Ending subscriptions were cancelled but stay paid until `periodEnd`. */
+  status: "active" | "past-due" | "ending"
+  /** When the next payment is due, or the membership ends. */
+  periodEnd: Date
+  /** A cheaper plan takes over at `periodEnd`. */
+  hasScheduledChange: boolean
+  paymentMethod: PaymentCard | null
+}
+
+export interface Membership {
+  plan: MembershipPlanId
+  /** Null on the Free plan. */
+  subscription: Subscription | null
 }
 
 export type ApplicationStatus = "PENDING_REVIEW" | "APPROVED" | "REJECTED"

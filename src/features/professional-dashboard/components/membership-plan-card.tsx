@@ -3,7 +3,6 @@ import { CircleCheck } from "lucide-react"
 import { CheckListItem } from "@/components/shared/check-list-item"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { notifyComingSoon } from "@/lib/coming-soon"
 import { formatCurrency } from "@/lib/currency"
 import { cn } from "@/lib/utils"
 
@@ -12,9 +11,18 @@ import type { MembershipPlan } from "../types"
 interface MembershipPlanCardProps {
   plan: MembershipPlan
   isCurrent: boolean
+  isOpening: boolean
+  disabled: boolean
+  onChoose: () => void
 }
 
-export function MembershipPlanCard({ plan, isCurrent }: MembershipPlanCardProps) {
+export function MembershipPlanCard({
+  plan,
+  isCurrent,
+  isOpening,
+  disabled,
+  onChoose,
+}: MembershipPlanCardProps) {
   const { id, name, tagline, monthlyPrice, features, isRecommended } = plan
   const headingId = `plan-${id}-title`
 
@@ -60,11 +68,13 @@ export function MembershipPlanCard({ plan, isCurrent }: MembershipPlanCardProps)
       ) : (
         <Button
           variant={isRecommended ? "default" : "outline-primary"}
-          onClick={notifyComingSoon}
+          onClick={onChoose}
+          disabled={disabled}
+          aria-busy={isOpening}
           aria-label={`Choose the ${name}`}
           className="h-10 rounded-[8px] font-normal"
         >
-          Choose plan
+          {isOpening ? "Opening..." : "Choose plan"}
         </Button>
       )}
     </article>

@@ -51,6 +51,8 @@ export interface Professional {
   distanceMiles: number | null
   isVerified: boolean
   isBackgroundChecked: boolean
+  /** Pays for Premium, which ranks first in Find Care's recommended order. */
+  isFeatured?: boolean
   /** Weekday numbers as returned by Date.getDay(), where 0 is Sunday. */
   availableDays: number[]
   photo?: ProfessionalPhoto

@@ -13,13 +13,21 @@ import { refreshBookings } from "@/features/bookings/lib/refresh-bookings"
 import { getLocalTimeZone } from "@/features/bookings/lib/time-zone"
 import type { Booking } from "@/features/bookings/types"
 import type { ClientProfile } from "@/features/client-profile/types"
+import { findCareKeys } from "@/features/find-care/hooks/find-care-keys"
 import type { Professional } from "@/features/professionals/types"
 import { ApiError, getApiErrorMessage } from "@/lib/api/api-client"
-import { toIsoDate } from "@/lib/date"
+import { toIsoDate, type TimeRange } from "@/lib/date"
 import { BOOKING_SCHEMAS, type BookingFormValues } from "@/schemas/validation-schemas"
 
 import { BOOKING_STEPS } from "../data/steps"
-import { DEFAULT_END_TIME, DEFAULT_START_TIME, getFirstAvailableDate } from "../lib/schedule"
+import {
+  DEFAULT_END_TIME,
+  DEFAULT_START_TIME,
+  fitTimes,
+  getFirstAvailableDate,
+  isBlocked,
+  TIME_BLOCKED_MESSAGE,
+} from "../lib/schedule"
 import { toCents } from "../lib/stripe"
 import { summarizeBooking } from "../lib/summary"
 import type { BookingStep } from "../types"
@@ -33,7 +41,7 @@ class PaymentError extends Error {}
 const describeError = (error: unknown) =>
   error instanceof PaymentError ? error.message : getApiErrorMessage(error, ERROR_MESSAGE)
 
-/** Someone else booked the professional for that time, so another time is needed. */
+/** The professional is booked or has blocked that time, so another time is needed. */
 const isSlotTaken = (error: unknown) => error instanceof ApiError && error.status === 409
 
 /** A single-use Stripe confirmation token for the card entered on the payment step. */
@@ -45,21 +53,24 @@ export interface PreparedPayment {
 const createInitialValues = (
   professional: Professional,
   today: Date,
+  blockedTimes: TimeRange[],
   contactName: string,
   contact: ClientProfile | undefined
-): BookingFormValues => ({
-  date: toIsoDate(getFirstAvailableDate(today, professional.availableDays)),
-  startTime: DEFAULT_START_TIME,
-  endTime: DEFAULT_END_TIME,
-  recipient: "",
-  careService: professional.careType,
-  address: contact?.homeAddress ?? "",
-  city: contact?.city ?? "",
-  zipCode: "",
-  contactName,
-  contactPhone: contact?.phoneNumber ?? "",
-  notes: "",
-})
+): BookingFormValues => {
+  const date = toIsoDate(getFirstAvailableDate(today, professional.availableDays, blockedTimes))
+  return {
+    date,
+    ...fitTimes(date, DEFAULT_START_TIME, DEFAULT_END_TIME, blockedTimes),
+    recipient: "",
+    careService: professional.careType,
+    address: contact?.homeAddress ?? "",
+    city: contact?.city ?? "",
+    zipCode: "",
+    contactName,
+    contactPhone: contact?.phoneNumber ?? "",
+    notes: "",
+  }
+}
 
 const toCareDetails = ({
   recipient,
@@ -74,6 +85,7 @@ const toCareDetails = ({
 export function useBookingFlow(
   professional: Professional,
   today: Date,
+  blockedTimes: TimeRange[],
   contact: ClientProfile | undefined
 ) {
   const stripe = useStripe()
@@ -84,14 +96,19 @@ export function useBookingFlow(
   const [booking, setBooking] = useState<Booking | null>(null)
   const [payment, setPayment] = useState<PreparedPayment | null>(null)
   const [initialValues] = useState(() =>
-    createInitialValues(professional, today, displayName, contact)
+    createInitialValues(professional, today, blockedTimes, displayName, contact)
   )
   const stepIndex = BOOKING_STEPS.findIndex((content) => content.step === step)
 
   const formik = useFormik<BookingFormValues>({
     initialValues,
     validationSchema: BOOKING_SCHEMAS[step],
-    onSubmit: async (values, { resetForm }) => {
+    onSubmit: async (values, { resetForm, setFieldError }) => {
+      // Blocked time can arrive after the times were chosen.
+      if (step === "schedule" && isBlocked(summarizeBooking(values, professional), blockedTimes)) {
+        setFieldError("startTime", TIME_BLOCKED_MESSAGE)
+        return
+      }
       if (step === "payment") {
         const prepared = await preparePayment()
         if (!prepared) return
@@ -110,7 +127,14 @@ export function useBookingFlow(
       } catch (error) {
         toast.error(describeError(error))
         setPayment(null)
-        goToStep(isSlotTaken(error) ? "schedule" : "payment")
+        if (isSlotTaken(error)) {
+          void queryClient.invalidateQueries({
+            queryKey: findCareKeys.unavailableTimes(professional.id),
+          })
+          goToStep("schedule")
+        } else {
+          goToStep("payment")
+        }
       }
     },
   })

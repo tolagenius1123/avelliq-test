@@ -1,6 +1,7 @@
 "use client"
 
 import { DashboardHeader } from "@/features/dashboard/components/dashboard-header"
+import { DashboardSearch } from "@/features/dashboard/components/dashboard-search"
 import { PlaceAndDate } from "@/features/dashboard/components/current-place-and-date"
 import { AccountMenu } from "@/features/dashboard/components/profile-menu"
 import { BellButton } from "@/features/notifications/components/bell-button"
@@ -12,6 +13,7 @@ import { ADMIN_PROFILE } from "../data/mock-overview"
 export function AdminHeader() {
   return (
     <DashboardHeader
+      search={<DashboardSearch />}
       placeAndDate={<PlaceAndDate className="hidden xl:flex" />}
       actions={
         <>

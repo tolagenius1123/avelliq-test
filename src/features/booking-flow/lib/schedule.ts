@@ -1,12 +1,26 @@
-import { addDays, formatTime, parseLocalDateTime } from "@/lib/date"
+import type { SelectOption } from "@/components/form/select-input"
+import {
+  addDays,
+  addHours,
+  formatTime,
+  parseLocalDateTime,
+  rangesOverlap,
+  startOfDay,
+  toIsoDate,
+  type TimeRange,
+} from "@/lib/date"
 
 const MINUTES_PER_HOUR = 60
 const SLOT_MINUTES = 30
-const MIN_DURATION_MINUTES = 60
+const MIN_DURATION_HOURS = 1
+const MIN_DURATION_MINUTES = MIN_DURATION_HOURS * MINUTES_PER_HOUR
 const EARLIEST_MINUTES = 6 * MINUTES_PER_HOUR
 const LATEST_MINUTES = 22 * MINUTES_PER_HOUR
-const DAYS_TO_SEARCH = 7
+/** As far ahead as the server takes bookings. */
+const DAYS_TO_SEARCH = 90
 const LABEL_DATE = "2026-01-01"
+
+export const TIME_BLOCKED_MESSAGE = "Not available at this time. Choose another."
 
 export const DEFAULT_START_TIME = "15:00"
 export const DEFAULT_END_TIME = "19:00"
@@ -51,10 +65,83 @@ export function shiftEndTime(previousStart: string, previousEnd: string, nextSta
   return toTime(Math.min(toMinutes(nextStart) + duration, LATEST_MINUTES))
 }
 
-export function getFirstAvailableDate(today: Date, availableDays: number[]) {
-  const tomorrow = addDays(today, 1)
+export const isBlocked = (range: TimeRange, blockedTimes: TimeRange[]) =>
+  blockedTimes.some((blocked) => rangesOverlap(range, blocked))
+
+const toRange = (date: string, startTime: string, endTime: string): TimeRange => ({
+  start: parseLocalDateTime(date, startTime),
+  end: parseLocalDateTime(date, endTime),
+})
+
+/** Start times for a booking of `hours` on that date, with the blocked ones disabled. */
+export const getOpenStartTimes = (
+  date: string,
+  blockedTimes: TimeRange[],
+  hours = MIN_DURATION_HOURS
+): SelectOption[] =>
+  getStartTimeOptions(hours).map((option) => {
+    const start = parseLocalDateTime(date, option.value)
+    return {
+      ...option,
+      disabled: isBlocked({ start, end: addHours(start, hours) }, blockedTimes),
+    }
+  })
+
+export const getOpenEndTimes = (
+  date: string,
+  startTime: string,
+  blockedTimes: TimeRange[]
+): SelectOption[] =>
+  getEndTimeOptions(startTime).map((option) => ({
+    ...option,
+    disabled: isBlocked(toRange(date, startTime, option.value), blockedTimes),
+  }))
+
+export const isDayBlocked = (date: Date, blockedTimes: TimeRange[], hours?: number) =>
+  isBlocked({ start: date, end: addDays(date, 1) }, blockedTimes) &&
+  getOpenStartTimes(toIsoDate(date), blockedTimes, hours).every(({ disabled }) => disabled)
+
+/** The open start time closest to the given one, so an open time stays as it is. */
+export function fitStartTime(
+  date: string,
+  startTime: string,
+  blockedTimes: TimeRange[],
+  hours?: number
+) {
+  const options = getOpenStartTimes(date, blockedTimes, hours)
+  const distance = ({ value }: SelectOption) => Math.abs(toMinutes(value) - toMinutes(startTime))
+  const [closest = options[0]] = options
+    .filter(({ disabled }) => !disabled)
+    .sort((first, second) => distance(first) - distance(second))
+  return closest.value
+}
+
+/** Keeps the chosen times when they are open on that date, otherwise falls back to a short visit. */
+export function fitTimes(
+  date: string,
+  startTime: string,
+  endTime: string,
+  blockedTimes: TimeRange[]
+) {
+  if (!isBlocked(toRange(date, startTime, endTime), blockedTimes)) return { startTime, endTime }
+
+  const start = fitStartTime(date, startTime, blockedTimes)
+  return { startTime: start, endTime: toTime(toMinutes(start) + MIN_DURATION_MINUTES) }
+}
+
+export function getFirstAvailableDate(
+  today: Date,
+  availableDays: number[],
+  blockedTimes: TimeRange[],
+  hours?: number
+) {
+  const tomorrow = addDays(startOfDay(today), 1)
   const candidates = Array.from({ length: DAYS_TO_SEARCH }, (_, offset) =>
     addDays(tomorrow, offset)
   )
-  return candidates.find((date) => availableDays.includes(date.getDay())) ?? tomorrow
+  return (
+    candidates.find(
+      (date) => availableDays.includes(date.getDay()) && !isDayBlocked(date, blockedTimes, hours)
+    ) ?? tomorrow
+  )
 }

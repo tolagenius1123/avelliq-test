@@ -5,6 +5,11 @@ export function toIsoDate(date: Date) {
   return `${year}-${month}-${day}`
 }
 
+export interface TimeRange {
+  start: Date
+  end: Date
+}
+
 const LOCALE = "en-US"
 export const DAYS_PER_WEEK = 7
 const HOUR_MS = 3_600_000
@@ -77,11 +82,12 @@ export function startOfHour(date: Date) {
   return result
 }
 
-export function addHours(date: Date, hours: number) {
-  const result = new Date(date)
-  result.setHours(result.getHours() + hours)
-  return result
-}
+/** Bookings run in half hours, so `hours` may be a fraction. */
+export const addHours = (date: Date, hours: number) => new Date(date.getTime() + hours * HOUR_MS)
+
+/** Back-to-back ranges do not overlap. */
+export const rangesOverlap = (first: TimeRange, second: TimeRange) =>
+  first.start < second.end && first.end > second.start
 
 export const getHoursBetween = (start: Date, end: Date) =>
   (end.getTime() - start.getTime()) / HOUR_MS

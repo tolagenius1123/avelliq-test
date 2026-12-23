@@ -1,7 +1,9 @@
 "use client"
 
 import { Calendar } from "@/components/ui/calendar"
-import { addDays, formatWeekdayInitial, toIsoDate } from "@/lib/date"
+import { addDays, formatWeekdayInitial, toIsoDate, type TimeRange } from "@/lib/date"
+
+import { isDayBlocked } from "../lib/schedule"
 
 const MONDAY = 1
 const MONTHS_AHEAD = 6
@@ -22,10 +24,20 @@ interface ScheduleCalendarProps {
   value: Date
   today: Date
   availableDays: number[]
+  blockedTimes: TimeRange[]
+  /** The booking's length when it is fixed; a day needs one opening that long. */
+  hours?: number
   onChange: (isoDate: string) => void
 }
 
-export function ScheduleCalendar({ value, today, availableDays, onChange }: ScheduleCalendarProps) {
+export function ScheduleCalendar({
+  value,
+  today,
+  availableDays,
+  blockedTimes,
+  hours,
+  onChange,
+}: ScheduleCalendarProps) {
   const unavailableDays = [0, 1, 2, 3, 4, 5, 6].filter((day) => !availableDays.includes(day))
 
   return (
@@ -38,7 +50,11 @@ export function ScheduleCalendar({ value, today, availableDays, onChange }: Sche
       startMonth={today}
       endMonth={new Date(today.getFullYear(), today.getMonth() + MONTHS_AHEAD)}
       weekStartsOn={MONDAY}
-      disabled={[{ before: addDays(today, 1) }, { dayOfWeek: unavailableDays }]}
+      disabled={[
+        { before: addDays(today, 1) },
+        { dayOfWeek: unavailableDays },
+        (date) => isDayBlocked(date, blockedTimes, hours),
+      ]}
       formatters={{ formatWeekdayName: formatWeekdayInitial }}
       classNames={CALENDAR_CLASS_NAMES}
       className="w-full bg-transparent p-0 [--cell-size:--spacing(9)]"

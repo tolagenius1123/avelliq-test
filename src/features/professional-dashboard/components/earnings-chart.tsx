@@ -12,7 +12,8 @@ import {
 import { DashboardCard } from "@/features/dashboard/components/dashboard-card"
 import { formatCompactCurrency, formatCurrency } from "@/lib/currency"
 
-import { CHART_RANGES, MONTHLY_EARNINGS, type ChartRange } from "../data/mock-dashboard"
+import { CHART_RANGES, toChartSeries, type ChartRange } from "../lib/earnings"
+import type { MonthlyEarningsTotals } from "../types"
 import { CardHeading } from "./card-heading"
 import { OptionSelect } from "./option-select"
 
@@ -20,9 +21,14 @@ const CHART_CONFIG = {
   amount: { label: "Earnings", color: "var(--primary)" },
 } satisfies ChartConfig
 
-export function EarningsChart() {
+interface EarningsChartProps {
+  months: MonthlyEarningsTotals[]
+  now: Date
+}
+
+export function EarningsChart({ months, now }: EarningsChartProps) {
   const [range, setRange] = useState<ChartRange>("this-year")
-  const data = MONTHLY_EARNINGS[range]
+  const data = toChartSeries(months, range, now)
   const total = data.reduce((sum, { amount }) => sum + (amount ?? 0), 0)
 
   return (

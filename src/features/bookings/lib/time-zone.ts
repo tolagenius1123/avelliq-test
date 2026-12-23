@@ -1,6 +1,3 @@
-/** Fixed label for the professional dashboard's sample data. */
-export const TIME_ZONE = { label: "Eastern Time", abbreviation: "ET" }
-
 const zoneName = (style: "longGeneric" | "shortGeneric", date: Date) =>
   new Intl.DateTimeFormat("en-US", { timeZoneName: style })
     .formatToParts(date)

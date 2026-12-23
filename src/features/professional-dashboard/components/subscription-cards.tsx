@@ -1,17 +1,18 @@
-import { BadgeCheck, CreditCard } from "lucide-react"
+import { BadgeCheck, Download } from "lucide-react"
 import Link from "next/link"
 
 import { CheckListItem } from "@/components/shared/check-list-item"
-import { Button, buttonVariants } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { DashboardCard } from "@/features/dashboard/components/dashboard-card"
-import { notifyComingSoon } from "@/lib/coming-soon"
 import { formatCurrency } from "@/lib/currency"
 import { formatMonthDayYear, formatTime } from "@/lib/date"
 import { cn } from "@/lib/utils"
 
-import { getMembershipPlan } from "../data/mock-membership"
-import type { MembershipPayment, PaymentCard, Subscription } from "../types"
+import { getMembershipPlan } from "../data/membership-plans"
+import { describeCard, describeSubscription } from "../lib/membership"
+import type { Membership, MembershipPayment } from "../types"
+import { BillingPageButton } from "./billing-page-button"
 import { CardHeading } from "./card-heading"
 
 function DetailList({ rows }: { rows: { label: string; value: string }[] }) {
@@ -27,18 +28,16 @@ function DetailList({ rows }: { rows: { label: string; value: string }[] }) {
   )
 }
 
-const describeCard = ({ brand, last4 }: PaymentCard) => `${brand} ending ${last4}`
-
 interface SubscriptionDetailsCardProps {
-  subscription: Subscription
+  membership: Membership
   plansAnchorId: string
 }
 
 export function SubscriptionDetailsCard({
-  subscription,
+  membership: { plan, subscription },
   plansAnchorId,
 }: SubscriptionDetailsCardProps) {
-  const { planId, status, billingFrequency, nextBillingDate, paymentMethod } = subscription
+  const details = subscription && describeSubscription(subscription)
 
   return (
     <DashboardCard className="gap-4 rounded-[16px]">
@@ -46,20 +45,15 @@ export function SubscriptionDetailsCard({
       <div className="flex flex-col gap-5 px-(--card-spacing)">
         <DetailList
           rows={[
-            {
-              label: "Current plan",
-              value: getMembershipPlan(planId).shortName,
-            },
-            {
-              label: "Subscription status",
-              value: status === "active" ? "Active" : "Cancelled",
-            },
-            { label: "Billing frequency", value: billingFrequency },
-            {
-              label: "Next billing date",
-              value: formatMonthDayYear(nextBillingDate),
-            },
-            { label: "Payment method", value: describeCard(paymentMethod) },
+            { label: "Current plan", value: getMembershipPlan(plan).shortName },
+            ...(subscription && details
+              ? [
+                  { label: "Subscription status", value: details.statusLabel },
+                  { label: "Billing frequency", value: "Monthly" },
+                  { label: details.dateLabel, value: details.date },
+                  { label: "Payment method", value: describeCard(subscription.paymentMethod) },
+                ]
+              : []),
           ]}
         />
         <div className="flex flex-col gap-2.5">
@@ -69,13 +63,11 @@ export function SubscriptionDetailsCard({
           >
             Change plan
           </Link>
-          <Button
-            variant="outline-primary"
-            onClick={notifyComingSoon}
-            className="h-11 rounded-full text-base font-normal"
-          >
-            Update payment method
-          </Button>
+          {subscription && (
+            <BillingPageButton className="h-11 rounded-full text-base font-normal">
+              {subscription.status === "ending" ? "Keep membership" : "Update payment method"}
+            </BillingPageButton>
+          )}
         </div>
       </div>
     </DashboardCard>
@@ -84,10 +76,9 @@ export function SubscriptionDetailsCard({
 
 interface ReceiptCardProps {
   payment: MembershipPayment
-  paymentMethod: PaymentCard
 }
 
-export function ReceiptCard({ payment, paymentMethod }: ReceiptCardProps) {
+export function ReceiptCard({ payment }: ReceiptCardProps) {
   const plan = getMembershipPlan(payment.planId)
 
   return (
@@ -134,13 +125,18 @@ export function ReceiptCard({ payment, paymentMethod }: ReceiptCardProps) {
         ]}
       />
 
-      <div className="mt-3 flex flex-col gap-2 rounded-[8px] bg-background p-3 text-sm">
-        <p className="font-medium text-ink-strong">Payment method</p>
-        <p className="flex items-center gap-2 text-muted-foreground">
-          <CreditCard aria-hidden="true" strokeWidth={1.5} className="size-4.5 text-primary" />
-          {describeCard(paymentMethod)} · Expires {paymentMethod.expiry}
-        </p>
-      </div>
+      {payment.receiptUrl && (
+        <a
+          href={payment.receiptUrl}
+          className={cn(
+            buttonVariants({ variant: "outline-primary" }),
+            "mt-3 h-11 rounded-full text-base font-normal"
+          )}
+        >
+          <Download aria-hidden="true" strokeWidth={1.5} className="size-4.5" />
+          Download receipt
+        </a>
+      )}
     </DashboardCard>
   )
 }

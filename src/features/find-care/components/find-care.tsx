@@ -5,12 +5,13 @@ import { useRef, useState } from "react"
 
 import { UnderlineTabs } from "@/components/shared/underline-tabs"
 import { Tabs, TabsContent } from "@/components/ui/tabs"
-import { ROUTES } from "@/config/site"
 import { Button } from "@/components/ui/button"
 import { PostCareRequestDialog } from "@/features/care-request/components/post-care-request-dialog"
 import { DashboardPageHeader } from "@/features/dashboard/components/dashboard-page-header"
 import { ProfileSheet } from "@/features/professionals/components/profile-sheet"
 import { CARE_CATEGORIES, getCategoryLabel } from "@/features/professionals/data/categories"
+import { PROFILE_QUERY_PARAM } from "@/features/professionals/lib/routes"
+import { useLinkedId } from "@/hooks/use-linked-id"
 
 import { findCareKeys } from "../hooks/find-care-keys"
 import { useCareSearch } from "../hooks/use-care-search"
@@ -25,15 +26,16 @@ import { ResultsToolbar } from "./results-toolbar"
 
 const CATEGORY_TABS = CARE_CATEGORIES.map(({ slug, label }) => ({ value: slug, label }))
 
-interface FindCareProps {
-  initialProfessionalId?: string
-}
-
-export function FindCare({ initialProfessionalId }: FindCareProps) {
+export function FindCare() {
   const queryClient = useQueryClient()
-  const [profileId, setProfileId] = useState(initialProfessionalId)
-  const [isProfileOpen, setIsProfileOpen] = useState(initialProfessionalId !== undefined)
-  const [isDeepLinkPending, setIsDeepLinkPending] = useState(initialProfessionalId !== undefined)
+  const [profileId, setProfileId] = useState<string>()
+  const [isProfileOpen, setIsProfileOpen] = useState(false)
+  const [isDeepLinkPending, setIsDeepLinkPending] = useState(false)
+  const clearLinkedProfile = useLinkedId(PROFILE_QUERY_PARAM, (id) => {
+    setProfileId(id)
+    setIsProfileOpen(true)
+    setIsDeepLinkPending(true)
+  })
   const { data: profile } = useProfessionalListing(profileId)
   const search = useCareSearch()
   const { category, criteria, filters, results } = search
@@ -64,7 +66,7 @@ export function FindCare({ initialProfessionalId }: FindCareProps) {
 
   const handleProfileOpenChange = (open: boolean) => {
     setIsProfileOpen(open)
-    if (!open && initialProfessionalId) window.history.replaceState(null, "", ROUTES.findCare)
+    if (!open) clearLinkedProfile()
   }
 
   const goToPage = (nextPage: number) => {

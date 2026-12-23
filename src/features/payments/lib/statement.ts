@@ -1,4 +1,5 @@
 import { toIsoDate } from "@/lib/date"
+import { saveFile } from "@/lib/save-file"
 
 import type { Payment } from "../types"
 
@@ -31,10 +32,6 @@ export function toStatementCsv(payments: Payment[]) {
 }
 
 export function downloadStatement(payments: Payment[], now: Date) {
-  const url = URL.createObjectURL(new Blob([toStatementCsv(payments)], { type: "text/csv" }))
-  const link = document.createElement("a")
-  link.href = url
-  link.download = `avelliq-statement-${toIsoDate(now)}.csv`
-  link.click()
-  URL.revokeObjectURL(url)
+  const csv = new Blob([toStatementCsv(payments)], { type: "text/csv" })
+  saveFile(csv, `avelliq-statement-${toIsoDate(now)}.csv`)
 }

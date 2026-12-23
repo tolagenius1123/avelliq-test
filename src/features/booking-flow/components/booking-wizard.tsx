@@ -11,6 +11,7 @@ import { DashboardPageHeader } from "@/features/dashboard/components/dashboard-p
 import { profileHref } from "@/features/professionals/lib/routes"
 import type { Professional } from "@/features/professionals/types"
 import { formatCurrency } from "@/lib/currency"
+import type { TimeRange } from "@/lib/date"
 import { cn } from "@/lib/utils"
 
 import { BOOKING_STEPS, CONFIRMED_CONTENT } from "../data/steps"
@@ -40,14 +41,16 @@ const FIELD_CLASS = cn(
 interface BookingWizardProps {
   professional: Professional
   today: Date
+  blockedTimes: TimeRange[]
   /** Fills in the care details; undefined when it could not be loaded. */
   contact: ClientProfile | undefined
 }
 
-export function BookingWizard({ professional, today, contact }: BookingWizardProps) {
+export function BookingWizard({ professional, today, blockedTimes, contact }: BookingWizardProps) {
   const { formik, step, stepIndex, booking, paymentLabel, goToStep, goBack } = useBookingFlow(
     professional,
     today,
+    blockedTimes,
     contact
   )
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -90,7 +93,9 @@ export function BookingWizard({ professional, today, contact }: BookingWizardPro
   }
 
   const stepFields: Record<BookingStep, ReactNode> = {
-    schedule: <ScheduleStep professional={professional} today={today} />,
+    schedule: (
+      <ScheduleStep professional={professional} today={today} blockedTimes={blockedTimes} />
+    ),
     care: <CareStep professional={professional} />,
     payment: <PaymentStep professional={professional} />,
     review: (

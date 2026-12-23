@@ -1,8 +1,8 @@
 import type { Metadata } from "next"
+import { Suspense } from "react"
 
 import { DashboardPage } from "@/features/dashboard/components/dashboard-page"
 import { ProfessionalCalendar } from "@/features/professional-dashboard/components/professional-calendar"
-import { JOB_QUERY_PARAM } from "@/features/professional-dashboard/lib/routes"
 
 export const metadata: Metadata = {
   title: "Calendar",
@@ -10,14 +10,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-export default async function ProfessionalCalendarPage({
-  searchParams,
-}: PageProps<"/professional/calendar">) {
-  const jobId = (await searchParams)[JOB_QUERY_PARAM]
-
+export default function ProfessionalCalendarPage() {
   return (
     <DashboardPage>
-      <ProfessionalCalendar initialJobId={typeof jobId === "string" ? jobId : undefined} />
+      <Suspense>
+        <ProfessionalCalendar />
+      </Suspense>
     </DashboardPage>
   )
 }

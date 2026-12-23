@@ -2,7 +2,13 @@
 
 import type { Ref } from "react"
 
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { cn } from "@/lib/utils"
 
 import { FIELD_CONTROL_CLASS } from "./field-control"
@@ -10,6 +16,7 @@ import { FIELD_CONTROL_CLASS } from "./field-control"
 export interface SelectOption {
   value: string
   label: string
+  disabled?: boolean
 }
 
 export interface SelectInputProps {
@@ -61,7 +68,12 @@ export function SelectInput({
       </SelectTrigger>
       <SelectContent alignItemWithTrigger={false}>
         {options.map((option) => (
-          <SelectItem key={option.value} value={option.value} className="py-2">
+          <SelectItem
+            key={option.value}
+            value={option.value}
+            disabled={option.disabled}
+            className="py-2"
+          >
             {option.label}
           </SelectItem>
         ))}

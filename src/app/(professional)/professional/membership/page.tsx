@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { Suspense } from "react"
 
 import { DashboardPage } from "@/features/dashboard/components/dashboard-page"
 import { ProfessionalMembership } from "@/features/professional-dashboard/components/professional-membership"
@@ -12,7 +13,9 @@ export const metadata: Metadata = {
 export default function ProfessionalMembershipPage() {
   return (
     <DashboardPage>
-      <ProfessionalMembership />
+      <Suspense>
+        <ProfessionalMembership />
+      </Suspense>
     </DashboardPage>
   )
 }

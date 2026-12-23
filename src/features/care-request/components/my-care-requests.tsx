@@ -7,8 +7,10 @@ import { EmptyState } from "@/components/shared/empty-state"
 import { ListSkeleton } from "@/components/shared/list-skeleton"
 import { Button } from "@/components/ui/button"
 import { DashboardPageHeader } from "@/features/dashboard/components/dashboard-page-header"
+import { useLinkedId } from "@/hooks/use-linked-id"
 
 import { useCareRequests } from "../hooks/use-care-requests"
+import { CARE_REQUEST_QUERY_PARAM } from "../lib/routes"
 import { ClientCareRequestRow } from "./client-care-request-row"
 import { ClientCareRequestSheet } from "./client-care-request-sheet"
 import { PostCareRequestDialog } from "./post-care-request-dialog"
@@ -21,6 +23,12 @@ export function MyCareRequests() {
   const openDetails = (id: string) => {
     setSelectedId(id)
     setIsSheetOpen(true)
+  }
+  const clearLinkedRequest = useLinkedId(CARE_REQUEST_QUERY_PARAM, openDetails)
+
+  const handleSheetOpenChange = (open: boolean) => {
+    setIsSheetOpen(open)
+    if (!open) clearLinkedRequest()
   }
 
   return (
@@ -64,7 +72,11 @@ export function MyCareRequests() {
           ))}
         </ul>
       )}
-      <ClientCareRequestSheet id={selectedId} open={isSheetOpen} onOpenChange={setIsSheetOpen} />
+      <ClientCareRequestSheet
+        id={selectedId}
+        open={isSheetOpen}
+        onOpenChange={handleSheetOpenChange}
+      />
     </>
   )
 }

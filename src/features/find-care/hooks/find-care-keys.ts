@@ -7,5 +7,6 @@ export const findCareKeys = {
   search: (params: ProfessionalSearchParams) => ["professionals", "search", params] as const,
   listings: ["professionals", "listing"] as const,
   listing: (id: string) => ["professionals", "listing", id] as const,
+  unavailableTimes: (id: string) => ["professionals", "unavailable-times", id] as const,
   areas: (category: CareCategorySlug) => ["professionals", "areas", category] as const,
 }

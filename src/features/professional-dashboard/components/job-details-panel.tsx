@@ -2,7 +2,7 @@ import { Calendar, Clock, MapPin, type LucideIcon } from "lucide-react"
 
 import { Separator } from "@/components/ui/separator"
 import { BookingStatusBadge } from "@/features/bookings/components/booking-status-badge"
-import { TIME_ZONE } from "@/features/bookings/lib/time-zone"
+import { getLocalTimeZone } from "@/features/bookings/lib/time-zone"
 import { formatHours, formatTimeRange, formatWeekdayDate } from "@/lib/date"
 import { cn } from "@/lib/utils"
 
@@ -44,7 +44,7 @@ export function JobDetailsPanel({ job, className }: { job?: Job; className?: str
           <ul className="flex flex-col gap-3 text-sm leading-[1.4] text-ink-body">
             <DetailLine icon={Calendar}>{formatWeekdayDate(job.start)}</DetailLine>
             <DetailLine icon={Clock}>
-              {`${formatTimeRange(job.start, job.end)} · ${TIME_ZONE.abbreviation} · ${formatHours(job.hours)}`}
+              {`${formatTimeRange(job.start, job.end)} · ${getLocalTimeZone(job.start).abbreviation} · ${formatHours(job.hours)}`}
             </DetailLine>
             <DetailLine icon={MapPin}>{`${job.address} · ${job.city}`}</DetailLine>
           </ul>

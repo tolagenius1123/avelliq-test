@@ -1,10 +1,9 @@
 "use client"
 
-import { CalendarDays, CircleCheck, Download, FileText, Headset, X } from "lucide-react"
+import { CalendarDays, CircleCheck, FileText, Headset, X } from "lucide-react"
 import Link from "next/link"
 import type { ReactNode } from "react"
 
-import { ComingSoonButton } from "@/components/shared/coming-soon-button"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import {
@@ -16,6 +15,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet"
 import { ROUTES } from "@/config/site"
+import { DownloadReceiptButton } from "@/features/bookings/components/download-receipt-button"
 import { ProfessionalPortrait } from "@/features/professionals/components/professional-portrait"
 import { formatCurrency } from "@/lib/currency"
 import { formatDateTime } from "@/lib/date"
@@ -110,19 +110,12 @@ function ReceiptBody({ payment }: { payment: Payment }) {
       <Separator className="bg-stroke/60" />
 
       <ReceiptSection title="Receipt">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="flex items-center gap-3 text-muted-foreground">
             <FileText aria-hidden="true" strokeWidth={1.5} className="size-6 text-ink-strong" />
-            Get a copy of your payment receipt
+            Save a PDF copy
           </p>
-          <ComingSoonButton
-            variant="ghost"
-            size="icon-lg"
-            aria-label="Download receipt"
-            className="text-ink-strong"
-          >
-            <Download aria-hidden="true" strokeWidth={1.5} className="size-6" />
-          </ComingSoonButton>
+          <DownloadReceiptButton bookingId={id} variant="outline-primary" size="pill-sm" />
         </div>
       </ReceiptSection>
       <Separator className="bg-stroke/60" />

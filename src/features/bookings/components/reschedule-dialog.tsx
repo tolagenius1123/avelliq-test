@@ -20,11 +20,14 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { ScheduleCalendar } from "@/features/booking-flow/components/schedule-calendar"
 import {
+  fitStartTime,
   getFirstAvailableDate,
-  getStartTimeOptions,
+  getOpenStartTimes,
+  isDayBlocked,
   toTimeValue,
 } from "@/features/booking-flow/lib/schedule"
 import { useProfessionalListing } from "@/features/find-care/hooks/use-professional-listing"
+import { useUnavailableTimes } from "@/features/find-care/hooks/use-unavailable-times"
 import {
   addHours,
   formatDateTime,
@@ -32,7 +35,9 @@ import {
   formatTimeRange,
   formatWeekdayMonthDay,
   parseLocalDateTime,
+  startOfDay,
   toIsoDate,
+  type TimeRange,
 } from "@/lib/date"
 import { rescheduleValidationSchema, type RescheduleFormValues } from "@/schemas/validation-schemas"
 
@@ -47,27 +52,38 @@ interface RescheduleProps {
 
 interface RescheduleFormProps extends RescheduleProps {
   availableDays: number[]
+  blockedTimes: TimeRange[]
+  onRejected: () => void
   onDone: () => void
 }
 
-function getInitialValues({ start, price }: Booking, availableDays: number[], now: Date) {
-  const options = getStartTimeOptions(price.hours)
-  const startTime = toTimeValue(start)
-
-  return {
-    date: toIsoDate(
-      availableDays.includes(start.getDay()) ? start : getFirstAvailableDate(now, availableDays)
-    ),
-    startTime: options.some(({ value }) => value === startTime) ? startTime : options[0].value,
-  }
+function getInitialValues(
+  { start, price: { hours } }: Booking,
+  availableDays: number[],
+  blockedTimes: TimeRange[],
+  now: Date
+) {
+  const canKeepDay =
+    availableDays.includes(start.getDay()) && !isDayBlocked(startOfDay(start), blockedTimes, hours)
+  const date = toIsoDate(
+    canKeepDay ? start : getFirstAvailableDate(now, availableDays, blockedTimes, hours)
+  )
+  return { date, startTime: fitStartTime(date, toTimeValue(start), blockedTimes, hours) }
 }
 
-function RescheduleForm({ booking, now, availableDays, onDone }: RescheduleFormProps) {
+function RescheduleForm({
+  booking,
+  now,
+  availableDays,
+  blockedTimes,
+  onRejected,
+  onDone,
+}: RescheduleFormProps) {
   const { mutateAsync } = useRescheduleBooking()
   const { hours } = booking.price
 
   const formik = useFormik<RescheduleFormValues>({
-    initialValues: getInitialValues(booking, availableDays, now),
+    initialValues: getInitialValues(booking, availableDays, blockedTimes, now),
     validationSchema: rescheduleValidationSchema,
     onSubmit: async ({ date, startTime }) => {
       try {
@@ -75,10 +91,11 @@ function RescheduleForm({ booking, now, availableDays, onDone }: RescheduleFormP
         onDone()
       } catch {
         // The mutation already explained the problem; the dialog stays open to pick another time.
+        onRejected()
       }
     },
   })
-  const { values, isSubmitting, setFieldValue } = formik
+  const { values, isSubmitting, setValues } = formik
   const start = parseLocalDateTime(values.date, values.startTime)
   const isUnchanged = start.getTime() === booking.start.getTime()
 
@@ -89,13 +106,20 @@ function RescheduleForm({ booking, now, availableDays, onDone }: RescheduleFormP
           value={start}
           today={now}
           availableDays={availableDays}
-          onChange={(date) => setFieldValue("date", date)}
+          blockedTimes={blockedTimes}
+          hours={hours}
+          onChange={(date) =>
+            setValues({
+              date,
+              startTime: fitStartTime(date, values.startTime, blockedTimes, hours),
+            })
+          }
         />
         <div className="flex flex-col gap-4">
           <FormikSelectField
             name="startTime"
             label="Start time"
-            options={getStartTimeOptions(hours)}
+            options={getOpenStartTimes(values.date, blockedTimes, hours)}
           />
           <p className="text-sm leading-[1.3] text-muted-foreground">
             {getLocalTimeZone(start).label}
@@ -135,6 +159,11 @@ function RescheduleForm({ booking, now, availableDays, onDone }: RescheduleFormP
 
 function RescheduleContent({ booking, now, onDone }: RescheduleProps & { onDone: () => void }) {
   const { data: professional, isError } = useProfessionalListing(booking.professional.id)
+  const {
+    data: blockedTimes = [],
+    isPending: isBlockedPending,
+    refetch: refreshBlockedTimes,
+  } = useUnavailableTimes(booking.professional.id)
 
   if (now > booking.reschedulableUntil) {
     return (
@@ -152,13 +181,15 @@ function RescheduleContent({ booking, now, onDone }: RescheduleProps & { onDone:
       </p>
     )
   }
-  if (!professional) return <Skeleton className="h-100 rounded-[12px]" />
+  if (!professional || isBlockedPending) return <Skeleton className="h-100 rounded-[12px]" />
 
   return (
     <RescheduleForm
       booking={booking}
       now={now}
       availableDays={professional.availableDays}
+      blockedTimes={blockedTimes}
+      onRejected={refreshBlockedTimes}
       onDone={onDone}
     />
   )

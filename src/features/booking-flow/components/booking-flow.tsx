@@ -10,6 +10,7 @@ import { SERVICE_FEE } from "@/features/bookings/lib/pricing"
 import { useClientProfile } from "@/features/client-profile/hooks/use-client-profile"
 import { DashboardPageHeader } from "@/features/dashboard/components/dashboard-page-header"
 import { useProfessionalListing } from "@/features/find-care/hooks/use-professional-listing"
+import { useUnavailableTimes } from "@/features/find-care/hooks/use-unavailable-times"
 import { useNow } from "@/hooks/use-now"
 
 import { createElementsOptions, stripePromise } from "../lib/stripe"
@@ -20,12 +21,20 @@ const ELEMENTS_OPTIONS = createElementsOptions(SERVICE_FEE)
 export function BookingFlow({ professionalId }: { professionalId: string }) {
   const now = useNow()
   const { data: professional, isError, isLoading } = useProfessionalListing(professionalId)
+  const { data: blockedTimes = [], isPending: isBlockedPending } = useUnavailableTimes(
+    professional?.id
+  )
   const { data: contact, isPending: isContactPending } = useClientProfile()
 
-  if (professional && now && !isContactPending) {
+  if (professional && now && !isContactPending && !isBlockedPending) {
     return (
       <Elements stripe={stripePromise} options={ELEMENTS_OPTIONS}>
-        <BookingWizard professional={professional} today={now} contact={contact} />
+        <BookingWizard
+          professional={professional}
+          today={now}
+          blockedTimes={blockedTimes}
+          contact={contact}
+        />
       </Elements>
     )
   }

@@ -83,6 +83,7 @@ export function ProfessionalCareRequests() {
       <CareRequestDetailsSheet
         request={selected}
         canApply={data?.canApply ?? false}
+        applicationsLeft={data?.applicationsLeft ?? null}
         open={isSheetOpen}
         onOpenChange={setIsSheetOpen}
       />

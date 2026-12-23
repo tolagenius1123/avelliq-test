@@ -18,6 +18,7 @@ import {
 } from "../lib/format"
 import { bookingHref } from "../lib/routes"
 import type { Professional } from "../types"
+import { FeaturedBadge } from "./featured-badge"
 import { ProfessionalPortrait } from "./professional-portrait"
 import { ProfileGallery } from "./profile-gallery"
 import { ProfileHighlights } from "./profile-highlights"
@@ -45,6 +46,7 @@ export function ProfileDetails({ professional, actions }: ProfileDetailsProps) {
     rating,
     reviewCount,
     isVerified,
+    isFeatured,
     profile,
   } = professional
 
@@ -88,6 +90,7 @@ export function ProfileDetails({ professional, actions }: ProfileDetailsProps) {
                 {isVerified && (
                   <Image src={checkCircleIcon} alt="Verified" width={16} height={16} />
                 )}
+                {isFeatured && <FeaturedBadge />}
               </h2>
               {profile && (
                 <div className="flex flex-col gap-1.5 font-inter text-sm leading-[1.2] text-ink">

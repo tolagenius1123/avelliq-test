@@ -8,13 +8,16 @@ import { SelectInput } from "@/components/form/select-input"
 import { getLocalTimeZone } from "@/features/bookings/lib/time-zone"
 import type { Professional } from "@/features/professionals/types"
 import { formatCompactCurrency } from "@/lib/currency"
-import { formatHours, formatTimeRange, formatWeekdayMonthDay } from "@/lib/date"
+import { formatHours, formatTimeRange, formatWeekdayMonthDay, type TimeRange } from "@/lib/date"
 import type { BookingFormValues } from "@/schemas/validation-schemas"
 
 import {
-  getEndTimeOptions,
+  fitTimes,
+  getOpenEndTimes,
+  getOpenStartTimes,
+  isBlocked,
   shiftEndTime,
-  START_TIME_OPTIONS,
+  TIME_BLOCKED_MESSAGE,
 } from "../lib/schedule"
 import { summarizeBooking } from "../lib/summary"
 import { BookingPanel } from "./booking-panel"
@@ -23,16 +26,24 @@ import { ScheduleCalendar } from "./schedule-calendar"
 interface ScheduleStepProps {
   professional: Professional
   today: Date
+  blockedTimes: TimeRange[]
 }
 
-export function ScheduleStep({ professional, today }: ScheduleStepProps) {
-  const { values, setFieldValue, setValues } = useFormikContext<BookingFormValues>()
+export function ScheduleStep({ professional, today, blockedTimes }: ScheduleStepProps) {
+  const { values, setValues } = useFormikContext<BookingFormValues>()
   const { start, end, price } = summarizeBooking(values, professional)
+
+  const changeDate = (date: string) =>
+    setValues({
+      ...values,
+      date,
+      ...fitTimes(date, values.startTime, values.endTime, blockedTimes),
+    })
 
   const changeStartTime = (startTime: string | null) => {
     if (!startTime) return
     const endTime = shiftEndTime(values.startTime, values.endTime, startTime)
-    setValues({ ...values, startTime, endTime })
+    setValues({ ...values, ...fitTimes(values.date, startTime, endTime, blockedTimes) })
   }
 
   return (
@@ -45,24 +56,31 @@ export function ScheduleStep({ professional, today }: ScheduleStepProps) {
           value={start}
           today={today}
           availableDays={professional.availableDays}
-          onChange={(date) => setFieldValue("date", date)}
+          blockedTimes={blockedTimes}
+          onChange={changeDate}
         />
         <div className="flex flex-col gap-4">
-          <FieldShell name="startTime" label="Start time">
-            {({ id }) => (
+          <FieldShell
+            name="startTime"
+            label="Start time"
+            error={isBlocked({ start, end }, blockedTimes) ? TIME_BLOCKED_MESSAGE : undefined}
+          >
+            {({ id, invalid, describedBy }) => (
               <SelectInput
                 id={id}
                 name="startTime"
-                options={START_TIME_OPTIONS}
+                options={getOpenStartTimes(values.date, blockedTimes)}
                 value={values.startTime}
                 onValueChange={changeStartTime}
+                aria-invalid={invalid}
+                aria-describedby={describedBy}
               />
             )}
           </FieldShell>
           <FormikSelectField
             name="endTime"
             label="End time"
-            options={getEndTimeOptions(values.startTime)}
+            options={getOpenEndTimes(values.date, values.startTime, blockedTimes)}
           />
           <p className="text-sm leading-[1.3] text-muted-foreground">{getLocalTimeZone().label}</p>
           <div className="flex flex-col gap-2 rounded-[12px] bg-background p-4">

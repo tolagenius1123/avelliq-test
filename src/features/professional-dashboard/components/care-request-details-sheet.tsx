@@ -71,31 +71,60 @@ function ApplyForm({
   )
 }
 
+function BlockedAction({ message, href, label }: { message: string; href: string; label: string }) {
+  return (
+    <div className="flex flex-col gap-3 text-sm text-muted-foreground">
+      <p>{message}</p>
+      <Link href={href} className={cn(buttonVariants(), PILL_ACTION_CLASS)}>
+        {label}
+      </Link>
+    </div>
+  )
+}
+
 function RequestActions({
   request,
   canApply,
+  applicationsLeft,
   onDone,
 }: {
   request: ProfessionalCareRequest
   canApply: boolean
+  applicationsLeft: number | null
   onDone: () => void
 }) {
   const withdraw = useWithdrawApplication()
   const isOpen = request.status === "open"
 
-  if (!canApply && isOpen && !request.application) {
-    return (
-      <div className="flex flex-col gap-3 text-sm text-muted-foreground">
-        <p>Finish your profile so clients can see who&apos;s applying.</p>
-        <Link href={ROUTES.professionalProfile} className={cn(buttonVariants(), PILL_ACTION_CLASS)}>
-          Complete your profile
-        </Link>
-      </div>
-    )
+  if (isOpen && !request.application) {
+    if (!canApply) {
+      return (
+        <BlockedAction
+          message="Finish your profile so clients can see who's applying."
+          href={ROUTES.professionalProfile}
+          label="Complete your profile"
+        />
+      )
+    }
+    if (applicationsLeft === 0) {
+      return (
+        <BlockedAction
+          message="You've used your free applications this month. Upgrade to keep applying, or wait until next month."
+          href={ROUTES.professionalMembership}
+          label="See membership plans"
+        />
+      )
+    }
   }
 
   return (
     <div className="flex flex-col gap-3">
+      {isOpen && !request.application && applicationsLeft !== null && (
+        <p className="text-sm text-muted-foreground">
+          {applicationsLeft} free {applicationsLeft === 1 ? "application" : "applications"} left
+          this month
+        </p>
+      )}
       {isOpen && <ApplyForm request={request} onApplied={onDone} />}
       {request.application && (
         <Button
@@ -115,6 +144,7 @@ function RequestActions({
 interface CareRequestDetailsSheetProps {
   request?: ProfessionalCareRequest
   canApply: boolean
+  applicationsLeft: number | null
   open: boolean
   onOpenChange: (open: boolean) => void
 }
@@ -122,6 +152,7 @@ interface CareRequestDetailsSheetProps {
 export function CareRequestDetailsSheet({
   request,
   canApply,
+  applicationsLeft,
   open,
   onOpenChange,
 }: CareRequestDetailsSheetProps) {
@@ -135,7 +166,12 @@ export function CareRequestDetailsSheet({
       footer={
         request &&
         (request.status === "open" || request.application) && (
-          <RequestActions request={request} canApply={canApply} onDone={close} />
+          <RequestActions
+            request={request}
+            canApply={canApply}
+            applicationsLeft={applicationsLeft}
+            onDone={close}
+          />
         )
       }
     >

@@ -19,12 +19,14 @@ import { CardHeading } from "./card-heading"
 
 const STATUS_CLASS: Record<TransactionStatus, string> = {
   completed: "bg-mint text-primary",
-  pending: "bg-warning/12 text-warning",
+  upcoming: "bg-warning/12 text-warning",
+  cancelled: "bg-support/10 text-support",
 }
 
 const STATUS_LABEL: Record<TransactionStatus, string> = {
   completed: "Completed",
-  pending: "Pending",
+  upcoming: "Upcoming",
+  cancelled: "Late cancellation",
 }
 
 function TransactionStatusBadge({ status }: { status: TransactionStatus }) {
@@ -41,6 +43,12 @@ export function TransactionsCard({ transactions }: { transactions: Transaction[]
   return (
     <DashboardCard className="gap-4 rounded-[16px]">
       <CardHeading title="Recent Transactions" />
+
+      {transactions.length === 0 && (
+        <p className="px-(--card-spacing) text-sm leading-[1.4] text-muted-foreground">
+          When a client pays for a booking, it will show up here.
+        </p>
+      )}
 
       <ul className="flex flex-col divide-y divide-stroke/50 px-(--card-spacing) @2xl/page:hidden">
         {transactions.map(({ id, date, description, amount, status }) => (
@@ -59,7 +67,9 @@ export function TransactionsCard({ transactions }: { transactions: Transaction[]
         ))}
       </ul>
 
-      <div className="hidden px-(--card-spacing) @2xl/page:block">
+      <div
+        className={cn("hidden px-(--card-spacing)", transactions.length > 0 && "@2xl/page:block")}
+      >
         <Table>
           <TableHeader className="bg-background [&_tr]:border-0">
             <TableRow className="hover:bg-transparent">

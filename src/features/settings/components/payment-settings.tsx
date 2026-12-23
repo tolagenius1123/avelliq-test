@@ -3,15 +3,20 @@
 import { ArrowRight, CalendarClock, CircleCheck, Lock, Repeat, Wallet } from "lucide-react"
 import Link from "next/link"
 
-import { ComingSoonButton } from "@/components/shared/coming-soon-button"
 import { buttonVariants } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ROUTES } from "@/config/site"
 import { DashboardCard } from "@/features/dashboard/components/dashboard-card"
+import { BillingPageButton } from "@/features/professional-dashboard/components/billing-page-button"
+import { JobsLoadError } from "@/features/professional-dashboard/components/jobs-load-error"
 import { useMembership } from "@/features/professional-dashboard/hooks/use-membership"
-import type { Subscription } from "@/features/professional-dashboard/types"
-import { formatShortDate } from "@/lib/date"
+import {
+  describeCard,
+  describeSubscription,
+  getCardBrand,
+} from "@/features/professional-dashboard/lib/membership"
+import type { PaymentCard, Subscription } from "@/features/professional-dashboard/types"
 import { cn } from "@/lib/utils"
 
 import type { SettingsSectionCopy } from "../types"
@@ -19,14 +24,16 @@ import { SettingsPanel } from "./settings-parts"
 
 const OUTLINE_PILL_CLASS = "h-9 rounded-full px-6 text-sm font-normal"
 
-function CurrentPaymentMethod({ card }: { card: Subscription["paymentMethod"] }) {
+function CurrentPaymentMethod({ card }: { card: PaymentCard }) {
   return (
     <section className="flex flex-col gap-4 rounded-[10px] border-[0.5px] border-black/10 p-3.5">
       <h3 className="text-lg leading-6 font-medium text-black">Current payment method</h3>
       <div className="flex flex-col gap-5 @3xl/page:flex-row @3xl/page:items-center @3xl/page:justify-between">
         <div className="flex w-full max-w-56.25 items-start justify-between rounded-[12px] bg-linear-to-b from-[#647452] from-55% to-primary p-3 text-white">
           <div className="flex flex-col gap-6">
-            <p className="text-2xl font-bold tracking-wide italic">{card.brand.toUpperCase()}</p>
+            <p className="text-2xl font-bold tracking-wide italic">
+              {getCardBrand(card).toUpperCase()}
+            </p>
             <p aria-label={`Card ending in ${card.last4}`}>•••• {card.last4}</p>
           </div>
           <span className="rounded-full bg-[#65d499] px-3 py-1 text-xs text-ink">Default</span>
@@ -35,14 +42,12 @@ function CurrentPaymentMethod({ card }: { card: Subscription["paymentMethod"] })
         <div className="flex flex-col gap-5 @xl/page:flex-row @xl/page:items-center @xl/page:gap-6">
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.25">
-              <p className="text-base text-black">
-                {card.brand} ending in {card.last4}
-              </p>
+              <p className="text-base text-black">{describeCard(card)}</p>
               <p className="text-sm text-muted-foreground">Expires {card.expiry}</p>
             </div>
-            <ComingSoonButton variant="outline-primary" className={cn(OUTLINE_PILL_CLASS, "w-fit")}>
+            <BillingPageButton className={cn(OUTLINE_PILL_CLASS, "w-fit")}>
               Change card
-            </ComingSoonButton>
+            </BillingPageButton>
           </div>
           <Separator orientation="vertical" className="hidden h-25 bg-stroke @xl/page:block" />
           <div className="flex max-w-60 items-start gap-3">
@@ -64,16 +69,17 @@ function CurrentPaymentMethod({ card }: { card: Subscription["paymentMethod"] })
 
 function BillingDetails({ subscription }: { subscription: Subscription }) {
   const isActive = subscription.status === "active"
+  const { statusLabel, dateLabel, date } = describeSubscription(subscription)
   const rows = [
     {
       icon: Repeat,
       label: "Billing frequency",
-      value: subscription.billingFrequency,
+      value: "Monthly",
     },
     {
       icon: CalendarClock,
-      label: "Next billing date",
-      value: formatShortDate(subscription.nextBillingDate),
+      label: dateLabel,
+      value: date,
     },
   ]
 
@@ -114,7 +120,7 @@ function BillingDetails({ subscription }: { subscription: Subscription }) {
               aria-hidden="true"
               className={cn("size-2.5", isActive ? "fill-success text-white" : "text-error")}
             />
-            {isActive ? "Active" : "Cancelled"}
+            {statusLabel}
           </dd>
         </div>
       </dl>
@@ -133,28 +139,46 @@ function AddPaymentMethodCard() {
         <p className="max-w-57 text-xs leading-[19px] text-black">
           Add a new card, wallet or other payment method.
         </p>
-        <ComingSoonButton
-          variant="outline-primary"
-          className={cn(OUTLINE_PILL_CLASS, "h-8 text-xs")}
-        >
+        <BillingPageButton className={cn(OUTLINE_PILL_CLASS, "h-8 text-xs")}>
           + Add payment method
-        </ComingSoonButton>
+        </BillingPageButton>
       </div>
     </DashboardCard>
   )
 }
 
 export function PaymentSettings({ section }: { section: SettingsSectionCopy }) {
-  const membership = useMembership()
+  const { data: membership, isError, refetch } = useMembership()
 
+  if (isError) return <JobsLoadError subject="billing details" onRetry={() => refetch()} />
   if (!membership) return <Skeleton className="h-120 rounded-[12px] bg-white" />
 
   const { subscription } = membership
 
+  if (!subscription) {
+    return (
+      <SettingsPanel title={section.title} description={section.description}>
+        <div className="flex flex-col items-start gap-4 text-sm">
+          <p>You&apos;re on the Free plan, so there&apos;s nothing to pay.</p>
+          <Link
+            href={ROUTES.professionalMembership}
+            className={cn(buttonVariants({ variant: "outline-primary" }), OUTLINE_PILL_CLASS)}
+          >
+            See membership plans
+          </Link>
+        </div>
+      </SettingsPanel>
+    )
+  }
+
   return (
     <div className="flex flex-col gap-5">
       <SettingsPanel title={section.title} description={section.description}>
-        <CurrentPaymentMethod card={subscription.paymentMethod} />
+        {subscription.paymentMethod ? (
+          <CurrentPaymentMethod card={subscription.paymentMethod} />
+        ) : (
+          <p className="text-sm">No card is saved for your membership.</p>
+        )}
       </SettingsPanel>
       <div className="grid grid-cols-1 gap-5 @3xl/page:grid-cols-2">
         <BillingDetails subscription={subscription} />

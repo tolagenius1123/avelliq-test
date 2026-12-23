@@ -15,6 +15,7 @@ import { FormikField, type FormikFieldBaseProps } from "./formik-field"
 interface FormikDateFieldProps extends FormikFieldBaseProps {
   placeholder: string
   minDate?: Date
+  maxDate?: Date
 }
 
 /** Stores the chosen day as YYYY-MM-DD so it stays independent of the time zone. */
@@ -22,6 +23,7 @@ export function FormikDateField({
   name,
   placeholder,
   minDate,
+  maxDate,
   ...shellProps
 }: FormikDateFieldProps) {
   const [open, setOpen] = useState(false)
@@ -64,7 +66,10 @@ export function FormikDateField({
                 mode="single"
                 selected={selected}
                 defaultMonth={selected ?? minDate}
-                disabled={minDate ? { before: minDate } : undefined}
+                disabled={[
+                  ...(minDate ? [{ before: minDate }] : []),
+                  ...(maxDate ? [{ after: maxDate }] : []),
+                ]}
                 onSelect={(date) => {
                   helpers.setValue(date ? toIsoDate(date) : "")
                   setOpen(false)

@@ -68,6 +68,11 @@ export function ProfessionalResults({
 
   return (
     <>
+      {results.items.some(({ isFeatured }) => isFeatured) && (
+        <p className="text-xs leading-[1.4] text-muted-foreground">
+          Featured professionals pay to appear first in the recommended order.
+        </p>
+      )}
       <ul
         aria-busy={isPlaceholderData}
         className={cn(GRID_CLASS, "transition-opacity", isPlaceholderData && "opacity-60")}

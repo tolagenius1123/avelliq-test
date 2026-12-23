@@ -26,6 +26,7 @@ import { BookingReview } from "./booking-review"
 import { BookingStatusBadge } from "./booking-status-badge"
 import { BookingSummary } from "./booking-summary"
 import { CancelBookingDialog } from "./cancel-booking-dialog"
+import { DownloadReceiptButton } from "./download-receipt-button"
 import { LeaveReviewDialog } from "./leave-review-dialog"
 import { RescheduleDialog } from "./reschedule-dialog"
 
@@ -54,7 +55,7 @@ function BackToBookings() {
 }
 
 function BookingRecord({ booking }: { booking: Booking }) {
-  const { id, professional, start, end, care, price, status } = booking
+  const { id, professional, start, end, care, price, status, paidAt } = booking
   const payment = describePayment(booking)
 
   const details = [
@@ -92,16 +93,24 @@ function BookingRecord({ booking }: { booking: Booking }) {
           ))}
       </dl>
 
-      <div className="flex items-center gap-3 rounded-[12px] bg-background p-4">
+      <div className="flex flex-wrap items-center gap-3 rounded-[12px] bg-background p-4">
         <span className="flex size-8.5 shrink-0 items-center justify-center rounded-full bg-secondary text-support">
           <CreditCard aria-hidden="true" strokeWidth={1.5} className="size-4.5" />
         </span>
-        <div className="flex min-w-0 flex-col gap-1.5">
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <p className="text-base leading-[1.4] text-primary">{payment.receipt}</p>
           <p className="text-sm leading-[1.3] text-muted-foreground">
             Care {formatCurrency(price.care)} + service fee {formatCurrency(price.serviceFee)}
           </p>
         </div>
+        {paidAt && (
+          <DownloadReceiptButton
+            bookingId={id}
+            variant="outline-primary"
+            size="pill-sm"
+            className="w-full @md/page:w-auto"
+          />
+        )}
       </div>
 
       <div className="flex flex-col-reverse gap-3 @md/page:flex-row @md/page:justify-between">
