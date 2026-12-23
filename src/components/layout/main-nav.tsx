@@ -8,13 +8,13 @@ import { ComingSoonButton } from "@/components/shared/coming-soon-button"
 import { MAIN_NAV } from "@/config/site"
 import { cn } from "@/lib/utils"
 
-const NAV_ITEM_CLASS_NAME = "text-base leading-[1.3] font-medium text-ink-soft"
+const NAV_ITEM_CLASS_NAME = "text-base leading-[1.3] font-medium whitespace-nowrap text-ink-soft"
 
 export function MainNav() {
   const pathname = usePathname()
 
   return (
-    <nav aria-label="Main" className="hidden items-center gap-6 xl:flex">
+    <nav aria-label="Main" className="hidden items-center gap-4 xl:flex 2xl:gap-6">
       {MAIN_NAV.map((item) =>
         item.hasMenu ? (
           <ComingSoonButton

@@ -18,9 +18,9 @@ export function AgenciesSection() {
       <div className="grid grid-cols-1 overflow-hidden rounded-[16px] lg:grid-cols-2">
         <div className="flex flex-col justify-center gap-10 bg-white px-6 py-12 sm:px-9.75 lg:min-h-150.5 lg:py-10">
           <div className="flex flex-col gap-5">
-            <EyebrowBadge>For Care Agencies &amp; Companies</EyebrowBadge>
+            <EyebrowBadge>Service Agencies &amp; Companies</EyebrowBadge>
             <div className="flex flex-col gap-3.5">
-              <SectionTitle>Grow your care business with Avelliq.</SectionTitle>
+              <SectionTitle>Grow Your Service Business with Avelliq</SectionTitle>
               <SectionDescription className="max-w-123">
                 Connect your company with customers looking for reliable lifestyle care and
                 household services. Build your business presence, manage your team and keep your
@@ -59,7 +59,11 @@ export function AgenciesSection() {
         </ImageReveal>
       </div>
 
-      <Reveal as="ul" stagger={0.1} className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <Reveal
+        as="ul"
+        stagger={0.1}
+        className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
+      >
         {AGENCY_FEATURES.map(({ icon, title, description }) => (
           <li
             key={title}
@@ -67,7 +71,7 @@ export function AgenciesSection() {
           >
             <Image src={icon} alt="" width={24} height={24} />
             <h3 className="font-heading text-lg font-medium text-primary">{title}</h3>
-            <p className="font-inter text-sm leading-[1.45] text-ink">{description}</p>
+            <p className="text-sm leading-[1.45] text-ink">{description}</p>
           </li>
         ))}
       </Reveal>

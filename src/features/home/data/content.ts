@@ -21,11 +21,12 @@ import cleanerSlide from "@/assets/images/home/hero/slides/cleaner.jpg"
 import housekeeperSlide from "@/assets/images/home/hero/slides/housekeeper.jpg"
 import petWalkSlide from "@/assets/images/home/hero/slides/pet-walk.jpg"
 import seniorWalkSlide from "@/assets/images/home/hero/slides/senior-walk.jpg"
-import matchEmilyCarter from "@/assets/images/home/match-emily-carter.jpg"
 import chooseOpportunities from "@/assets/images/home/professionals/choose-opportunities.jpg"
 import dedicatedSupport from "@/assets/images/home/professionals/dedicated-support.jpg"
 import showcaseExperience from "@/assets/images/home/professionals/showcase-experience.jpg"
+import eneomaAdebayo from "@/assets/images/professionals/eneoma-adebayo.jpg"
 import { ROUTES } from "@/config/site"
+import { ENEOMA_PROFILE } from "@/features/professionals/data/eneoma-profile"
 
 export interface Highlight {
   icon: StaticImageData
@@ -72,18 +73,16 @@ export const HERO_SLIDES: HeroSlide[] = [
     alt: "A caregiver helping an elderly woman walk",
     objectPosition: "50% 30%",
   },
-  { image: childcareSlide, alt: "A caregiver reading with a young child", objectPosition: "50% 10%" },
+  {
+    image: childcareSlide,
+    alt: "A caregiver reading with a young child",
+    objectPosition: "50% 10%",
+  },
 ]
 
 export const HERO_CATEGORIES: HeroCategory[] = [
   {
-    title: "Child care",
-    href: `${ROUTES.services}#childcare`,
-    image: childcareCategory,
-    alt: "A caregiver holding a toddler",
-  },
-  {
-    title: "Senior Care",
+    title: "Senior Support",
     href: `${ROUTES.services}#senior-care`,
     image: seniorCareCategory,
     alt: "A caregiver with an elderly woman",
@@ -95,7 +94,13 @@ export const HERO_CATEGORIES: HeroCategory[] = [
     alt: "A housekeeper cleaning a window",
   },
   {
-    title: "Lifestyle assistant",
+    title: "Child care",
+    href: `${ROUTES.services}#childcare`,
+    image: childcareCategory,
+    alt: "A caregiver holding a toddler",
+  },
+  {
+    title: "Lifestyle Support",
     href: `${ROUTES.services}#concierge`,
     image: lifestyleAssistantCategory,
     alt: "A lifestyle assistant with a cup of coffee",
@@ -129,7 +134,7 @@ export const PROFESSIONAL_BENEFITS: ProfessionalBenefit[] = [
     description:
       "Build a verified profile with ratings, credentials, and service highlights so families can trust your background and confidence from the start.",
     image: showcaseExperience,
-    alt: "A smiling housekeeper holding cleaning supplies",
+    alt: "A cleaner in glasses wiping a shelf of plants",
     imagePosition: "bottom",
   },
   {
@@ -137,7 +142,7 @@ export const PROFESSIONAL_BENEFITS: ProfessionalBenefit[] = [
     description:
       "Count on 24/7 platform support, practical resources, and ongoing training so you can stay confident and supported every step of the way.",
     image: dedicatedSupport,
-    alt: "A caregiver laughing with a family",
+    alt: "A caregiver talking with an elderly woman",
     imagePosition: "top",
   },
 ]
@@ -150,7 +155,8 @@ export const HOW_IT_WORKS_STEPS: Step[] = [
   },
   {
     title: "Meet trusted professionals",
-    description: "Review detailed profiles, experience, availability, and verification information.",
+    description:
+      "Review detailed profiles, experience, availability, and verification information.",
   },
   {
     title: "Choose with confidence",
@@ -181,7 +187,7 @@ export const SAFETY_PILLARS: Highlight[] = [
 
 export const AGENCY_STEPS = [
   "Register as a company",
-  "List your caregivers",
+  "List your professionals",
   "Respond to family requests",
   "Grow with dedicated support",
 ]
@@ -195,7 +201,8 @@ export const AGENCY_FEATURES: Highlight[] = [
   {
     icon: usersIcon,
     title: "Bring your whole team",
-    description: "Onboard your caregivers under your agency so families can book with confidence.",
+    description:
+      "Onboard your professionals under your agency so families can book with confidence.",
   },
   {
     icon: verifiedIcon,
@@ -205,23 +212,26 @@ export const AGENCY_FEATURES: Highlight[] = [
   {
     icon: calendarCheckIcon,
     title: "Run it all in one place",
-    description: "Track requests, coordinate schedules, and manage staff from one simple dashboard.",
+    description:
+      "Track requests, coordinate schedules, and manage staff from one simple dashboard.",
   },
 ]
 
 export const MATCH_PROFILE = {
-  name: "Emily Carter",
-  role: "Professional Nanny",
-  matchScore: 94,
+  name: "Dr. Eneoma Adebayo",
+  photo: { image: eneomaAdebayo, position: "50% 6%" },
+  headline: ENEOMA_PROFILE.headline,
+  tagline: ENEOMA_PROFILE.tagline,
+  location: "Brooklyn, NY",
   rating: 4.9,
   reviewCount: 48,
-  image: matchEmilyCarter,
-  credentials: ["Identity Verified", "Background Check Completed", "CPR Certified"],
   stats: [
     { icon: experienceIcon, label: "8 years experience" },
-    { icon: rateIcon, label: "$24hr" },
     { icon: locationIcon, label: "2.4 miles away" },
+    { icon: rateIcon, label: "$24hr" },
   ],
+  interests: ENEOMA_PROFILE.interests,
+  gallery: ENEOMA_PROFILE.gallery,
 }
 
 export const MATCH_FACTORS = [

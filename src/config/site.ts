@@ -107,7 +107,7 @@ export const FOOTER_NAV: NavGroup[] = [
       { title: "Childcare", href: `${ROUTES.services}#childcare` },
       { title: "Housekeeping", href: `${ROUTES.services}#housekeeping` },
       { title: "House Sitters", href: `${ROUTES.services}#house-sitters` },
-      { title: "Senior Care", href: `${ROUTES.services}#senior-care` },
+      { title: "Senior Support", href: `${ROUTES.services}#senior-care` },
       { title: "Concierge", href: `${ROUTES.services}#concierge` },
       { title: "Pet Care", href: `${ROUTES.services}#pet-care` },
     ],

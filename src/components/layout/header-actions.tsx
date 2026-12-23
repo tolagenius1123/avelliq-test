@@ -8,9 +8,11 @@ import { Button } from "@/components/ui/button"
 import { ROUTES } from "@/config/site"
 import { cn } from "@/lib/utils"
 
+const BUTTON_CLASS_NAME = "px-4 xl:max-2xl:text-sm"
+
 export function HeaderActions({ className }: { className?: string }) {
   return (
-    <div className={cn("flex items-center gap-6", className)}>
+    <div className={cn("flex items-center gap-3 2xl:gap-6", className)}>
       <Button
         variant="ghost"
         nativeButton={false}
@@ -20,9 +22,9 @@ export function HeaderActions({ className }: { className?: string }) {
         <User aria-hidden="true" className="size-3.5" />
         Sign In
       </Button>
-      <JoinProfessionalButton />
+      <JoinProfessionalButton className={BUTTON_CLASS_NAME} />
       <Magnetic>
-        <FindCareButton />
+        <FindCareButton className={BUTTON_CLASS_NAME} />
       </Magnetic>
     </div>
   )

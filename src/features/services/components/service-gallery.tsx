@@ -47,10 +47,11 @@ export function ServiceGallery() {
                     alt={detail.thumbnailAlt}
                     objectPosition={detail.thumbnailPosition}
                     title={detail.label}
+                    description={detail.thumbnailDescription ?? detail.subtitle}
                     overlay="strong"
                     sizes="(min-width: 640px) 500px, 85vw"
                     className="aspect-square w-full rounded-[24px] sm:w-125 [&_img]:transition-transform [&_img]:duration-700 [&_img]:ease-out group-hover:[&_img]:scale-105"
-                    titleClassName="bottom-8 left-8 text-2xl font-medium"
+                    titleClassName="right-8 bottom-8 left-8 text-left text-2xl font-medium"
                   />
                 </DialogTrigger>
                 <DialogContent

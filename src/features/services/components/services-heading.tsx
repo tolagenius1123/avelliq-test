@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils"
 
 interface ServicesHeadingProps {
   title: string
+  badge?: string
   className?: string
   titleClassName?: string
   as?: "h1" | "h2"
@@ -12,13 +13,16 @@ interface ServicesHeadingProps {
 
 export function ServicesHeading({
   title,
+  badge = "Care For Your Whole Life",
   className,
   titleClassName,
   as = "h2",
 }: ServicesHeadingProps) {
   return (
-    <div className={cn("mx-auto flex max-w-138 flex-col items-center gap-5 text-center", className)}>
-      <EyebrowBadge>Care For Your Whole Life</EyebrowBadge>
+    <div
+      className={cn("mx-auto flex max-w-138 flex-col items-center gap-5 text-center", className)}
+    >
+      <EyebrowBadge>{badge}</EyebrowBadge>
       <div className="flex flex-col gap-3.5">
         <SectionTitle as={as} className={titleClassName}>
           {title}

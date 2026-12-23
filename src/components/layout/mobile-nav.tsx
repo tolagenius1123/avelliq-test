@@ -28,13 +28,15 @@ export function MobileNav() {
   return (
     <Sheet onOpenChange={setScrollLocked}>
       <SheetTrigger
-        render={
-          <Button aria-label="Open menu" size="icon-lg" className="rounded-full xl:hidden" />
-        }
+        render={<Button aria-label="Open menu" size="icon-lg" className="rounded-full xl:hidden" />}
       >
         <MenuIcon className="size-5" />
       </SheetTrigger>
-      <SheetContent data-lenis-prevent side="right" className="w-full gap-0 bg-background sm:max-w-sm">
+      <SheetContent
+        data-lenis-prevent
+        side="right"
+        className="w-full gap-0 bg-background sm:max-w-sm"
+      >
         <SheetHeader className="border-b-[0.5px] border-stroke p-5">
           <SheetTitle className="text-primary">
             <Wordmark className="h-5 w-auto" />
@@ -64,7 +66,7 @@ export function MobileNav() {
           ))}
         </nav>
 
-        <HeaderActions className="mt-auto flex-col items-stretch gap-3 p-5 [&_button]:w-full [&>*]:w-full" />
+        <HeaderActions className="mt-auto flex-col items-stretch gap-3 p-5 [&_a]:w-full [&>*]:w-full" />
       </SheetContent>
     </Sheet>
   )

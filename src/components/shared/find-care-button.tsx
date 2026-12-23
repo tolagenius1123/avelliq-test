@@ -21,7 +21,7 @@ export function FindCareButton({
   size = "pill-lg",
   className,
   withArrow = false,
-  children = "Find Care",
+  children = "Discover Your Support",
 }: FindCareButtonProps) {
   const signedInHome = useSignedInHome()
 

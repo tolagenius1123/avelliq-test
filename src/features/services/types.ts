@@ -52,6 +52,8 @@ export interface ServiceDetail {
   thumbnailAlt: string
   /** CSS object-position for the square gallery crop; most thumbnails are portrait. */
   thumbnailPosition?: string
+  /** Revealed on hover or focus of the gallery card; defaults to the subtitle. */
+  thumbnailDescription?: string
   image: StaticImageData
   imageAlt: string
   badge: string

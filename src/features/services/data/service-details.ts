@@ -48,8 +48,7 @@ import seniorCareDetail from "@/assets/images/services/senior-care-detail.jpg"
 
 import type { ServiceDetail } from "../types"
 
-export const SERVICE_DETAILS: ServiceDetail[
-] = [
+export const SERVICE_DETAILS: ServiceDetail[] = [
   {
     slug: "senior-care",
     label: "Senior Caregiving",
@@ -62,38 +61,45 @@ export const SERVICE_DETAILS: ServiceDetail[
     title: "Senior Caregiving",
     subtitle: "Compassionate, professional care for your loved ones",
     overviewTitle: "Care designed for dignity and independence",
-    overview: "We connect families with vetted, experienced senior caregivers who treat your relatives like their own. From daily personal support to dedicated companionship, our professionals provide tailored support in the comfort of home, ensuring peace of mind for the whole family.",
+    overview:
+      "We connect families with vetted, experienced senior caregivers who treat your relatives like their own. From daily personal support to dedicated companionship, our professionals provide tailored support in the comfort of home, ensuring peace of mind for the whole family.",
     inclusionsTitle: "What This Service Includes",
     inclusions: [
       {
         icon: Home,
         title: "Daily Living Assistance",
-        description: "Gentle support with grooming, bathing, dressing, and daily personal routines.",
+        description:
+          "Gentle support with grooming, bathing, dressing, and daily personal routines.",
       },
       {
         icon: Clock,
         title: "Medication Reminders",
-        description: "Ensuring proper schedules and dosages are followed seamlessly without any stress.",
+        description:
+          "Ensuring proper schedules and dosages are followed seamlessly without any stress.",
       },
       {
         icon: Sparkles,
         title: "Companionship",
-        description: "Active social interaction, reading, playing games, and friendly conversations.",
+        description:
+          "Active social interaction, reading, playing games, and friendly conversations.",
       },
       {
         icon: HeartPulse,
         title: "Mobility Support",
-        description: "Assisting with posture, transitions, transferring, and gentle physical activity.",
+        description:
+          "Assisting with posture, transitions, transferring, and gentle physical activity.",
       },
       {
         icon: Activity,
         title: "Meal Prep & Nutrition",
-        description: "Healthy, diet-compliant meals prepared fresh to sustain strong physical health.",
+        description:
+          "Healthy, diet-compliant meals prepared fresh to sustain strong physical health.",
       },
       {
         icon: CircleCheckBig,
         title: "Light Housekeeping",
-        description: "Keeping standard living spaces clean, fresh, tidy, organized, and perfectly safe.",
+        description:
+          "Keeping standard living spaces clean, fresh, tidy, organized, and perfectly safe.",
       },
     ],
     audiences: [
@@ -103,19 +109,23 @@ export const SERVICE_DETAILS: ServiceDetail[
         points: [
           {
             title: "Vetted Professionals",
-            description: "Every caregiver undergoes rigorous multi-step background checks and screening.",
+            description:
+              "Every caregiver undergoes rigorous multi-step background checks and screening.",
           },
           {
             title: "Flexible Scheduling",
-            description: "Hourly, daily, or full-time care fits effortlessly into your family's routine.",
+            description:
+              "Hourly, daily, or full-time care fits effortlessly into your family's routine.",
           },
           {
             title: "Progress Updates",
-            description: "Access daily digital logs, summaries, and real-time coordinator messaging.",
+            description:
+              "Access daily digital logs, summaries, and real-time coordinator messaging.",
           },
           {
             title: "Total Peace of Mind",
-            description: "Rest easy knowing your relative is supported by a trained, caring expert.",
+            description:
+              "Rest easy knowing your relative is supported by a trained, caring expert.",
           },
         ],
       },
@@ -137,7 +147,8 @@ export const SERVICE_DETAILS: ServiceDetail[
           },
           {
             title: "Ongoing Training",
-            description: "Unlock advanced certifications, safety guides, and dementia care resources.",
+            description:
+              "Unlock advanced certifications, safety guides, and dementia care resources.",
           },
         ],
       },
@@ -148,15 +159,18 @@ export const SERVICE_DETAILS: ServiceDetail[
     slug: "childcare",
     label: "Child Caregiving",
     thumbnail: childcareThumbnail,
-    thumbnailAlt: "A caregiver reading with a young child",
-    thumbnailPosition: "50% 10%",
+    thumbnailAlt: "A caregiver playing with blocks with two young children",
+    thumbnailPosition: "92% 50%",
+    thumbnailDescription:
+      "Professional caregivers are trained in early childhood development, CPR, and safety protocols. Your child gets structured learning, creative play, and developmental milestones, not just screen time.",
     image: childcareDetail,
     imageAlt: "A warm photo of a supportive lady and a child both laughing and playing together",
     badge: "Specialized Care",
     title: "Child Caregiving",
     subtitle: "Vetted, loving care for your children of all ages",
     overviewTitle: "Nurturing support tailored to early childhood development",
-    overview: "We connect families with verified, caring child care professionals who bring warmth and constructive engagement to your home. From nursery essentials to older child learning support, our partners ensure active supervision and rich developmental routines.",
+    overview:
+      "We connect families with verified, caring child care professionals who bring warmth and constructive engagement to your home. From nursery essentials to older child learning support, our partners ensure active supervision and rich developmental routines.",
     inclusionsTitle: "What This Service Includes",
     inclusions: [
       {
@@ -167,12 +181,14 @@ export const SERVICE_DETAILS: ServiceDetail[
       {
         icon: Clock,
         title: "After-School Supervision",
-        description: "Safe transit, structured winding down, snacks, and playful physical activities.",
+        description:
+          "Safe transit, structured winding down, snacks, and playful physical activities.",
       },
       {
         icon: BookOpen,
         title: "Homework & Learning Support",
-        description: "Focused guidance on core subjects, reading support, and creative problem solving.",
+        description:
+          "Focused guidance on core subjects, reading support, and creative problem solving.",
       },
       {
         icon: Utensils,
@@ -249,7 +265,8 @@ export const SERVICE_DETAILS: ServiceDetail[
     title: "House Keeping",
     subtitle: "Impeccable home cleaning and meticulous organizing",
     overviewTitle: "A pristine, comfortable environment for your daily life",
-    overview: "Transform your living spaces with meticulous, trusted cleaning professionals. Whether you require standard maintenance sweeps or thorough deep sanitization, our cleaning experts provide detail-oriented care to keep your home healthy and beautiful.",
+    overview:
+      "Transform your living spaces with meticulous, trusted cleaning professionals. Whether you require standard maintenance sweeps or thorough deep sanitization, our cleaning experts provide detail-oriented care to keep your home healthy and beautiful.",
     inclusionsTitle: "What This Service Includes",
     inclusions: [
       {
@@ -290,7 +307,8 @@ export const SERVICE_DETAILS: ServiceDetail[
         points: [
           {
             title: "Trusted & Insured Cleaners",
-            description: "Every technician is fully vetted, verified, and backed by comprehensive coverage.",
+            description:
+              "Every technician is fully vetted, verified, and backed by comprehensive coverage.",
           },
           {
             title: "Customizable Plans",
@@ -343,7 +361,8 @@ export const SERVICE_DETAILS: ServiceDetail[
     title: "Pet Care",
     subtitle: "Attentive, certified care for your beloved animal companions",
     overviewTitle: "Devoted care designed for your pet's physical & mental health",
-    overview: "Keep your pets thriving with highly trained, active animal care professionals. From daily trail hikes to overnight sitting and exact medication administration, our pet care network handles every furry relative with deep devotion and medical readiness.",
+    overview:
+      "Keep your pets thriving with highly trained, active animal care professionals. From daily trail hikes to overnight sitting and exact medication administration, our pet care network handles every furry relative with deep devotion and medical readiness.",
     inclusionsTitle: "What This Service Includes",
     inclusions: [
       {
@@ -437,7 +456,8 @@ export const SERVICE_DETAILS: ServiceDetail[
     title: "House Sitting Services",
     subtitle: "Reliable property preservation and home care during your absence",
     overviewTitle: "Your home, kept safe and exactly as you left it",
-    overview: "We connect property owners with vetted, reliable house sitters who maintain your residence with care. From basic property check-ins and mail collection to plant watering and emergency coordination, our specialists ensure your home stays protected, secure, and pristine while you are away.",
+    overview:
+      "We connect property owners with vetted, reliable house sitters who maintain your residence with care. From basic property check-ins and mail collection to plant watering and emergency coordination, our specialists ensure your home stays protected, secure, and pristine while you are away.",
     inclusionsTitle: "What This Service Includes",
     inclusions: [
       {
@@ -463,12 +483,14 @@ export const SERVICE_DETAILS: ServiceDetail[
       {
         icon: AlertCircle,
         title: "Emergency Coordination",
-        description: "Acting as local keyholders and dispatching professional contractors if needed.",
+        description:
+          "Acting as local keyholders and dispatching professional contractors if needed.",
       },
       {
         icon: Home,
         title: "Regular Check-Ins",
-        description: "Thorough walks through the property to verify utilities are functioning perfectly.",
+        description:
+          "Thorough walks through the property to verify utilities are functioning perfectly.",
       },
     ],
     audiences: [
@@ -486,11 +508,13 @@ export const SERVICE_DETAILS: ServiceDetail[
           },
           {
             title: "Insurance-Backed Protection",
-            description: "Complete platform guarantee and coverage on your residence during the booking.",
+            description:
+              "Complete platform guarantee and coverage on your residence during the booking.",
           },
           {
             title: "Neighbors-Notified Protocol",
-            description: "Optional contact registration with your neighbors to ensure clear visual communication.",
+            description:
+              "Optional contact registration with your neighbors to ensure clear visual communication.",
           },
         ],
       },
@@ -504,7 +528,8 @@ export const SERVICE_DETAILS: ServiceDetail[
           },
           {
             title: "Flexible Availability Windows",
-            description: "Pick long-term seasonal sits or local weekend assignments that fit your rhythm.",
+            description:
+              "Pick long-term seasonal sits or local weekend assignments that fit your rhythm.",
           },
           {
             title: "Build a Repeat-Client Roster",
@@ -512,7 +537,8 @@ export const SERVICE_DETAILS: ServiceDetail[
           },
           {
             title: "Home Management Training",
-            description: "Get access to professional guides, smart-home operation guides, and safety training.",
+            description:
+              "Get access to professional guides, smart-home operation guides, and safety training.",
           },
         ],
       },
@@ -531,13 +557,15 @@ export const SERVICE_DETAILS: ServiceDetail[
     title: "Personal Concierge",
     subtitle: "Bespoke administrative and lifestyle coordination tailored to your day",
     overviewTitle: "Take back your hours with professional coordination",
-    overview: "We connect busy professionals and active households with vetted, dedicated personal assistants. From errand running and scheduling to complex travel and event planning, our concierges bring exceptional organizational skill and absolute discretion directly to your personal tasks.",
+    overview:
+      "We connect busy professionals and active households with vetted, dedicated personal assistants. From errand running and scheduling to complex travel and event planning, our concierges bring exceptional organizational skill and absolute discretion directly to your personal tasks.",
     inclusionsTitle: "What This Service Includes",
     inclusions: [
       {
         icon: Truck,
         title: "Errands & Deliveries",
-        description: "Seamless transport of prescription pick-ups, groceries, and essential drop-offs.",
+        description:
+          "Seamless transport of prescription pick-ups, groceries, and essential drop-offs.",
       },
       {
         icon: Calendar,
@@ -547,22 +575,26 @@ export const SERVICE_DETAILS: ServiceDetail[
       {
         icon: Globe,
         title: "Travel & Itinerary Planning",
-        description: "Booking flights, local accommodation, premium transit, and curating experiences.",
+        description:
+          "Booking flights, local accommodation, premium transit, and curating experiences.",
       },
       {
         icon: Gift,
         title: "Event Coordination",
-        description: "From booking private caterers to coordinating seating arrangements for family meals.",
+        description:
+          "From booking private caterers to coordinating seating arrangements for family meals.",
       },
       {
         icon: ShoppingBag,
         title: "Personal Shopping",
-        description: "Sourcing gifts, seasonal wardrobes, specialized household items, and groceries.",
+        description:
+          "Sourcing gifts, seasonal wardrobes, specialized household items, and groceries.",
       },
       {
         icon: FileText,
         title: "Admin Assistance",
-        description: "Expense tracking, sorting bills, digital document organization, and basic calls.",
+        description:
+          "Expense tracking, sorting bills, digital document organization, and basic calls.",
       },
     ],
     audiences: [
@@ -572,15 +604,18 @@ export const SERVICE_DETAILS: ServiceDetail[
         points: [
           {
             title: "Single Point of Contact",
-            description: "Enjoy streamlined coordination with your dedicated assistant managing everything.",
+            description:
+              "Enjoy streamlined coordination with your dedicated assistant managing everything.",
           },
           {
             title: "Save Hours Every Week",
-            description: "Delegate repetitive admin chores and regain time for high-value pursuits.",
+            description:
+              "Delegate repetitive admin chores and regain time for high-value pursuits.",
           },
           {
             title: "Discreet & Confidential",
-            description: "All specialists adhere to strict non-disclosure, ensuring ultimate household privacy.",
+            description:
+              "All specialists adhere to strict non-disclosure, ensuring ultimate household privacy.",
           },
           {
             title: "Fully Scalable Engagement",
@@ -594,19 +629,23 @@ export const SERVICE_DETAILS: ServiceDetail[
         points: [
           {
             title: "Diverse & Engaging Tasks",
-            description: "Every week brings unique planning projects, dynamic schedules, and fresh tasks.",
+            description:
+              "Every week brings unique planning projects, dynamic schedules, and fresh tasks.",
           },
           {
             title: "Premium Client Relationships",
-            description: "Collaborate with top-tier clients who deeply appreciate professional precision.",
+            description:
+              "Collaborate with top-tier clients who deeply appreciate professional precision.",
           },
           {
             title: "Set Your Specialties",
-            description: "Offer specific skills like booking travel, event design, or accounting administration.",
+            description:
+              "Offer specific skills like booking travel, event design, or accounting administration.",
           },
           {
             title: "Business Growth Support",
-            description: "Leverage Avelliq tools to streamline invoice tracking, insurance, and billing.",
+            description:
+              "Leverage Avelliq tools to streamline invoice tracking, insurance, and billing.",
           },
         ],
       },

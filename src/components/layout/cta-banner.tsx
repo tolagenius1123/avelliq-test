@@ -1,6 +1,6 @@
 import Image from "next/image"
 
-import ctaThumbsUp from "@/assets/images/cta-thumbs-up.png"
+import ctaProfessionalWoman from "@/assets/images/cta-professional-woman.png"
 import { Magnetic } from "@/components/motion/magnetic"
 import { Reveal } from "@/components/motion/reveal"
 import { FindCareButton } from "@/components/shared/find-care-button"
@@ -12,19 +12,18 @@ export function CtaBanner() {
   return (
     <Section className="py-15">
       <div className="relative flex flex-col overflow-hidden rounded-[16px] bg-sage lg:h-98.5 lg:flex-row lg:items-center">
-        <div className="flex flex-col gap-8 px-6 pt-12 lg:w-163 lg:px-0 lg:pt-0 lg:pl-20">
+        <div className="flex flex-col gap-7 px-6 pt-12 lg:w-140 lg:px-0 lg:pt-0 lg:pl-20 xl:w-163">
           <div className="flex flex-col gap-3.5">
-            <SectionTitle>Find care that feels right</SectionTitle>
+            <SectionTitle>Discover Support That Feels Right</SectionTitle>
             <p className="max-w-123 text-base leading-[1.4] text-muted-foreground">
-              Whether you need care for your family or personal support for daily lifestyle, or
-              help with your pets, Avelliq makes it easier to find professionals who fit your
-              needs.
+              Whether your family needs extra support or personal support for daily lifestyle, or
+              help with your pets, Avelliq makes it easier to find professionals who fit your needs.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <Magnetic>
               <FindCareButton size="pill-sm" withArrow className="font-inter">
-                Find Care Near You
+                Find Support Near You
               </FindCareButton>
             </Magnetic>
             <Magnetic>
@@ -36,14 +35,14 @@ export function CtaBanner() {
         <Reveal
           y={120}
           delay={0.2}
-          className="relative mx-auto mt-8 h-80 w-full max-w-117 lg:absolute lg:top-3.25 lg:left-187.75 lg:mt-0 lg:h-109.5 lg:w-117"
+          className="relative mx-auto mt-8 h-80 w-61 lg:absolute lg:right-4 lg:bottom-0 lg:mt-0 lg:h-96 lg:w-74.25 xl:right-23.5"
         >
           <Image
-            src={ctaThumbsUp}
-            alt="A smiling woman giving a thumbs up"
+            src={ctaProfessionalWoman}
+            alt="A confident woman in a black blazer with her arms crossed"
             fill
-            sizes="(min-width: 1024px) 468px, 100vw"
-            className="object-cover object-[96%_center]"
+            sizes="(min-width: 1024px) 297px, 244px"
+            className="object-cover object-top"
           />
         </Reveal>
       </div>
