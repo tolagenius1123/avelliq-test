@@ -7,6 +7,7 @@ import { ProfessionalPortrait } from "@/features/professionals/components/profes
 import type { ReceivedReview } from "@/features/reviews/types"
 
 import { ReviewReplyDialog } from "./review-reply-dialog"
+import { ReviewReport } from "./review-report"
 import { ReviewResponse } from "./review-response"
 
 export function ReviewCard({ review }: { review: ReceivedReview }) {
@@ -46,11 +47,11 @@ export function ReviewCard({ review }: { review: ReceivedReview }) {
         {comment && (
           <p className="text-base wrap-break-word whitespace-pre-line text-ink-body">{comment}</p>
         )}
-        {reply ? (
-          <ReviewResponse reviewId={id} reply={reply} />
-        ) : (
-          <ReviewReplyDialog review={review} />
-        )}
+        {reply && <ReviewResponse reviewId={id} reply={reply} />}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {!reply && <ReviewReplyDialog review={review} />}
+          <ReviewReport review={review} />
+        </div>
       </div>
     </article>
   )

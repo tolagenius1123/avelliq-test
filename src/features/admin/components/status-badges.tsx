@@ -28,8 +28,8 @@ const TONE_CLASS = {
 type Tone = keyof typeof TONE_CLASS
 
 const BOOKING_TONES: Record<AdminBookingStatus, Tone> = {
+  upcoming: "warning",
   "in-progress": "info",
-  pending: "warning",
   completed: "success",
   cancelled: "error",
 }

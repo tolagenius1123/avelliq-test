@@ -1,7 +1,9 @@
 "use client"
 
 import { Activity, CircleCheck, CircleX, Clock } from "lucide-react"
+import { useState } from "react"
 
+import { Button } from "@/components/ui/button"
 import { DashboardCard } from "@/features/dashboard/components/dashboard-card"
 import { DashboardPageHeader } from "@/features/dashboard/components/dashboard-page-header"
 import { StatGrid } from "@/features/dashboard/components/stat-grid"
@@ -9,18 +11,17 @@ import type { DashboardStat } from "@/features/dashboard/types"
 import { notifyComingSoon } from "@/lib/coming-soon"
 import { formatCurrency } from "@/lib/currency"
 
-import { BOOKING_METRICS, LATEST_BOOKING_EVENT, MOCK_BOOKINGS } from "../data/mock-bookings"
-import { useSampleDirectory } from "../hooks/use-sample-directory"
+import { useAdminBookingMetrics, useAdminBookings } from "../hooks/use-admin-queries"
 import { SERVICE_LABELS } from "../lib/filter-professionals"
 import {
   BOOKING_STATUS_LABELS,
   dateOptions,
-  filterBookings,
   INITIAL_BOOKING_FILTERS,
   statusOptions,
 } from "../lib/filter-records"
-import { formatCentralClock, formatCentralTime, formatCount } from "../lib/format"
-import type { AdminBooking } from "../types"
+import { formatCentralClock, formatCount } from "../lib/format"
+import type { AdminBooking, BookingEvent, BookingMetrics } from "../types"
+import { BookingDetailsSheet } from "./booking-details-sheet"
 import { CentralTime } from "./central-time"
 import { ExportButton } from "./export-button"
 import { DirectoryFilter, RecordsDirectory, type RecordColumn } from "./records-directory"
@@ -30,20 +31,19 @@ import { BookingBadge } from "./status-badges"
 const STATUS_OPTIONS = statusOptions(BOOKING_STATUS_LABELS)
 const DATE_OPTIONS = dateOptions("Booked on")
 
-const STATS: DashboardStat[] = [
-  {
-    icon: Activity,
-    label: "In progress",
-    value: formatCount(BOOKING_METRICS["in-progress"]),
-  },
-  { icon: Clock, label: "Pending", value: formatCount(BOOKING_METRICS.pending) },
-  { icon: CircleCheck, label: "Completed", value: formatCount(BOOKING_METRICS.completed) },
-  { icon: CircleX, label: "Cancelled", value: formatCount(BOOKING_METRICS.cancelled) },
+const toBookingStats = (metrics: BookingMetrics): DashboardStat[] => [
+  { icon: Clock, label: "Upcoming", value: formatCount(metrics.upcoming) },
+  { icon: Activity, label: "In progress", value: formatCount(metrics.inProgress) },
+  { icon: CircleCheck, label: "Completed", value: formatCount(metrics.completed) },
+  { icon: CircleX, label: "Cancelled", value: formatCount(metrics.cancelled) },
 ]
 
-function LiveActivity() {
-  const { bookingId, status, at, syncedAt } = LATEST_BOOKING_EVENT
+const EVENT_LABELS: Record<BookingEvent["kind"], string> = {
+  booked: "was booked",
+  cancelled: "was cancelled",
+}
 
+function LiveActivity({ event, syncedAt }: { event: BookingEvent | null; syncedAt: Date }) {
   return (
     <DashboardCard className="flex-col gap-3 rounded-[10px] border-0 px-4 py-3.5 @2xl/page:flex-row @2xl/page:items-center @2xl/page:gap-5 @2xl/page:px-5">
       <p className="flex items-center gap-2 text-sm text-success">
@@ -55,7 +55,14 @@ function LiveActivity() {
           Live booking activity
         </h2>
         <p className="text-sm leading-[1.3] text-muted-foreground">
-          #{bookingId} moved to {BOOKING_STATUS_LABELS[status]} at {formatCentralTime(at)}
+          {event ? (
+            <>
+              #{event.bookingId} {EVENT_LABELS[event.kind]} on{" "}
+              <CentralTime date={event.at} show="date-time" />
+            </>
+          ) : (
+            "New bookings and cancellations will appear here."
+          )}
         </p>
       </div>
       <p className="text-sm leading-[1.3] text-muted-foreground">
@@ -65,14 +72,32 @@ function LiveActivity() {
   )
 }
 
-function BookingActions({ booking: { id, status } }: { booking: AdminBooking }) {
-  const canCancel = status === "pending" || status === "in-progress"
+interface BookingRowProps {
+  booking: AdminBooking
+  onViewDetails: (booking: AdminBooking) => void
+}
+
+function BookingIdButton({ booking, onViewDetails }: BookingRowProps) {
+  return (
+    <Button
+      variant="link"
+      onClick={() => onViewDetails(booking)}
+      className="h-auto justify-start p-0 text-left text-sm font-normal text-ink-strong"
+    >
+      #{booking.id}
+    </Button>
+  )
+}
+
+function BookingActions({ booking, onViewDetails }: BookingRowProps) {
+  const { id, status } = booking
+  const canCancel = status === "upcoming" || status === "in-progress"
 
   return (
     <RowActionsMenu
       subject={`#${id}`}
       actions={[
-        { label: "View details", onSelect: notifyComingSoon },
+        { label: "View details", onSelect: () => onViewDetails(booking) },
         ...(canCancel
           ? [{ label: "Cancel booking", onSelect: notifyComingSoon, destructive: true }]
           : []),
@@ -81,8 +106,13 @@ function BookingActions({ booking: { id, status } }: { booking: AdminBooking }) 
   )
 }
 
-const COLUMNS: RecordColumn<AdminBooking>[] = [
-  { header: "Booking ID", cell: ({ id }) => `#${id}` },
+const bookingColumns = (
+  onViewDetails: BookingRowProps["onViewDetails"]
+): RecordColumn<AdminBooking>[] => [
+  {
+    header: "Booking ID",
+    cell: (booking) => <BookingIdButton booking={booking} onViewDetails={onViewDetails} />,
+  },
   { header: "Service", cell: ({ service }) => SERVICE_LABELS[service] },
   { header: "Client", cell: ({ client }) => client },
   { header: "Professional", cell: ({ professional }) => professional },
@@ -105,17 +135,17 @@ const COLUMNS: RecordColumn<AdminBooking>[] = [
   },
   {
     header: "Action",
-    cell: (booking) => <BookingActions booking={booking} />,
+    cell: (booking) => <BookingActions booking={booking} onViewDetails={onViewDetails} />,
     className: "w-20 text-center",
   },
 ]
 
-function BookingCard({ booking }: { booking: AdminBooking }) {
+function BookingCard({ booking, onViewDetails }: BookingRowProps) {
   return (
     <div className="flex items-start gap-3">
       <div className="flex min-w-0 flex-1 flex-col gap-2 text-sm leading-[1.3]">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="text-ink-strong">#{booking.id}</p>
+          <BookingIdButton booking={booking} onViewDetails={onViewDetails} />
           <BookingBadge status={booking.status} />
         </div>
         <p className="text-ink-strong">
@@ -130,18 +160,22 @@ function BookingCard({ booking }: { booking: AdminBooking }) {
           className="text-xs text-muted-foreground"
         />
       </div>
-      <BookingActions booking={booking} />
+      <BookingActions booking={booking} onViewDetails={onViewDetails} />
     </div>
   )
 }
 
 export function AdminBookings() {
-  const directory = useSampleDirectory({
-    items: MOCK_BOOKINGS,
-    initialFilters: INITIAL_BOOKING_FILTERS,
-    filter: filterBookings,
-  })
+  const directory = useAdminBookings()
   const { filters, update } = directory
+  const { data: metrics, dataUpdatedAt } = useAdminBookingMetrics()
+  const [viewing, setViewing] = useState<AdminBooking | null>(null)
+  const [isDetailsOpen, setIsDetailsOpen] = useState(false)
+
+  const viewDetails = (booking: AdminBooking) => {
+    setViewing(booking)
+    setIsDetailsOpen(true)
+  }
 
   return (
     <>
@@ -151,9 +185,9 @@ export function AdminBookings() {
         action={<ExportButton noun="bookings" />}
       />
 
-      <StatGrid aria-label="Booking totals" stats={STATS} />
+      <StatGrid aria-label="Booking totals" stats={metrics ? toBookingStats(metrics) : null} />
 
-      <LiveActivity />
+      {metrics && <LiveActivity event={metrics.latestEvent} syncedAt={new Date(dataUpdatedAt)} />}
 
       <RecordsDirectory
         directory={directory}
@@ -179,9 +213,11 @@ export function AdminBookings() {
             />
           </>
         }
-        columns={COLUMNS}
-        renderCard={(booking) => <BookingCard booking={booking} />}
+        columns={bookingColumns(viewDetails)}
+        renderCard={(booking) => <BookingCard booking={booking} onViewDetails={viewDetails} />}
       />
+
+      <BookingDetailsSheet booking={viewing} open={isDetailsOpen} onOpenChange={setIsDetailsOpen} />
     </>
   )
 }

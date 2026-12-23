@@ -24,6 +24,7 @@ interface ReceivedReviewResponse extends ReviewResponse {
   bookingReference: string
   serviceCategory: CareCategorySlug
   serviceDetail: string
+  report: ReceivedReview["report"]
 }
 
 const RECEIVED_PATH = "/v1/professional/reviews"
@@ -52,6 +53,7 @@ const toReceivedReview = (review: ReceivedReviewResponse): ReceivedReview => ({
   service: getCategoryLabel(review.serviceCategory),
   serviceDetail: review.serviceDetail,
   bookingReference: review.bookingReference,
+  report: review.report,
 })
 
 export async function getProfessionalReviews(professionalId: string, page: number) {
@@ -81,4 +83,8 @@ export async function postReviewReply(id: string, reply: string) {
 
 export async function deleteReviewReply(id: string) {
   await apiClient.delete(replyPath(id))
+}
+
+export async function reportReview(id: string, reason: string) {
+  await apiClient.post(`${RECEIVED_PATH}/${id}/report`, { reason })
 }

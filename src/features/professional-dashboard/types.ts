@@ -35,15 +35,6 @@ export interface BlockedTime extends TimeRange {
   isFullDay: boolean
 }
 
-export type ActivityKind = "request" | "confirmed" | "message"
-
-export interface Activity {
-  id: string
-  kind: ActivityKind
-  title: string
-  at: Date
-}
-
 export type TransactionStatus = "completed" | "upcoming" | "cancelled"
 
 export interface Transaction {

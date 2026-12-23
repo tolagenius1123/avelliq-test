@@ -1,6 +1,8 @@
 import type { LucideIcon } from "lucide-react"
 import type { StaticImageData } from "next/image"
 
+import type { Review } from "@/features/reviews/types"
+
 export type OverviewPeriod = "7-days" | "30-days" | "90-days" | "yearly"
 
 export interface GrowthPoint {
@@ -153,7 +155,7 @@ export interface DateFilters<TStatus extends string> {
   date: DateJoinedFilter
 }
 
-export type AdminBookingStatus = "in-progress" | "pending" | "completed" | "cancelled"
+export type AdminBookingStatus = "upcoming" | "in-progress" | "completed" | "cancelled"
 
 export interface AdminBooking {
   id: string
@@ -165,50 +167,83 @@ export interface AdminBooking {
   bookedAt: Date
 }
 
-export type BookingMetrics = Record<AdminBookingStatus, number>
+export interface AdminBookingDetail extends AdminBooking {
+  serviceDetail: string
+  location: string
+  startsAt: Date
+  endsAt: Date
+  hours: number
+  hourlyRate: number
+  careAmount: number
+  serviceFee: number
+  /** For example "Visa ending in 4242"; empty when no card was charged. */
+  paymentMethod: string
+  paidAt: Date | null
+  refundedAt: Date | null
+}
 
 export interface BookingEvent {
   bookingId: string
-  status: AdminBookingStatus
+  kind: "booked" | "cancelled"
   at: Date
-  syncedAt: Date
+}
+
+export interface BookingMetrics {
+  upcoming: number
+  inProgress: number
+  completed: number
+  cancelled: number
+  latestEvent: BookingEvent | null
 }
 
 export type BookingFilters = DateFilters<AdminBookingStatus>
 
 export type PaymentStatus = "paid" | "pending" | "refunded" | "failed"
 
+/** Each booking has one payment, so `id` is the booking's ID. */
 export interface AdminPayment {
   id: string
-  bookingId: string
   client: string
   professional: string
   service: ServiceCategory
-  card: { brand: string; last4: string }
+  /** For example "Visa ending in 4242"; empty until a card is known. */
+  method: string
+  /** Finds the payment in the Stripe dashboard. */
+  stripePaymentId: string | null
   amount: number
   status: PaymentStatus
   createdAt: Date
-  updatedAt: Date
+  paidAt: Date | null
+  refundedAt: Date | null
+  failedAt: Date | null
+}
+
+export interface PaymentMetrics {
+  collected: number
+  pending: number
+  refunded: number
+  failedCount: number
 }
 
 export type PaymentFilters = DateFilters<PaymentStatus>
 
 export type ReviewStatus = "published" | "flagged" | "hidden"
 
-export interface AdminReview {
-  id: string
+export interface AdminReview extends Review {
   bookingId: string
   service: ServiceCategory
-  text: string
-  rating: number
   client: string
   professional: string
   status: ReviewStatus
-  submittedAt: Date
+  /** Why the professional reported it; kept after an admin decides. */
+  report: { reason: string; at: Date } | null
+  /** When an admin last kept, hid or restored it. */
+  moderatedAt: Date | null
 }
 
 export interface ReviewMetrics {
-  averageRating: number
+  /** Null until there is a review that isn't hidden. */
+  averageRating: number | null
   total: number
   flagged: number
   hidden: number

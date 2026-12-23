@@ -1,67 +1,27 @@
 "use client"
 
-import { Activity, CreditCard, type LucideIcon } from "lucide-react"
+import { CircleCheck, CircleX, CreditCard, RotateCcw } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { SheetClose } from "@/components/ui/sheet"
 import { formatCurrency } from "@/lib/currency"
 
 import { SERVICE_LABELS } from "../lib/filter-professionals"
-import { formatCard } from "../lib/format"
+import { formatPaymentMethod } from "../lib/format"
 import type { AdminPayment, PaymentStatus } from "../types"
 import { AdminDetailsSheet, SheetDetail, SheetSectionTitle } from "./admin-details-sheet"
-import { CentralTime } from "./central-time"
+import { ActivityRow, AmountRow } from "./sheet-rows"
 import { PaymentBadge } from "./status-badges"
 
-const STATUS_COPY: Record<PaymentStatus, { summary: string; event: string }> = {
-  paid: { summary: "Payment was captured successfully.", event: "Payment captured" },
-  pending: {
-    summary: "Payment is awaiting capture. No funds have been collected.",
-    event: "Awaiting capture",
-  },
-  refunded: {
-    summary: "The full amount was returned to the client's card.",
-    event: "Payment refunded",
-  },
-  failed: {
-    summary: "The card was declined. No funds have been collected.",
-    event: "Payment failed",
-  },
-}
-
-function AmountRow({ label, amount }: { label: string; amount: number }) {
-  return (
-    <div className="flex items-center justify-between gap-4 py-2.5">
-      <dt className="text-sm leading-[1.3] text-muted-foreground">{label}</dt>
-      <dd className="text-base leading-[1.4] text-ink-strong tabular-nums">
-        {formatCurrency(amount)}
-      </dd>
-    </div>
-  )
-}
-
-function ActivityRow({ icon: Icon, label, at }: { icon: LucideIcon; label: string; at: Date }) {
-  return (
-    <li className="flex items-start gap-3">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/7 text-ink-strong">
-        <Icon aria-hidden="true" strokeWidth={1.5} className="size-5" />
-      </span>
-      <div className="flex min-w-0 flex-col gap-1">
-        <p className="text-base leading-[1.4] text-ink-strong">{label}</p>
-        <CentralTime
-          date={at}
-          show="date-time"
-          className="text-sm leading-[1.3] text-muted-foreground"
-        />
-      </div>
-    </li>
-  )
+const STATUS_SUMMARY: Record<PaymentStatus, string> = {
+  paid: "Payment was captured successfully.",
+  pending: "The client hasn't finished paying. No funds have been collected.",
+  refunded: "The full amount was returned to the client's card.",
+  failed: "The payment was never completed. No funds have been collected.",
 }
 
 function PaymentDetails({ payment }: { payment: AdminPayment }) {
-  const { status, amount } = payment
-  const { summary, event } = STATUS_COPY[status]
-  const wasCaptured = status === "paid" || status === "refunded"
+  const { status, amount, paidAt, refundedAt, failedAt } = payment
 
   return (
     <div className="flex flex-col gap-7 px-5 py-6 sm:px-7">
@@ -75,14 +35,14 @@ function PaymentDetails({ payment }: { payment: AdminPayment }) {
           </div>
           <PaymentBadge status={status} />
         </div>
-        <p className="text-sm leading-[1.3] text-muted-foreground">{summary}</p>
+        <p className="text-sm leading-[1.3] text-muted-foreground">{STATUS_SUMMARY[status]}</p>
       </section>
 
       <section className="flex flex-col gap-3">
         <SheetSectionTitle>Amount breakdown</SheetSectionTitle>
         <dl className="flex flex-col divide-y divide-stroke">
-          <AmountRow label="Amount captured" amount={wasCaptured ? amount : 0} />
-          <AmountRow label="Amount refunded" amount={status === "refunded" ? amount : 0} />
+          <AmountRow label="Amount captured" amount={paidAt ? amount : 0} />
+          <AmountRow label="Amount refunded" amount={refundedAt ? amount : 0} />
         </dl>
       </section>
 
@@ -90,12 +50,12 @@ function PaymentDetails({ payment }: { payment: AdminPayment }) {
         <SheetSectionTitle>Transaction information</SheetSectionTitle>
         <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <SheetDetail label="Client">{payment.client}</SheetDetail>
-          <SheetDetail label="Payment method">{formatCard(payment.card)}</SheetDetail>
-          <SheetDetail label="Booking ID">{payment.bookingId}</SheetDetail>
+          <SheetDetail label="Payment method">{formatPaymentMethod(payment.method)}</SheetDetail>
+          <SheetDetail label="Booking ID">#{payment.id}</SheetDetail>
           <SheetDetail label="Service">{SERVICE_LABELS[payment.service]}</SheetDetail>
           <SheetDetail label="Professional">{payment.professional}</SheetDetail>
-          <SheetDetail label="Last updated">
-            <CentralTime date={payment.updatedAt} show="date-time" />
+          <SheetDetail label="Stripe payment ID">
+            <span className="break-all">{payment.stripePaymentId ?? "None"}</span>
           </SheetDetail>
         </dl>
       </section>
@@ -103,7 +63,9 @@ function PaymentDetails({ payment }: { payment: AdminPayment }) {
       <section className="flex flex-col gap-3.5">
         <SheetSectionTitle>Payment activity</SheetSectionTitle>
         <ol className="flex flex-col gap-3.5">
-          <ActivityRow icon={Activity} label={event} at={payment.updatedAt} />
+          {refundedAt && <ActivityRow icon={RotateCcw} label="Payment refunded" at={refundedAt} />}
+          {failedAt && <ActivityRow icon={CircleX} label="Payment not completed" at={failedAt} />}
+          {paidAt && <ActivityRow icon={CircleCheck} label="Payment captured" at={paidAt} />}
           <ActivityRow icon={CreditCard} label="Payment initiated" at={payment.createdAt} />
         </ol>
       </section>
@@ -121,7 +83,7 @@ export function PaymentDetailsSheet({ payment, open, onOpenChange }: PaymentDeta
   return (
     <AdminDetailsSheet
       title="Payment details"
-      subtitle={payment?.id}
+      subtitle={payment ? `Booking #${payment.id}` : undefined}
       description="Amount, transaction information and activity for this payment"
       open={open && payment !== null}
       onOpenChange={onOpenChange}

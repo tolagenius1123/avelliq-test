@@ -131,10 +131,3 @@ export function formatTimeAgo(date: Date, now: Date) {
   if (hours < HOURS_PER_DAY) return relativeTimeFormat.format(-hours, "hour")
   return relativeTimeFormat.format(-Math.round(hours / HOURS_PER_DAY), "day")
 }
-
-export function getDayPeriod(date: Date) {
-  const hour = date.getHours()
-  if (hour < 12) return "morning"
-  if (hour < 17) return "afternoon"
-  return "evening"
-}

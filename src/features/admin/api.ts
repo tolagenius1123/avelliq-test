@@ -1,13 +1,26 @@
+import { toReview, type ReviewResponse } from "@/features/reviews/lib/to-review"
 import { apiClient } from "@/lib/api/api-client"
 
 import type {
+  AdminBooking,
+  AdminBookingDetail,
   AdminPage,
+  AdminPayment,
   AdminProfessional,
   AdminProfessionalDetail,
+  AdminReview,
   AdminUser,
   AdminUserDetail,
+  BookingEvent,
+  BookingFilters,
+  BookingMetrics,
+  PaymentFilters,
+  PaymentMetrics,
   ProfessionalFilters,
   ProfessionalMetrics,
+  ReviewFilters,
+  ReviewMetrics,
+  ReviewStatus,
   UserFilters,
   UserMetrics,
 } from "./types"
@@ -47,8 +60,9 @@ const toDate = (value: string) => new Date(value)
 const toOptionalDate = (value: string | null) => (value ? new Date(value) : null)
 const withDate = <T extends { at: string }>(item: T) => ({ ...item, at: toDate(item.at) })
 
-const pageParams = (query: string, page: number) => ({
-  q: query.trim() || undefined,
+/** Directory searches are POSTs, so the names and emails admins look for stay out of URLs. */
+const searchBody = (query: string, page: number) => ({
+  query: query.trim() || undefined,
   page,
   pageSize: ADMIN_PAGE_SIZE,
 })
@@ -66,12 +80,10 @@ export async function getAdminUsers(
   filters: UserFilters,
   page: number
 ): Promise<AdminPage<AdminUser>> {
-  const { data } = await apiClient.get<AdminPage<UserResponse>>(`${ADMIN_PATH}/users`, {
-    params: {
-      ...pageParams(filters.query, page),
-      status: allToUndefined(filters.status),
-      joined: allToUndefined(filters.joined),
-    },
+  const { data } = await apiClient.post<AdminPage<UserResponse>>(`${ADMIN_PATH}/users/search`, {
+    ...searchBody(filters.query, page),
+    status: allToUndefined(filters.status),
+    joined: allToUndefined(filters.joined),
   })
   return { ...data, items: data.items.map(toUser) }
 }
@@ -99,14 +111,12 @@ export async function getAdminProfessionals(
   filters: ProfessionalFilters,
   page: number
 ): Promise<AdminPage<AdminProfessional>> {
-  const { data } = await apiClient.get<AdminPage<ProfessionalResponse>>(
-    `${ADMIN_PATH}/professionals`,
+  const { data } = await apiClient.post<AdminPage<ProfessionalResponse>>(
+    `${ADMIN_PATH}/professionals/search`,
     {
-      params: {
-        ...pageParams(filters.query, page),
-        service: allToUndefined(filters.service),
-        verification: allToUndefined(filters.verification),
-      },
+      ...searchBody(filters.query, page),
+      service: allToUndefined(filters.service),
+      verification: allToUndefined(filters.verification),
     }
   )
   return { ...data, items: data.items.map(toProfessional) }
@@ -130,4 +140,161 @@ export async function getAdminProfessional(id: string): Promise<AdminProfessiona
     })),
     activity: data.activity.map(withDate),
   }
+}
+
+interface BookingResponse extends Omit<AdminBooking, "amount" | "bookedAt"> {
+  totalCents: number
+  bookedAt: string
+}
+
+interface BookingDetailResponse
+  extends
+    BookingResponse,
+    Pick<
+      AdminBookingDetail,
+      "serviceDetail" | "location" | "hours" | "hourlyRate" | "paymentMethod"
+    > {
+  startsAt: string
+  endsAt: string
+  careAmountCents: number
+  serviceFeeCents: number
+  paidAt: string | null
+  refundedAt: string | null
+}
+
+interface BookingMetricsResponse extends Omit<BookingMetrics, "latestEvent"> {
+  latestEvent: (Omit<BookingEvent, "at"> & { at: string }) | null
+}
+
+const toDollars = (cents: number) => cents / 100
+
+const toBooking = ({ totalCents, bookedAt, ...booking }: BookingResponse): AdminBooking => ({
+  ...booking,
+  amount: toDollars(totalCents),
+  bookedAt: toDate(bookedAt),
+})
+
+export async function getAdminBookings(
+  filters: BookingFilters,
+  page: number
+): Promise<AdminPage<AdminBooking>> {
+  const { data } = await apiClient.post<AdminPage<BookingResponse>>(
+    `${ADMIN_PATH}/bookings/search`,
+    {
+      ...searchBody(filters.query, page),
+      status: allToUndefined(filters.status),
+      booked: allToUndefined(filters.date),
+    }
+  )
+  return { ...data, items: data.items.map(toBooking) }
+}
+
+export async function getAdminBookingMetrics(): Promise<BookingMetrics> {
+  const { data } = await apiClient.get<BookingMetricsResponse>(`${ADMIN_PATH}/bookings/metrics`)
+  return { ...data, latestEvent: data.latestEvent && withDate(data.latestEvent) }
+}
+
+export async function getAdminBooking(id: string): Promise<AdminBookingDetail> {
+  const { data } = await apiClient.get<BookingDetailResponse>(`${ADMIN_PATH}/bookings/${id}`)
+  const { careAmountCents, serviceFeeCents, ...booking } = data
+  return {
+    ...booking,
+    ...toBooking(data),
+    startsAt: toDate(data.startsAt),
+    endsAt: toDate(data.endsAt),
+    careAmount: toDollars(careAmountCents),
+    serviceFee: toDollars(serviceFeeCents),
+    paidAt: toOptionalDate(data.paidAt),
+    refundedAt: toOptionalDate(data.refundedAt),
+  }
+}
+
+type PaymentDates = "createdAt" | "paidAt" | "refundedAt" | "failedAt"
+
+interface PaymentResponse extends Omit<AdminPayment, "amount" | PaymentDates> {
+  amountCents: number
+  createdAt: string
+  paidAt: string | null
+  refundedAt: string | null
+  failedAt: string | null
+}
+
+const toPayment = ({ amountCents, ...payment }: PaymentResponse): AdminPayment => ({
+  ...payment,
+  amount: toDollars(amountCents),
+  createdAt: toDate(payment.createdAt),
+  paidAt: toOptionalDate(payment.paidAt),
+  refundedAt: toOptionalDate(payment.refundedAt),
+  failedAt: toOptionalDate(payment.failedAt),
+})
+
+export async function getAdminPayments(
+  filters: PaymentFilters,
+  page: number
+): Promise<AdminPage<AdminPayment>> {
+  const { data } = await apiClient.post<AdminPage<PaymentResponse>>(
+    `${ADMIN_PATH}/payments/search`,
+    {
+      ...searchBody(filters.query, page),
+      status: allToUndefined(filters.status),
+      created: allToUndefined(filters.date),
+    }
+  )
+  return { ...data, items: data.items.map(toPayment) }
+}
+
+export async function getAdminPaymentMetrics(): Promise<PaymentMetrics> {
+  const { data } = await apiClient.get<{
+    collectedCents: number
+    pendingCents: number
+    refundedCents: number
+    failedCount: number
+  }>(`${ADMIN_PATH}/payments/metrics`)
+  return {
+    collected: toDollars(data.collectedCents),
+    pending: toDollars(data.pendingCents),
+    refunded: toDollars(data.refundedCents),
+    failedCount: data.failedCount,
+  }
+}
+
+type AdminReviewResponse = ReviewResponse &
+  Pick<AdminReview, "bookingId" | "service" | "client" | "professional" | "status"> & {
+    report: { reason: string; at: string } | null
+    moderatedAt: string | null
+  }
+
+const toAdminReview = (review: AdminReviewResponse): AdminReview => ({
+  ...toReview(review),
+  bookingId: review.bookingId,
+  service: review.service,
+  client: review.client,
+  professional: review.professional,
+  status: review.status,
+  report: review.report && withDate(review.report),
+  moderatedAt: toOptionalDate(review.moderatedAt),
+})
+
+export async function getAdminReviews(
+  filters: ReviewFilters,
+  page: number
+): Promise<AdminPage<AdminReview>> {
+  const { data } = await apiClient.post<AdminPage<AdminReviewResponse>>(
+    `${ADMIN_PATH}/reviews/search`,
+    {
+      ...searchBody(filters.query, page),
+      rating: filters.rating === "all" ? undefined : Number(filters.rating),
+      status: allToUndefined(filters.status),
+    }
+  )
+  return { ...data, items: data.items.map(toAdminReview) }
+}
+
+export async function getAdminReviewMetrics(): Promise<ReviewMetrics> {
+  const { data } = await apiClient.get<ReviewMetrics>(`${ADMIN_PATH}/reviews/metrics`)
+  return data
+}
+
+export async function moderateReview(id: string, status: Exclude<ReviewStatus, "flagged">) {
+  await apiClient.put(`${ADMIN_PATH}/reviews/${id}/status`, { status })
 }

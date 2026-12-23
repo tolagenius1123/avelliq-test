@@ -1,10 +1,7 @@
 import { SAMPLE_NOW } from "../data/sample-clock"
 import type {
-  AdminBooking,
   AdminBookingStatus,
   AdminContent,
-  AdminPayment,
-  AdminReview,
   AdminService,
   BookingFilters,
   ContentFilters,
@@ -20,7 +17,6 @@ import type {
   ServiceFilters,
   ServiceStatus,
 } from "../types"
-import { SERVICE_LABELS } from "./filter-professionals"
 import { JOINED_OPTIONS } from "./filter-users"
 
 const DAY_MS = 86_400_000
@@ -32,8 +28,8 @@ const DATE_FILTER_DAYS: Record<Exclude<DateJoinedFilter, "all">, number> = {
 }
 
 export const BOOKING_STATUS_LABELS: Record<AdminBookingStatus, string> = {
+  upcoming: "Upcoming",
   "in-progress": "In progress",
-  pending: "Pending",
   completed: "Completed",
   cancelled: "Cancelled",
 }
@@ -126,22 +122,6 @@ function filterByStatusAndDate<TStatus extends string, TItem extends { status: T
   )
 }
 
-export const filterBookings = (bookings: AdminBooking[], filters: BookingFilters) =>
-  filterByStatusAndDate(
-    bookings,
-    filters,
-    ({ bookedAt }) => bookedAt,
-    ({ id, client, professional, service }) => [id, client, professional, SERVICE_LABELS[service]]
-  )
-
-export const filterPayments = (payments: AdminPayment[], filters: PaymentFilters) =>
-  filterByStatusAndDate(
-    payments,
-    filters,
-    ({ updatedAt }) => updatedAt,
-    ({ id, bookingId, client }) => [id, bookingId, client]
-  )
-
 export const filterServices = (services: AdminService[], filters: ServiceFilters) =>
   filterByStatusAndDate(
     services,
@@ -157,24 +137,3 @@ export const filterContents = (contents: AdminContent[], { query, type, status }
       (status === "all" || content.status === status) &&
       matchesQuery(query, [content.title, content.path])
   )
-
-/** Flagged reviews lead the queue; within each group the newest comes first. */
-export const filterReviews = (reviews: AdminReview[], { query, rating, status }: ReviewFilters) =>
-  reviews
-    .filter(
-      (review) =>
-        (rating === "all" || review.rating === Number(rating)) &&
-        (status === "all" || review.status === status) &&
-        matchesQuery(query, [
-          review.text,
-          review.client,
-          review.professional,
-          review.bookingId,
-          SERVICE_LABELS[review.service],
-        ])
-    )
-    .sort(
-      (first, second) =>
-        Number(second.status === "flagged") - Number(first.status === "flagged") ||
-        second.submittedAt.getTime() - first.submittedAt.getTime()
-    )

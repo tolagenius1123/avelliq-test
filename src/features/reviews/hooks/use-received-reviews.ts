@@ -5,7 +5,13 @@ import { toast } from "sonner"
 
 import { getApiErrorMessage } from "@/lib/api/api-client"
 
-import { deleteReviewReply, getRatingSummary, getReceivedReviews, postReviewReply } from "../api"
+import {
+  deleteReviewReply,
+  getRatingSummary,
+  getReceivedReviews,
+  postReviewReply,
+  reportReview,
+} from "../api"
 import type { ReviewFilter } from "../lib/ratings"
 import { reviewKeys } from "./review-keys"
 
@@ -21,7 +27,7 @@ export function useReceivedReviews(filter: ReviewFilter, page: number) {
 export const useRatingSummary = () =>
   useQuery({ queryKey: reviewKeys.summary, queryFn: getRatingSummary })
 
-function useReplyMutation<Variables>(
+function useReviewMutation<Variables>(
   mutationFn: (variables: Variables) => Promise<void>,
   successMessage: string,
   errorMessage: string
@@ -36,16 +42,28 @@ function useReplyMutation<Variables>(
   })
 }
 
+interface ReviewText {
+  id: string
+  text: string
+}
+
 export const usePostReviewReply = () =>
-  useReplyMutation(
-    ({ id, reply }: { id: string; reply: string }) => postReviewReply(id, reply),
+  useReviewMutation(
+    ({ id, text }: ReviewText) => postReviewReply(id, text),
     "Your reply is posted.",
     "We couldn't post your reply. Please try again."
   )
 
 export const useDeleteReviewReply = () =>
-  useReplyMutation(
+  useReviewMutation(
     deleteReviewReply,
     "Your response was deleted.",
     "We couldn't delete your response. Please try again."
+  )
+
+export const useReportReview = () =>
+  useReviewMutation(
+    ({ id, text }: ReviewText) => reportReview(id, text),
+    "Your report is sent. We'll check this review.",
+    "We couldn't send your report. Please try again."
   )

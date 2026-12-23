@@ -11,7 +11,7 @@ const mediumDateFormat = new Intl.DateTimeFormat("en-US", {
   ...UTC,
 })
 
-const OUTCOME_ORDER: AdminBookingStatus[] = ["completed", "pending", "in-progress", "cancelled"]
+const OUTCOME_ORDER: AdminBookingStatus[] = ["completed", "upcoming", "in-progress", "cancelled"]
 
 export interface MetricChange {
   value: number

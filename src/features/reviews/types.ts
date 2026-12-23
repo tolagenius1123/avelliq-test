@@ -27,6 +27,8 @@ export interface ReceivedReview extends Review {
   service: string
   serviceDetail: string
   bookingReference: string
+  /** The professional's own report: open until an admin decides, then closed. */
+  report: "open" | "closed" | null
 }
 
 export type RatingCounts = Record<StarRatingValue, number>

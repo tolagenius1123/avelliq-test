@@ -1,24 +1,41 @@
 "use client"
 
-import { keepPreviousData, useQuery } from "@tanstack/react-query"
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
+import { toast } from "sonner"
 
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
+import { getApiErrorMessage } from "@/lib/api/api-client"
 import type { PageSlice } from "@/lib/pagination"
 
 import {
+  getAdminBooking,
+  getAdminBookingMetrics,
+  getAdminBookings,
+  getAdminPaymentMetrics,
+  getAdminPayments,
   getAdminProfessional,
   getAdminProfessionalMetrics,
   getAdminProfessionals,
+  getAdminReviewMetrics,
+  getAdminReviews,
   getAdminUser,
   getAdminUserMetrics,
   getAdminUsers,
+  moderateReview,
 } from "../api"
 import { INITIAL_PROFESSIONAL_FILTERS } from "../lib/filter-professionals"
+import {
+  INITIAL_BOOKING_FILTERS,
+  INITIAL_PAYMENT_FILTERS,
+  INITIAL_REVIEW_FILTERS,
+} from "../lib/filter-records"
 import { INITIAL_USER_FILTERS } from "../lib/filter-users"
-import type { AdminPage } from "../types"
+import type { AdminPage, AdminReview } from "../types"
 
 const SEARCH_DEBOUNCE_MS = 300
+/** Bookings, payments and reviews change as people use Avelliq, so an open page keeps itself current. */
+const POLL_MS = 60_000
 
 export const adminKeys = {
   users: (params: unknown) => ["admin", "users", params] as const,
@@ -27,6 +44,14 @@ export const adminKeys = {
   professionals: (params: unknown) => ["admin", "professionals", params] as const,
   professionalMetrics: ["admin", "professionals", "metrics"] as const,
   professional: (id: string) => ["admin", "professionals", "detail", id] as const,
+  bookings: (params: unknown) => ["admin", "bookings", params] as const,
+  bookingMetrics: ["admin", "bookings", "metrics"] as const,
+  booking: (id: string) => ["admin", "bookings", "detail", id] as const,
+  payments: (params: unknown) => ["admin", "payments", params] as const,
+  paymentMetrics: ["admin", "payments", "metrics"] as const,
+  allReviews: ["admin", "reviews"] as const,
+  reviews: (params: unknown) => ["admin", "reviews", params] as const,
+  reviewMetrics: ["admin", "reviews", "metrics"] as const,
 }
 
 function toPageSlice<T>({ items, total, page, pageSize }: AdminPage<T>): PageSlice<T> {
@@ -43,6 +68,7 @@ interface DirectoryOptions<TFilters extends { query: string }, TItem> {
   initialFilters: TFilters
   queryKey: (params: { filters: TFilters; page: number }) => readonly unknown[]
   fetchPage: (filters: TFilters, page: number) => Promise<AdminPage<TItem>>
+  refetchInterval?: number
 }
 
 export interface AdminDirectory<TFilters, TItem> {
@@ -60,6 +86,7 @@ function useAdminDirectory<TFilters extends { query: string }, TItem>({
   initialFilters,
   queryKey,
   fetchPage,
+  refetchInterval,
 }: DirectoryOptions<TFilters, TItem>): AdminDirectory<TFilters, TItem> {
   const [filters, setFilters] = useState(initialFilters)
   const [page, setPage] = useState(1)
@@ -70,6 +97,7 @@ function useAdminDirectory<TFilters extends { query: string }, TItem>({
     queryKey: queryKey({ filters: requested, page }),
     queryFn: () => fetchPage(requested, page),
     placeholderData: keepPreviousData,
+    refetchInterval,
   })
 
   const update = (changes: Partial<TFilters>) => {
@@ -121,3 +149,77 @@ export const useAdminProfessional = (id: string | undefined) =>
     queryFn: () => getAdminProfessional(id!),
     enabled: Boolean(id),
   })
+
+export const useAdminBookings = () =>
+  useAdminDirectory({
+    initialFilters: INITIAL_BOOKING_FILTERS,
+    queryKey: adminKeys.bookings,
+    fetchPage: getAdminBookings,
+    refetchInterval: POLL_MS,
+  })
+
+export const useAdminBookingMetrics = () =>
+  useQuery({
+    queryKey: adminKeys.bookingMetrics,
+    queryFn: getAdminBookingMetrics,
+    refetchInterval: POLL_MS,
+  })
+
+export const useAdminBooking = (id: string | undefined) =>
+  useQuery({
+    queryKey: adminKeys.booking(id ?? ""),
+    queryFn: () => getAdminBooking(id!),
+    enabled: Boolean(id),
+  })
+
+export const useAdminPayments = () =>
+  useAdminDirectory({
+    initialFilters: INITIAL_PAYMENT_FILTERS,
+    queryKey: adminKeys.payments,
+    fetchPage: getAdminPayments,
+    refetchInterval: POLL_MS,
+  })
+
+export const useAdminPaymentMetrics = () =>
+  useQuery({
+    queryKey: adminKeys.paymentMetrics,
+    queryFn: getAdminPaymentMetrics,
+    refetchInterval: POLL_MS,
+  })
+
+export const useAdminReviews = () =>
+  useAdminDirectory({
+    initialFilters: INITIAL_REVIEW_FILTERS,
+    queryKey: adminKeys.reviews,
+    fetchPage: getAdminReviews,
+    refetchInterval: POLL_MS,
+  })
+
+export const useAdminReviewMetrics = () =>
+  useQuery({
+    queryKey: adminKeys.reviewMetrics,
+    queryFn: getAdminReviewMetrics,
+    refetchInterval: POLL_MS,
+  })
+
+interface ReviewDecision {
+  review: AdminReview
+  status: "published" | "hidden"
+}
+
+function describeDecision({ review, status }: ReviewDecision) {
+  if (status === "hidden") return "The review is hidden."
+  return review.status === "hidden" ? "The review is public again." : "The review stays public."
+}
+
+export function useModerateReview() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ review, status }: ReviewDecision) => moderateReview(review.id, status),
+    onSuccess: (_, decision) => toast.success(describeDecision(decision)),
+    onError: (error) =>
+      toast.error(getApiErrorMessage(error, "We couldn't update this review. Please try again.")),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: adminKeys.allReviews }),
+  })
+}

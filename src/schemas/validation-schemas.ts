@@ -435,17 +435,21 @@ export const reviewValidationSchema = yup.object({
 
 export type ReviewFormValues = yup.InferType<typeof reviewValidationSchema>
 
-export const REVIEW_REPLY_MAX_LENGTH = 500
+export const REVIEW_TEXT_MAX_LENGTH = 500
 
-export const reviewReplyValidationSchema = yup.object({
-  reply: yup
-    .string()
-    .trim()
-    .required("Write a response before posting.")
-    .max(REVIEW_REPLY_MAX_LENGTH, `Keep this under ${REVIEW_REPLY_MAX_LENGTH} characters.`),
-})
+const reviewTextSchema = (requiredMessage: string) =>
+  yup.object({
+    text: yup
+      .string()
+      .trim()
+      .required(requiredMessage)
+      .max(REVIEW_TEXT_MAX_LENGTH, `Keep this under ${REVIEW_TEXT_MAX_LENGTH} characters.`),
+  })
 
-export type ReviewReplyFormValues = yup.InferType<typeof reviewReplyValidationSchema>
+export const reviewReplyValidationSchema = reviewTextSchema("Write a response before posting.")
+export const reviewReportValidationSchema = reviewTextSchema("Tell us what's wrong with it.")
+
+export type ReviewTextFormValues = yup.InferType<typeof reviewReplyValidationSchema>
 
 export const adminSettingsValidationSchema = yup.object({
   workspaceName: requiredText("Workspace name is required.").max(

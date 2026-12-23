@@ -1,14 +1,10 @@
 import type { ReactNode, Ref } from "react"
 
-import { Skeleton } from "@/components/ui/skeleton"
-import { cn } from "@/lib/utils"
-
 interface DashboardPageHeaderProps {
   title: ReactNode
   description: string
   eyebrow?: ReactNode
   action?: ReactNode
-  isTitlePending?: boolean
   headingRef?: Ref<HTMLHeadingElement>
 }
 
@@ -17,7 +13,6 @@ export function DashboardPageHeader({
   description,
   eyebrow,
   action,
-  isTitlePending = false,
   headingRef,
 }: DashboardPageHeaderProps) {
   return (
@@ -28,14 +23,10 @@ export function DashboardPageHeader({
           <h1
             ref={headingRef}
             tabIndex={headingRef ? -1 : undefined}
-            className={cn(
-              "font-heading font-semibold text-primary outline-none",
-              isTitlePending && "sr-only"
-            )}
+            className="font-heading font-semibold text-primary outline-none"
           >
             {title}
           </h1>
-          {isTitlePending && <Skeleton className="h-[1.2em] w-75 max-w-full" />}
         </div>
         <p className="text-base leading-[1.4] text-muted-foreground">{description}</p>
       </div>

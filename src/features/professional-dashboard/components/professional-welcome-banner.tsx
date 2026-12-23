@@ -6,16 +6,12 @@ import Link from "next/link"
 import wave from "@/assets/images/dashboard/wave.png"
 import housekeeper from "@/assets/images/professional-dashboard/housekeeper.png"
 import livingRoom from "@/assets/images/professional-dashboard/living-room.jpg"
-import { Skeleton } from "@/components/ui/skeleton"
 import { buttonVariants } from "@/components/ui/button"
 import { ROUTES } from "@/config/site"
 import { useAuthenticatedUser } from "@/features/auth/hooks/use-auth-queries"
-import { useNow } from "@/hooks/use-now"
-import { getDayPeriod } from "@/lib/date"
 import { cn, getFirstName } from "@/lib/utils"
 
 export function ProfessionalWelcomeBanner() {
-  const now = useNow()
   const { displayName } = useAuthenticatedUser()
 
   return (
@@ -37,17 +33,8 @@ export function ProfessionalWelcomeBanner() {
       <div className="flex max-w-113 flex-col items-start gap-6 p-6 @3xl/page:p-8">
         <div className="flex flex-col gap-3.5">
           <h1 className="font-heading text-[26px] leading-[1.2] font-semibold text-primary @2xl/page:text-[32px]">
-            {now ? (
-              <>
-                Good {getDayPeriod(now)}, {getFirstName(displayName)}{" "}
-                <Image src={wave} alt="" className="inline-block size-7 align-[-0.1em]" />
-              </>
-            ) : (
-              <>
-                <span className="sr-only">Welcome, {getFirstName(displayName)}</span>
-                <Skeleton className="h-[1.2em] w-75 max-w-full" />
-              </>
-            )}
+            Welcome back, {getFirstName(displayName)}{" "}
+            <Image src={wave} alt="" className="inline-block size-7 align-[-0.1em]" />
           </h1>
           <p className="text-base leading-[1.4] text-ink-body">
             Here&apos;s what&apos;s happening on your care schedule today.

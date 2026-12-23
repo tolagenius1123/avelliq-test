@@ -9,7 +9,7 @@ import type { AdminBookingStatus } from "../types"
 
 const OUTCOME_CLASS: Record<AdminBookingStatus, string> = {
   completed: "bg-primary",
-  pending: "bg-warning",
+  upcoming: "bg-warning",
   "in-progress": "bg-info",
   cancelled: "bg-error",
 }

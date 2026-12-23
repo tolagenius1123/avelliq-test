@@ -1,61 +1,60 @@
 "use client"
 
 import { EyeOff, Flag, MessageSquare, Star } from "lucide-react"
+import { useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { DashboardCard } from "@/features/dashboard/components/dashboard-card"
 import { DashboardPageHeader } from "@/features/dashboard/components/dashboard-page-header"
 import { StatGrid } from "@/features/dashboard/components/stat-grid"
 import type { DashboardStat } from "@/features/dashboard/types"
-import { notifyComingSoon } from "@/lib/coming-soon"
 
-import { MOCK_REVIEWS, REVIEW_METRICS } from "../data/mock-reviews"
-import { useSampleDirectory } from "../hooks/use-sample-directory"
+import { useAdminReviewMetrics, useAdminReviews } from "../hooks/use-admin-queries"
 import { SERVICE_LABELS } from "../lib/filter-professionals"
 import {
-  filterReviews,
   INITIAL_REVIEW_FILTERS,
   RATING_OPTIONS,
   REVIEW_STATUS_LABELS,
   statusOptions,
 } from "../lib/filter-records"
 import { formatCount, formatRating } from "../lib/format"
-import type { AdminReview } from "../types"
+import type { AdminReview, ReviewMetrics } from "../types"
 import { CentralTime } from "./central-time"
 import { ExportButton } from "./export-button"
 import { DirectoryFilter, RecordsDirectory, type RecordColumn } from "./records-directory"
+import { ReviewDetailsSheet } from "./review-details-sheet"
 import { ReviewBadge } from "./status-badges"
 
 const STATUS_OPTIONS = statusOptions(REVIEW_STATUS_LABELS)
 
-const STATS: DashboardStat[] = [
+const toReviewStats = (metrics: ReviewMetrics): DashboardStat[] => [
   {
     icon: Star,
     label: "Average rating",
-    value: formatRating(REVIEW_METRICS.averageRating),
-    hint: "Published reviews",
+    value: metrics.averageRating === null ? "No ratings" : formatRating(metrics.averageRating),
+    hint: "Leaves out hidden reviews",
   },
   {
     icon: MessageSquare,
     label: "Total reviews",
-    value: formatCount(REVIEW_METRICS.total),
+    value: formatCount(metrics.total),
     hint: "All moderation statuses",
   },
   {
     icon: Flag,
     label: "Flagged reviews",
-    value: formatCount(REVIEW_METRICS.flagged),
+    value: formatCount(metrics.flagged),
     hint: "Awaiting moderation",
   },
   {
     icon: EyeOff,
     label: "Hidden reviews",
-    value: formatCount(REVIEW_METRICS.hidden),
+    value: formatCount(metrics.hidden),
     hint: "Not visible to clients",
   },
 ]
 
-function ModerationQueue() {
+function ModerationQueue({ flagged }: { flagged: number }) {
   return (
     <DashboardCard className="flex-row items-start gap-4 rounded-[10px] border-0 px-4 py-3.5 @2xl/page:items-center @2xl/page:px-5">
       <span className="flex size-9.5 shrink-0 items-center justify-center rounded-[8px] bg-warning/15 text-warning">
@@ -64,10 +63,11 @@ function ModerationQueue() {
       <div className="flex min-w-0 flex-1 flex-col items-start gap-3 @2xl/page:flex-row @2xl/page:items-center @2xl/page:justify-between">
         <div className="flex flex-col gap-1">
           <h2 className="font-heading text-xl leading-[1.2] font-medium text-ink-strong">
-            {formatCount(REVIEW_METRICS.flagged)} flagged reviews need attention
+            {formatCount(flagged)} {flagged === 1 ? "flagged review needs" : "flagged reviews need"}{" "}
+            attention
           </h2>
           <p className="text-sm leading-[1.3] text-muted-foreground">
-            Flagged reviews appear first so you can check reports before taking action.
+            Flagged reviews appear first so you can check each report before deciding.
           </p>
         </div>
         <p className="shrink-0 rounded-full bg-background px-3.5 py-1.75 text-sm leading-[1.3] text-primary">
@@ -91,30 +91,17 @@ function Rating({ value }: { value: number }) {
 function ReviewSummary({ review }: { review: AdminReview }) {
   return (
     <div className="flex flex-col gap-1 leading-[1.3]">
-      <p className="text-ink-strong">{review.text}</p>
+      <p className="line-clamp-2 wrap-break-word text-ink-strong">
+        {review.comment || "No written comment"}
+      </p>
       <p className="text-muted-foreground">
-        {SERVICE_LABELS[review.service]} · {review.bookingId}
+        {SERVICE_LABELS[review.service]} · #{review.bookingId}
       </p>
     </div>
   )
 }
 
-function ReviewAction({ review }: { review: AdminReview }) {
-  const label = review.status === "flagged" ? "Review" : "View"
-
-  return (
-    <Button
-      variant="link"
-      aria-label={`${label} ${review.client}'s review of ${review.professional}`}
-      onClick={notifyComingSoon}
-      className="h-9.5 px-1 text-sm font-normal text-primary"
-    >
-      {label}
-    </Button>
-  )
-}
-
-const COLUMNS: RecordColumn<AdminReview>[] = [
+const DETAIL_COLUMNS: RecordColumn<AdminReview>[] = [
   {
     header: "Review",
     cell: (review) => <ReviewSummary review={review} />,
@@ -127,24 +114,35 @@ const COLUMNS: RecordColumn<AdminReview>[] = [
   { header: "Status", cell: ({ status }) => <ReviewBadge status={status} /> },
   {
     header: "Submitted",
-    cell: ({ submittedAt }) => <CentralTime date={submittedAt} show="date" />,
+    cell: ({ createdAt }) => <CentralTime date={createdAt} show="date" />,
     cellClassName: "text-muted-foreground",
-  },
-  {
-    header: "Action",
-    cell: (review) => <ReviewAction review={review} />,
-    className: "w-24 text-center",
   },
 ]
 
 export function AdminReviews() {
-  const directory = useSampleDirectory({
-    items: MOCK_REVIEWS,
-    initialFilters: INITIAL_REVIEW_FILTERS,
-    filter: filterReviews,
-    pageSize: 7,
-  })
+  const directory = useAdminReviews()
   const { filters, update } = directory
+  const { data: metrics } = useAdminReviewMetrics()
+  const [viewing, setViewing] = useState<AdminReview | null>(null)
+  const [isDetailsOpen, setIsDetailsOpen] = useState(false)
+
+  const renderAction = (review: AdminReview) => {
+    const label = review.status === "flagged" ? "Review" : "View"
+
+    return (
+      <Button
+        variant="link"
+        aria-label={`${label} ${review.client}'s review of ${review.professional}`}
+        onClick={() => {
+          setViewing(review)
+          setIsDetailsOpen(true)
+        }}
+        className="h-9.5 px-1 text-sm font-normal text-primary"
+      >
+        {label}
+      </Button>
+    )
+  }
 
   return (
     <>
@@ -154,9 +152,9 @@ export function AdminReviews() {
         action={<ExportButton noun="reviews" />}
       />
 
-      <StatGrid aria-label="Review totals" stats={STATS} />
+      <StatGrid aria-label="Review totals" stats={metrics ? toReviewStats(metrics) : null} />
 
-      {REVIEW_METRICS.flagged > 0 && <ModerationQueue />}
+      {metrics && metrics.flagged > 0 && <ModerationQueue flagged={metrics.flagged} />}
 
       <RecordsDirectory
         directory={directory}
@@ -181,7 +179,10 @@ export function AdminReviews() {
             />
           </>
         }
-        columns={COLUMNS}
+        columns={[
+          ...DETAIL_COLUMNS,
+          { header: "Action", cell: renderAction, className: "w-24 text-center" },
+        ]}
         renderCard={(review) => (
           <div className="flex flex-col gap-2 text-sm leading-[1.3]">
             <div className="flex items-center justify-between gap-3 text-ink-strong">
@@ -194,15 +195,17 @@ export function AdminReviews() {
             </p>
             <div className="flex items-center justify-between gap-3">
               <CentralTime
-                date={review.submittedAt}
+                date={review.createdAt}
                 show="date"
                 className="text-xs text-muted-foreground"
               />
-              <ReviewAction review={review} />
+              {renderAction(review)}
             </div>
           </div>
         )}
       />
+
+      <ReviewDetailsSheet review={viewing} open={isDetailsOpen} onOpenChange={setIsDetailsOpen} />
     </>
   )
 }

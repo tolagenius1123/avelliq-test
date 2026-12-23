@@ -25,9 +25,9 @@ export const formatCentralClock = (date: Date) => `${centralClockFormat.format(d
 export const formatCentralDateTime = (date: Date) =>
   `${formatCentralDate(date)} · ${formatCentralTime(date)} CT`
 
-export const formatCard = ({ brand, last4 }: { brand: string; last4: string }) =>
-  `${brand} •• ${last4}`
-
 export const formatRating = (rating: number) => `${rating.toFixed(1)} / 5`
 
 export const formatPercent = (value: number) => `${value.toFixed(1)}%`
+
+/** The method is empty until a client enters a card. */
+export const formatPaymentMethod = (method: string) => method || "No card charged"
