@@ -6,7 +6,7 @@ import { CardHeading } from "@/features/professional-dashboard/components/card-h
 import { notifyComingSoon } from "@/lib/coming-soon"
 import { cn } from "@/lib/utils"
 
-import { QUICK_ACTIONS } from "../data/mock-overview"
+import { QUICK_ACTIONS } from "../data/overview-options"
 import type { QuickAction } from "../types"
 
 const actionClass = (primary?: boolean) =>

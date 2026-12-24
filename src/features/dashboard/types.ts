@@ -27,8 +27,8 @@ export interface DashboardStat {
   /** Counts are padded to two digits; preformatted values such as amounts are shown as given. */
   value: number | string
   hint?: string
-  /** Percentage change against the previous period, shown beside the value. */
-  trend?: number
+  /** Percentage change against the previous period, shown beside the value; null when unknown. */
+  trend?: number | null
 }
 
 export interface DashboardHeader {

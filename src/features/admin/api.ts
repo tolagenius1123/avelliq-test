@@ -2,6 +2,7 @@ import { toReview, type ReviewResponse } from "@/features/reviews/lib/to-review"
 import { apiClient } from "@/lib/api/api-client"
 
 import type {
+  AdminActivity,
   AdminBooking,
   AdminBookingDetail,
   AdminPage,
@@ -11,9 +12,14 @@ import type {
   AdminReview,
   AdminUser,
   AdminUserDetail,
+  ApplicationDecision,
   BookingEvent,
   BookingFilters,
   BookingMetrics,
+  GrowthPoint,
+  OverviewPeriod,
+  OverviewTotal,
+  OverviewTotals,
   PaymentFilters,
   PaymentMetrics,
   ProfessionalFilters,
@@ -21,6 +27,7 @@ import type {
   ReviewFilters,
   ReviewMetrics,
   ReviewStatus,
+  TopService,
   UserFilters,
   UserMetrics,
 } from "./types"
@@ -140,6 +147,10 @@ export async function getAdminProfessional(id: string): Promise<AdminProfessiona
     })),
     activity: data.activity.map(withDate),
   }
+}
+
+export async function decideApplication(id: string, decision: ApplicationDecision) {
+  await apiClient.put(`${ADMIN_PATH}/professionals/${id}/application`, { decision })
 }
 
 interface BookingResponse extends Omit<AdminBooking, "amount" | "bookedAt"> {
@@ -297,4 +308,42 @@ export async function getAdminReviewMetrics(): Promise<ReviewMetrics> {
 
 export async function moderateReview(id: string, status: Exclude<ReviewStatus, "flagged">) {
   await apiClient.put(`${ADMIN_PATH}/reviews/${id}/status`, { status })
+}
+
+export async function getOverviewTotals(period: OverviewPeriod): Promise<OverviewTotals> {
+  const { data } = await apiClient.get<
+    Omit<OverviewTotals, "revenue"> & { revenueCents: OverviewTotal }
+  >(`${ADMIN_PATH}/overview/totals`, { params: { period } })
+  const { revenueCents, ...totals } = data
+  return { ...totals, revenue: { ...revenueCents, value: toDollars(revenueCents.value) } }
+}
+
+export async function getPlatformGrowth(period: OverviewPeriod): Promise<GrowthPoint[]> {
+  const { data } = await apiClient.get<(Omit<GrowthPoint, "revenue"> & { revenueCents: number })[]>(
+    `${ADMIN_PATH}/overview/growth`,
+    { params: { period } }
+  )
+  return data.map(({ revenueCents, ...point }) => ({ ...point, revenue: toDollars(revenueCents) }))
+}
+
+export async function getTopServices() {
+  const { data } = await apiClient.get<TopService[]>(`${ADMIN_PATH}/overview/top-services`)
+  return data
+}
+
+type PaymentActivity = Extract<AdminActivity, { kind: "payment" }>
+type OtherActivity = Exclude<AdminActivity, PaymentActivity>
+/** The conditional type keeps each kind of activity separate, which a plain Omit would merge. */
+type WithoutDate<T> = T extends unknown ? Omit<T, "at"> : never
+type ActivityResponse = (
+  WithoutDate<OtherActivity> | (Omit<PaymentActivity, "at" | "amount"> & { amountCents: number })
+) & { at: string }
+
+export async function getAdminActivity(): Promise<AdminActivity[]> {
+  const { data } = await apiClient.get<ActivityResponse[]>(`${ADMIN_PATH}/overview/activity`)
+  return data.map((item) => {
+    if (item.kind !== "payment") return withDate(item)
+    const { amountCents, ...payment } = item
+    return { ...withDate(payment), amount: toDollars(amountCents) }
+  })
 }

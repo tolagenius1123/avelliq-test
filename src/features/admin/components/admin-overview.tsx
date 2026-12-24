@@ -11,54 +11,58 @@ import type { DashboardStat } from "@/features/dashboard/types"
 import { OptionSelect } from "@/features/professional-dashboard/components/option-select"
 import { formatCompactCurrency } from "@/lib/currency"
 
-import { ADMIN_PROFILE, OVERVIEW_TOTALS, STAT_PERIODS } from "../data/mock-overview"
+import { STAT_PERIODS } from "../data/overview-options"
+import { useOverviewTotals } from "../hooks/use-admin-queries"
 import { formatCount } from "../lib/format"
-import type { OverviewPeriod } from "../types"
+import type { OverviewPeriod, OverviewTotals } from "../types"
 import { AdminRecentActivity } from "./admin-recent-activity"
+import { OverviewLoadError } from "./overview-load-error"
 import { PlatformGrowthCard } from "./platform-growth-card"
 import { QuickActionsCard } from "./quick-actions-card"
 import { TopServicesCard } from "./top-services-card"
 
-function overviewStats(period: OverviewPeriod): DashboardStat[] {
-  const { users, professionals, bookings, revenue, trends } = OVERVIEW_TOTALS[period]
-
-  return [
-    {
-      icon: UsersRound,
-      label: "Total Users",
-      value: formatCount(users),
-      trend: trends[0],
-    },
-    {
-      icon: BriefcaseBusiness,
-      label: "Total Professionals",
-      value: formatCount(professionals),
-      trend: trends[1],
-    },
-    {
-      icon: CalendarDays,
-      label: "Total Bookings",
-      value: formatCount(bookings),
-      trend: trends[2],
-    },
-    {
-      icon: CreditCard,
-      label: "Total Revenue",
-      value: formatCompactCurrency(revenue),
-      trend: trends[3],
-    },
-  ]
-}
+const toOverviewStats = ({
+  users,
+  professionals,
+  bookings,
+  revenue,
+}: OverviewTotals): DashboardStat[] => [
+  {
+    icon: UsersRound,
+    label: "Total Users",
+    value: formatCount(users.value),
+    trend: users.change,
+  },
+  {
+    icon: BriefcaseBusiness,
+    label: "Total Professionals",
+    value: formatCount(professionals.value),
+    trend: professionals.change,
+  },
+  {
+    icon: CalendarDays,
+    label: "Total Bookings",
+    value: formatCount(bookings.value),
+    trend: bookings.change,
+  },
+  {
+    icon: CreditCard,
+    label: "Total Revenue",
+    value: formatCompactCurrency(revenue.value),
+    trend: revenue.change,
+  },
+]
 
 export function AdminOverview() {
   const [period, setPeriod] = useState<OverviewPeriod>("30-days")
+  const { data: totals, isError, refetch } = useOverviewTotals(period)
 
   return (
     <>
       <DashboardPageHeader
         title={
           <>
-            Hello {ADMIN_PROFILE.firstName}{" "}
+            Hello{" "}
             <Image
               src={wave}
               alt=""
@@ -80,7 +84,11 @@ export function AdminOverview() {
         }
       />
 
-      <StatGrid aria-label="Platform totals" stats={overviewStats(period)} />
+      {isError && !totals ? (
+        <OverviewLoadError subject="the platform totals" onRetry={() => void refetch()} />
+      ) : (
+        <StatGrid aria-label="Platform totals" stats={totals ? toOverviewStats(totals) : null} />
+      )}
 
       <div className="grid gap-5 @5xl/page:grid-cols-[minmax(0,1fr)_20.75rem]">
         <PlatformGrowthCard />

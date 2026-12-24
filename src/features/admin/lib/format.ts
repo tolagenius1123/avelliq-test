@@ -1,3 +1,5 @@
+import type { OverviewPeriod } from "../types"
+
 const countFormat = new Intl.NumberFormat("en-US")
 const compactFormat = new Intl.NumberFormat("en-US", { notation: "compact" })
 
@@ -31,3 +33,18 @@ export const formatPercent = (value: number) => `${value.toFixed(1)}%`
 
 /** The method is empty until a client enters a card. */
 export const formatPaymentMethod = (method: string) => method || "No card charged"
+
+/** Growth points name a calendar day, which UTC reads back unchanged. */
+const calendarDayFormat = (options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat("en-US", { ...options, timeZone: "UTC" })
+const monthDayFormat = calendarDayFormat({ month: "short", day: "numeric" })
+
+const GROWTH_LABEL_FORMATS: Record<OverviewPeriod, Intl.DateTimeFormat> = {
+  "7-days": calendarDayFormat({ weekday: "short" }),
+  "30-days": monthDayFormat,
+  "90-days": monthDayFormat,
+  yearly: calendarDayFormat({ month: "short" }),
+}
+
+export const formatGrowthLabel = (start: string, period: OverviewPeriod) =>
+  GROWTH_LABEL_FORMATS[period].format(new Date(`${start}T00:00:00Z`))

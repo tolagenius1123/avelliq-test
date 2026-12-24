@@ -13,14 +13,14 @@ import { notifyComingSoon } from "@/lib/coming-soon"
 import { formatDateTime, formatShortDate } from "@/lib/date"
 
 import { professionalServiceLabel } from "../lib/filter-professionals"
-import { useAdminProfessional } from "../hooks/use-admin-queries"
+import { useAdminProfessional, useDecideApplication } from "../hooks/use-admin-queries"
 import type {
   AdminProfessional,
   AdminProfessionalDetail,
+  ApplicationDecision,
   CredentialKind,
   ProfessionalActivity,
   ProfessionalCredential,
-  VerificationStatus,
 } from "../types"
 import {
   AdminDetailsSheet,
@@ -185,16 +185,60 @@ function ProfessionalDetails({ professional }: { professional: AdminProfessional
   )
 }
 
-const ACTIONS: Record<VerificationStatus, { secondary: string; primary: string }> = {
-  verified: { secondary: "Suspend professional", primary: "Edit profile" },
-  "pending-review": {
-    secondary: "Request information",
-    primary: "Review application",
-  },
-  "action-required": {
-    secondary: "Request information",
-    primary: "Review application",
-  },
+function SheetActions({
+  professional,
+  onDecided,
+}: {
+  professional: AdminProfessional
+  onDecided: () => void
+}) {
+  const { mutate, isPending } = useDecideApplication()
+  const { verification } = professional
+
+  if (verification === "verified") {
+    return (
+      <>
+        <Button
+          variant="outline-primary"
+          size="pill"
+          onClick={notifyComingSoon}
+          className={SHEET_ACTION_CLASS}
+        >
+          Suspend professional
+        </Button>
+        <Button size="pill" onClick={notifyComingSoon} className={SHEET_ACTION_CLASS}>
+          Edit profile
+        </Button>
+      </>
+    )
+  }
+
+  const decide = (decision: ApplicationDecision) =>
+    mutate({ professional, decision }, { onSuccess: onDecided })
+
+  return (
+    <>
+      {verification === "pending-review" && (
+        <Button
+          variant="outline-primary"
+          size="pill"
+          disabled={isPending}
+          onClick={() => decide("rejected")}
+          className={SHEET_ACTION_CLASS}
+        >
+          Reject application
+        </Button>
+      )}
+      <Button
+        size="pill"
+        disabled={isPending}
+        onClick={() => decide("approved")}
+        className={SHEET_ACTION_CLASS}
+      >
+        Approve application
+      </Button>
+    </>
+  )
 }
 
 interface ProfessionalDetailsSheetProps {
@@ -208,7 +252,6 @@ export function ProfessionalDetailsSheet({
   open,
   onOpenChange,
 }: ProfessionalDetailsSheetProps) {
-  const actions = ACTIONS[professional?.verification ?? "pending-review"]
   const detail = useAdminProfessional(open ? professional?.id : undefined)
 
   return (
@@ -218,19 +261,9 @@ export function ProfessionalDetailsSheet({
       open={open && professional !== null}
       onOpenChange={onOpenChange}
       actions={
-        <>
-          <Button
-            variant="outline-primary"
-            size="pill"
-            onClick={notifyComingSoon}
-            className={SHEET_ACTION_CLASS}
-          >
-            {actions.secondary}
-          </Button>
-          <Button size="pill" onClick={notifyComingSoon} className={SHEET_ACTION_CLASS}>
-            {actions.primary}
-          </Button>
-        </>
+        professional && (
+          <SheetActions professional={professional} onDecided={() => onOpenChange(false)} />
+        )
       }
     >
       <SheetQueryContent

@@ -100,9 +100,9 @@ function RequestActions({
     if (!canApply) {
       return (
         <BlockedAction
-          message="Finish your profile so clients can see who's applying."
+          message="You can apply once your profile is complete and our team has approved it."
           href={ROUTES.professionalProfile}
-          label="Complete your profile"
+          label="Check your profile"
         />
       )
     }

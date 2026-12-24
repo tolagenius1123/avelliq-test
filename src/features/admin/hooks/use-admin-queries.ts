@@ -9,6 +9,8 @@ import { getApiErrorMessage } from "@/lib/api/api-client"
 import type { PageSlice } from "@/lib/pagination"
 
 import {
+  decideApplication,
+  getAdminActivity,
   getAdminBooking,
   getAdminBookingMetrics,
   getAdminBookings,
@@ -22,6 +24,9 @@ import {
   getAdminUser,
   getAdminUserMetrics,
   getAdminUsers,
+  getOverviewTotals,
+  getPlatformGrowth,
+  getTopServices,
   moderateReview,
 } from "../api"
 import { INITIAL_PROFESSIONAL_FILTERS } from "../lib/filter-professionals"
@@ -31,16 +36,24 @@ import {
   INITIAL_REVIEW_FILTERS,
 } from "../lib/filter-records"
 import { INITIAL_USER_FILTERS } from "../lib/filter-users"
-import type { AdminPage, AdminReview } from "../types"
+import type {
+  AdminPage,
+  AdminProfessional,
+  AdminReview,
+  ApplicationDecision,
+  OverviewPeriod,
+} from "../types"
 
 const SEARCH_DEBOUNCE_MS = 300
-/** Bookings, payments and reviews change as people use Avelliq, so an open page keeps itself current. */
+/** The overview, bookings, payments and reviews change as people use Avelliq, so an open page keeps itself current. */
 const POLL_MS = 60_000
 
 export const adminKeys = {
+  overview: ["admin", "overview"] as const,
   users: (params: unknown) => ["admin", "users", params] as const,
   userMetrics: ["admin", "users", "metrics"] as const,
   user: (id: string) => ["admin", "users", "detail", id] as const,
+  allProfessionals: ["admin", "professionals"] as const,
   professionals: (params: unknown) => ["admin", "professionals", params] as const,
   professionalMetrics: ["admin", "professionals", "metrics"] as const,
   professional: (id: string) => ["admin", "professionals", "detail", id] as const,
@@ -220,6 +233,61 @@ export function useModerateReview() {
     onSuccess: (_, decision) => toast.success(describeDecision(decision)),
     onError: (error) =>
       toast.error(getApiErrorMessage(error, "We couldn't update this review. Please try again.")),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: adminKeys.allReviews }),
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: adminKeys.overview })
+      return queryClient.invalidateQueries({ queryKey: adminKeys.allReviews })
+    },
   })
 }
+
+interface ApplicationReview {
+  professional: AdminProfessional
+  decision: ApplicationDecision
+}
+
+export function useDecideApplication() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ professional, decision }: ApplicationReview) =>
+      decideApplication(professional.id, decision),
+    onSuccess: (_, { professional, decision }) =>
+      toast.success(`${professional.name}'s application was ${decision}.`),
+    onError: (error) =>
+      toast.error(
+        getApiErrorMessage(error, "We couldn't update this application. Please try again.")
+      ),
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: adminKeys.overview })
+      return queryClient.invalidateQueries({ queryKey: adminKeys.allProfessionals })
+    },
+  })
+}
+
+export const useOverviewTotals = (period: OverviewPeriod) =>
+  useQuery({
+    queryKey: [...adminKeys.overview, "totals", period],
+    queryFn: () => getOverviewTotals(period),
+    refetchInterval: POLL_MS,
+  })
+
+export const usePlatformGrowth = (period: OverviewPeriod) =>
+  useQuery({
+    queryKey: [...adminKeys.overview, "growth", period],
+    queryFn: () => getPlatformGrowth(period),
+    refetchInterval: POLL_MS,
+  })
+
+export const useAdminTopServices = () =>
+  useQuery({
+    queryKey: [...adminKeys.overview, "top-services"],
+    queryFn: getTopServices,
+    refetchInterval: POLL_MS,
+  })
+
+export const useAdminActivity = () =>
+  useQuery({
+    queryKey: [...adminKeys.overview, "activity"],
+    queryFn: getAdminActivity,
+    refetchInterval: POLL_MS,
+  })

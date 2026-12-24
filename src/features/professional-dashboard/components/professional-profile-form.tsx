@@ -25,6 +25,7 @@ import {
 } from "@/schemas/validation-schemas"
 
 import { useMyListing, useUpdateMyListing } from "../hooks/use-my-listing"
+import { describeListingStatus } from "../lib/listing-status"
 import type { ProfessionalListing, ProfessionalListingUpdate } from "../types"
 import { ProfileCompletionProgress } from "./profile-completion-progress"
 
@@ -82,6 +83,7 @@ const toUpdate = (values: ProfessionalListingFormValues): ProfessionalListingUpd
 
 function ListingStatus({ listing }: { listing: ProfessionalListing }) {
   const { completion, isVerified } = listing
+  const status = describeListingStatus(listing)
 
   return (
     <DashboardCard
@@ -92,13 +94,9 @@ function ListingStatus({ listing }: { listing: ProfessionalListing }) {
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h2 className="text-base font-medium text-ink-strong">
-            {completion.isListed ? "Your profile is live in Find Care" : "Not listed yet"}
-          </h2>
+          <h2 className="text-base font-medium text-ink-strong">{status.title}</h2>
           <p className="text-sm text-ink-body">
-            {completion.isListed
-              ? "Families can find and book you."
-              : "Fill in the required fields below so families can find you."}
+            {status.description}
             {completion.nextStep && ` Next: ${completion.nextStep.toLowerCase()}.`}
           </p>
         </div>

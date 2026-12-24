@@ -9,13 +9,16 @@ import { ROUTES } from "@/config/site"
 import { cn } from "@/lib/utils"
 
 import { useMyListing } from "../hooks/use-my-listing"
+import { describeListingStatus } from "../lib/listing-status"
 import { ProfileCompletionProgress } from "./profile-completion-progress"
 
 export function ProfileCompletionCard() {
   const { data: listing } = useMyListing()
   const completion = listing?.completion
 
-  if (completion && completion.percent === 100) return null
+  if (completion?.isListed && completion.percent === 100) return null
+
+  const status = listing && describeListingStatus(listing)
 
   return (
     <section
@@ -29,13 +32,13 @@ export function ProfileCompletionCard() {
         <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
           <UserRoundCheck aria-hidden="true" strokeWidth={1.5} className="size-5" />
         </span>
-        Complete Your Profile
+        {status && completion?.percent === 100 ? status.title : "Complete Your Profile"}
       </h2>
-      {completion ? (
+      {completion && status ? (
         <>
           <ProfileCompletionProgress percent={completion.percent} />
           <p className="text-sm text-ink-body">
-            {completion.isListed ? "You're listed in Find Care." : "Not listed in Find Care yet."}
+            {status.description}
             {completion.nextStep && ` Next: ${completion.nextStep.toLowerCase()}.`}
           </p>
         </>

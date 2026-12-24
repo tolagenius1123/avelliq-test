@@ -1,5 +1,7 @@
-import { ArrowUp } from "lucide-react"
+import { ArrowDown, ArrowUp } from "lucide-react"
 import Image, { type StaticImageData } from "next/image"
+
+import { cn } from "@/lib/utils"
 
 import type { DashboardStat } from "../types"
 import { DashboardCard } from "./dashboard-card"
@@ -9,6 +11,28 @@ const isImage = (icon: DashboardStat["icon"]): icon is StaticImageData => "src" 
 function StatIcon({ icon: Icon }: Pick<DashboardStat, "icon">) {
   if (isImage(Icon)) return <Image src={Icon} alt="" width={18} height={18} />
   return <Icon aria-hidden="true" strokeWidth={1.5} className="size-4.5 text-primary" />
+}
+
+function Trend({ change }: { change: number }) {
+  const isDown = change < 0
+  const Arrow = isDown ? ArrowDown : ArrowUp
+
+  return (
+    <span
+      className={cn(
+        "mb-1 flex items-center gap-px text-xs",
+        change === 0 ? "text-muted-foreground" : isDown ? "text-error" : "text-success"
+      )}
+    >
+      {change !== 0 && (
+        <>
+          <Arrow aria-hidden="true" className="size-3.5" />
+          <span className="sr-only">{isDown ? "down " : "up "}</span>
+        </>
+      )}
+      {Math.abs(change)}%
+    </span>
+  )
 }
 
 export function StatCard({ icon, label, value, hint, trend }: DashboardStat) {
@@ -24,13 +48,7 @@ export function StatCard({ icon, label, value, hint, trend }: DashboardStat) {
             <span className="font-heading text-2xl leading-[1.33] font-medium text-primary">
               {typeof value === "number" ? String(value).padStart(2, "0") : value}
             </span>
-            {trend !== undefined && (
-              <span className="mb-1 flex items-center gap-px text-xs text-success">
-                <ArrowUp aria-hidden="true" className="size-3.5" />
-                <span className="sr-only">up </span>
-                {trend}%
-              </span>
-            )}
+            {typeof trend === "number" && <Trend change={trend} />}
           </dd>
           {hint && <dd className="leading-4 text-muted-foreground">{hint}</dd>}
         </dl>

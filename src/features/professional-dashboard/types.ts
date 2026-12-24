@@ -147,7 +147,9 @@ export interface ProfessionalListing {
   isBackgroundChecked: boolean
   completion: {
     percent: number
-    /** Listed profiles appear in clients' Find Care results. */
+    /** Every required field is filled; the profile then only needs an admin's approval. */
+    hasRequiredFields: boolean
+    /** Listed profiles are approved, complete and shown in clients' Find Care results. */
     isListed: boolean
     nextStep: string | null
   }

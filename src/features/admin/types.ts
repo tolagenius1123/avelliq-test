@@ -6,29 +6,45 @@ import type { Review } from "@/features/reviews/types"
 export type OverviewPeriod = "7-days" | "30-days" | "90-days" | "yearly"
 
 export interface GrowthPoint {
-  label: string
+  /** The first day of the day, week or month, e.g. "2026-12-01". */
+  start: string
   users: number
   bookings: number
   revenue: number
 }
 
-export type ActivityKind = "booking" | "payment" | "registration" | "review" | "application"
-
-export interface AdminActivity {
-  id: string
-  kind: ActivityKind
-  /** Bold part of the message, such as an amount. */
-  highlight?: string
-  message: string
-  at: Date
+export interface OverviewTotal {
+  value: number
+  /** Percentage change against the previous period; null when there is nothing to compare with. */
+  change: number | null
 }
 
-export interface TopService {
+export interface OverviewTotals {
+  users: OverviewTotal
+  professionals: OverviewTotal
+  bookings: OverviewTotal
+  revenue: OverviewTotal
+}
+
+/** `status` is where the booking, payment, account or review stands now. */
+export type AdminActivity = {
+  id: string
+  /** The person behind the event: the client, or the professional who applied. */
   name: string
+  at: Date
+} & (
+  | { kind: "booking"; service: ServiceCategory; status: AdminBookingStatus }
+  | { kind: "payment"; amount: number; status: "paid" | "refunded" }
+  | { kind: "registration"; status: "active" | "pending" }
+  | { kind: "application"; status: VerificationStatus }
+  | { kind: "review"; rating: number; status: ReviewStatus }
+)
+
+export interface TopService {
+  service: ServiceCategory
   bookings: number
+  /** Whole percentage of all bookings. */
   share: number
-  image: StaticImageData
-  barClassName: string
 }
 
 export interface QuickAction {
@@ -315,3 +331,5 @@ export interface ReportPeriod {
   services: ServicePerformance[]
   averageRating: number
 }
+
+export type ApplicationDecision = "approved" | "rejected"
