@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils"
 import type { MetricChange, Report } from "../lib/build-report"
 import { formatCount, formatPercent, formatRating } from "../lib/format"
 
-function ChangeBadge({ value, unit }: MetricChange) {
+function ChangeBadge({ value, unit }: { value: number; unit: MetricChange["unit"] }) {
   const amount = `${Math.abs(value).toFixed(1)}${unit}`
   const isFlat = Number(value.toFixed(1)) === 0
   const isUp = value > 0
@@ -58,14 +58,14 @@ export function ReportMetrics({ report }: { report: Report }) {
     {
       icon: CircleCheck,
       label: "Completion rate",
-      display: formatPercent(completionRate.value),
+      display: completionRate.value === null ? "No bookings" : formatPercent(completionRate.value),
       value: completionRate.change,
       unit: " pp",
     },
     {
       icon: Star,
       label: "Average rating",
-      display: formatRating(averageRating.value),
+      display: averageRating.value === null ? "No ratings" : formatRating(averageRating.value),
       value: averageRating.change,
       unit: " pts",
     },
@@ -88,7 +88,7 @@ export function ReportMetrics({ report }: { report: Report }) {
                   <span className="font-heading text-2xl leading-[1.2] font-medium text-primary">
                     {display}
                   </span>
-                  <ChangeBadge value={value} unit={unit} />
+                  {value !== null && <ChangeBadge value={value} unit={unit} />}
                 </dd>
               </dl>
             </DashboardCard>

@@ -8,7 +8,6 @@ import { DashboardCard } from "@/features/dashboard/components/dashboard-card"
 import { DashboardPageHeader } from "@/features/dashboard/components/dashboard-page-header"
 import { StatGrid } from "@/features/dashboard/components/stat-grid"
 import type { DashboardStat } from "@/features/dashboard/types"
-import { notifyComingSoon } from "@/lib/coming-soon"
 import { formatCurrency } from "@/lib/currency"
 
 import { useAdminBookingMetrics, useAdminBookings } from "../hooks/use-admin-queries"
@@ -17,11 +16,13 @@ import {
   BOOKING_STATUS_LABELS,
   dateOptions,
   INITIAL_BOOKING_FILTERS,
+  isCancellable,
   statusOptions,
 } from "../lib/filter-records"
 import { formatCentralClock, formatCount } from "../lib/format"
 import type { AdminBooking, BookingEvent, BookingMetrics } from "../types"
 import { BookingDetailsSheet } from "./booking-details-sheet"
+import { CancelBookingDialog } from "./cancel-booking-dialog"
 import { CentralTime } from "./central-time"
 import { ExportButton } from "./export-button"
 import { DirectoryFilter, RecordsDirectory, type RecordColumn } from "./records-directory"
@@ -75,9 +76,10 @@ function LiveActivity({ event, syncedAt }: { event: BookingEvent | null; syncedA
 interface BookingRowProps {
   booking: AdminBooking
   onViewDetails: (booking: AdminBooking) => void
+  onCancel: (booking: AdminBooking) => void
 }
 
-function BookingIdButton({ booking, onViewDetails }: BookingRowProps) {
+function BookingIdButton({ booking, onViewDetails }: Omit<BookingRowProps, "onCancel">) {
   return (
     <Button
       variant="link"
@@ -89,26 +91,24 @@ function BookingIdButton({ booking, onViewDetails }: BookingRowProps) {
   )
 }
 
-function BookingActions({ booking, onViewDetails }: BookingRowProps) {
-  const { id, status } = booking
-  const canCancel = status === "upcoming" || status === "in-progress"
-
+function BookingActions({ booking, onViewDetails, onCancel }: BookingRowProps) {
   return (
     <RowActionsMenu
-      subject={`#${id}`}
+      subject={`#${booking.id}`}
       actions={[
         { label: "View details", onSelect: () => onViewDetails(booking) },
-        ...(canCancel
-          ? [{ label: "Cancel booking", onSelect: notifyComingSoon, destructive: true }]
+        ...(isCancellable(booking)
+          ? [{ label: "Cancel booking", onSelect: () => onCancel(booking), destructive: true }]
           : []),
       ]}
     />
   )
 }
 
-const bookingColumns = (
-  onViewDetails: BookingRowProps["onViewDetails"]
-): RecordColumn<AdminBooking>[] => [
+const bookingColumns = ({
+  onViewDetails,
+  onCancel,
+}: Omit<BookingRowProps, "booking">): RecordColumn<AdminBooking>[] => [
   {
     header: "Booking ID",
     cell: (booking) => <BookingIdButton booking={booking} onViewDetails={onViewDetails} />,
@@ -135,12 +135,14 @@ const bookingColumns = (
   },
   {
     header: "Action",
-    cell: (booking) => <BookingActions booking={booking} onViewDetails={onViewDetails} />,
+    cell: (booking) => (
+      <BookingActions booking={booking} onViewDetails={onViewDetails} onCancel={onCancel} />
+    ),
     className: "w-20 text-center",
   },
 ]
 
-function BookingCard({ booking, onViewDetails }: BookingRowProps) {
+function BookingCard({ booking, onViewDetails, onCancel }: BookingRowProps) {
   return (
     <div className="flex items-start gap-3">
       <div className="flex min-w-0 flex-1 flex-col gap-2 text-sm leading-[1.3]">
@@ -160,7 +162,7 @@ function BookingCard({ booking, onViewDetails }: BookingRowProps) {
           className="text-xs text-muted-foreground"
         />
       </div>
-      <BookingActions booking={booking} onViewDetails={onViewDetails} />
+      <BookingActions booking={booking} onViewDetails={onViewDetails} onCancel={onCancel} />
     </div>
   )
 }
@@ -171,10 +173,19 @@ export function AdminBookings() {
   const { data: metrics, dataUpdatedAt } = useAdminBookingMetrics()
   const [viewing, setViewing] = useState<AdminBooking | null>(null)
   const [isDetailsOpen, setIsDetailsOpen] = useState(false)
+  const [cancelling, setCancelling] = useState<AdminBooking | null>(null)
+  const [isCancelOpen, setIsCancelOpen] = useState(false)
 
   const viewDetails = (booking: AdminBooking) => {
     setViewing(booking)
     setIsDetailsOpen(true)
+  }
+
+  /** The prompt replaces the details drawer, whose row is out of date once the booking is cancelled. */
+  const openCancel = (booking: AdminBooking) => {
+    setIsDetailsOpen(false)
+    setCancelling(booking)
+    setIsCancelOpen(true)
   }
 
   return (
@@ -213,11 +224,24 @@ export function AdminBookings() {
             />
           </>
         }
-        columns={bookingColumns(viewDetails)}
-        renderCard={(booking) => <BookingCard booking={booking} onViewDetails={viewDetails} />}
+        columns={bookingColumns({ onViewDetails: viewDetails, onCancel: openCancel })}
+        renderCard={(booking) => (
+          <BookingCard booking={booking} onViewDetails={viewDetails} onCancel={openCancel} />
+        )}
       />
 
-      <BookingDetailsSheet booking={viewing} open={isDetailsOpen} onOpenChange={setIsDetailsOpen} />
+      <BookingDetailsSheet
+        booking={viewing}
+        open={isDetailsOpen}
+        onOpenChange={setIsDetailsOpen}
+        onCancel={openCancel}
+      />
+
+      <CancelBookingDialog
+        booking={cancelling}
+        open={isCancelOpen}
+        onOpenChange={setIsCancelOpen}
+      />
     </>
   )
 }

@@ -13,9 +13,10 @@ import { notifyComingSoon } from "@/lib/coming-soon"
 import { useAdminProfessionalMetrics, useAdminProfessionals } from "../hooks/use-admin-queries"
 import { INITIAL_PROFESSIONAL_FILTERS } from "../lib/filter-professionals"
 import { formatCount } from "../lib/format"
-import type { AdminProfessional, ProfessionalMetrics } from "../types"
+import type { AdminProfessional, ProfessionalMetrics, SuspensionTarget } from "../types"
 import { ProfessionalDetailsSheet } from "./professional-details-sheet"
 import { ProfessionalsDirectory } from "./professionals-directory"
+import { SuspensionDialog } from "./suspension-dialog"
 
 const toProfessionalStats = (metrics: ProfessionalMetrics): DashboardStat[] => [
   { icon: BriefcaseBusiness, label: "Total professionals", value: formatCount(metrics.total) },
@@ -70,10 +71,19 @@ export function AdminProfessionals() {
   const { data: metrics } = useAdminProfessionalMetrics()
   const [viewing, setViewing] = useState<AdminProfessional | null>(null)
   const [isDetailsOpen, setIsDetailsOpen] = useState(false)
+  const [suspending, setSuspending] = useState<SuspensionTarget | null>(null)
+  const [isSuspensionOpen, setIsSuspensionOpen] = useState(false)
 
   const viewDetails = (professional: AdminProfessional) => {
     setViewing(professional)
     setIsDetailsOpen(true)
+  }
+
+  /** The prompt replaces the details drawer, whose row is out of date once the change is saved. */
+  const toggleSuspension = ({ id, name, availability }: AdminProfessional) => {
+    setIsDetailsOpen(false)
+    setSuspending({ id, name, type: "professional", isSuspended: availability === "suspended" })
+    setIsSuspensionOpen(true)
   }
 
   const showReviewQueue = () => {
@@ -111,12 +121,23 @@ export function AdminProfessionals() {
         <VerificationQueue metrics={metrics} onReview={showReviewQueue} />
       )}
 
-      <ProfessionalsDirectory directory={directory} onViewDetails={viewDetails} />
+      <ProfessionalsDirectory
+        directory={directory}
+        onViewDetails={viewDetails}
+        onToggleSuspension={toggleSuspension}
+      />
 
       <ProfessionalDetailsSheet
         professional={viewing}
         open={isDetailsOpen}
         onOpenChange={setIsDetailsOpen}
+        onToggleSuspension={toggleSuspension}
+      />
+
+      <SuspensionDialog
+        target={suspending}
+        open={isSuspensionOpen}
+        onOpenChange={setIsSuspensionOpen}
       />
     </>
   )

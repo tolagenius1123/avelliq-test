@@ -6,6 +6,7 @@ import {
   CircleCheck,
   Copy,
   Pencil,
+  UserCheck,
   UserRound,
   UserX,
   type LucideIcon,
@@ -32,6 +33,7 @@ const ACTIVITY_ICONS: Record<UserActivity["kind"], LucideIcon> = {
   booking: CalendarDays,
   verified: CircleCheck,
   created: UserRound,
+  suspended: UserX,
 }
 
 const TOTAL_LABELS: Record<UserType, string> = {
@@ -181,8 +183,14 @@ function UserDetails({ user }: { user: AdminUserDetail }) {
 
       <section className="flex flex-col gap-2 rounded-[8px] bg-background p-4 text-sm leading-[1.3] text-muted-foreground">
         <SheetSectionTitle>Account access</SheetSectionTitle>
-        <p>{ACCESS_SUMMARY[user.type]}</p>
-        <p>Suspension blocks access but keeps account history.</p>
+        {user.status === "suspended" ? (
+          <p>This user can&apos;t sign in until you reactivate the account.</p>
+        ) : (
+          <>
+            <p>{ACCESS_SUMMARY[user.type]}</p>
+            <p>Suspension blocks access but keeps account history.</p>
+          </>
+        )}
       </section>
     </div>
   )
@@ -192,9 +200,15 @@ interface UserDetailsSheetProps {
   user: AdminUser | null
   open: boolean
   onOpenChange: (open: boolean) => void
+  onToggleSuspension: (user: AdminUser) => void
 }
 
-export function UserDetailsSheet({ user, open, onOpenChange }: UserDetailsSheetProps) {
+export function UserDetailsSheet({
+  user,
+  open,
+  onOpenChange,
+  onToggleSuspension,
+}: UserDetailsSheetProps) {
   const isSuspended = user?.status === "suspended"
   const detail = useAdminUser(open ? user?.id : undefined)
 
@@ -209,10 +223,14 @@ export function UserDetailsSheet({ user, open, onOpenChange }: UserDetailsSheetP
           <Button
             variant="outline-primary"
             size="pill"
-            onClick={notifyComingSoon}
+            onClick={() => user && onToggleSuspension(user)}
             className={SHEET_ACTION_CLASS}
           >
-            <UserX aria-hidden="true" className="size-4" />
+            {isSuspended ? (
+              <UserCheck aria-hidden="true" className="size-4" />
+            ) : (
+              <UserX aria-hidden="true" className="size-4" />
+            )}
             {isSuspended ? "Reactivate user" : "Suspend user"}
           </Button>
           <Button size="pill" onClick={notifyComingSoon} className={SHEET_ACTION_CLASS}>

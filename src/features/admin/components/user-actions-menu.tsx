@@ -16,9 +16,10 @@ import type { AdminUser } from "../types"
 interface UserActionsMenuProps {
   user: AdminUser
   onViewDetails: (user: AdminUser) => void
+  onToggleSuspension: (user: AdminUser) => void
 }
 
-export function UserActionsMenu({ user, onViewDetails }: UserActionsMenuProps) {
+export function UserActionsMenu({ user, onViewDetails, onToggleSuspension }: UserActionsMenuProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -36,9 +37,15 @@ export function UserActionsMenu({ user, onViewDetails }: UserActionsMenuProps) {
       <DropdownMenuContent align="end" className="w-44">
         <DropdownMenuItem onClick={() => onViewDetails(user)}>View details</DropdownMenuItem>
         <DropdownMenuItem onClick={notifyComingSoon}>Edit user</DropdownMenuItem>
-        <DropdownMenuItem variant="destructive" onClick={notifyComingSoon}>
-          {user.status === "suspended" ? "Reactivate user" : "Suspend user"}
-        </DropdownMenuItem>
+        {user.status === "suspended" ? (
+          <DropdownMenuItem onClick={() => onToggleSuspension(user)}>
+            Reactivate user
+          </DropdownMenuItem>
+        ) : (
+          <DropdownMenuItem variant="destructive" onClick={() => onToggleSuspension(user)}>
+            Suspend user
+          </DropdownMenuItem>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   )

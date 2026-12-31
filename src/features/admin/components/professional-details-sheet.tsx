@@ -48,6 +48,13 @@ const COUNT_WORDS = ["no", "one", "two", "three"]
 const countWord = (count: number) => COUNT_WORDS[count] ?? String(count)
 
 function nextStep(professional: AdminProfessionalDetail) {
+  if (professional.availability === "suspended") {
+    return {
+      title: "This account is suspended",
+      description: "It can't sign in and is hidden from Find Care until you reactivate it.",
+    }
+  }
+
   const awaiting = professional.credentials.filter(({ status }) => status === "awaiting-review")
   const rejected = professional.credentials.filter(({ status }) => status === "rejected")
 
@@ -188,12 +195,26 @@ function ProfessionalDetails({ professional }: { professional: AdminProfessional
 function SheetActions({
   professional,
   onDecided,
+  onToggleSuspension,
 }: {
   professional: AdminProfessional
   onDecided: () => void
+  onToggleSuspension: (professional: AdminProfessional) => void
 }) {
   const { mutate, isPending } = useDecideApplication()
-  const { verification } = professional
+  const { verification, availability } = professional
+
+  if (availability === "suspended") {
+    return (
+      <Button
+        size="pill"
+        onClick={() => onToggleSuspension(professional)}
+        className={SHEET_ACTION_CLASS}
+      >
+        Reactivate professional
+      </Button>
+    )
+  }
 
   if (verification === "verified") {
     return (
@@ -201,7 +222,7 @@ function SheetActions({
         <Button
           variant="outline-primary"
           size="pill"
-          onClick={notifyComingSoon}
+          onClick={() => onToggleSuspension(professional)}
           className={SHEET_ACTION_CLASS}
         >
           Suspend professional
@@ -245,12 +266,14 @@ interface ProfessionalDetailsSheetProps {
   professional: AdminProfessional | null
   open: boolean
   onOpenChange: (open: boolean) => void
+  onToggleSuspension: (professional: AdminProfessional) => void
 }
 
 export function ProfessionalDetailsSheet({
   professional,
   open,
   onOpenChange,
+  onToggleSuspension,
 }: ProfessionalDetailsSheetProps) {
   const detail = useAdminProfessional(open ? professional?.id : undefined)
 
@@ -262,7 +285,11 @@ export function ProfessionalDetailsSheet({
       onOpenChange={onOpenChange}
       actions={
         professional && (
-          <SheetActions professional={professional} onDecided={() => onOpenChange(false)} />
+          <SheetActions
+            professional={professional}
+            onDecided={() => onOpenChange(false)}
+            onToggleSuspension={onToggleSuspension}
+          />
         )
       }
     >

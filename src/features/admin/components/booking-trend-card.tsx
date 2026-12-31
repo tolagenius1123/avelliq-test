@@ -18,7 +18,6 @@ const CHART_CONFIG = {
   prior: { label: "Prior period", color: "var(--color-tan)" },
 } satisfies ChartConfig
 
-const AXIS_STEP = 100
 const DOT_RADIUS = 4
 const PEAK_DOT_RADIUS = 5
 
@@ -89,9 +88,7 @@ function TrendLegend() {
 
 export function BookingTrendCard({ report }: { report: Report }) {
   const { trend, peak, daysPerBucket } = report
-  const highest = Math.max(...trend.flatMap(({ current, prior }) => [current, prior]))
-  const axisMax = Math.ceil(highest / AXIS_STEP) * AXIS_STEP
-  const ticks = Array.from({ length: axisMax / AXIS_STEP + 1 }, (_, index) => index * AXIS_STEP)
+  const hasBookings = trend[peak.index].current > 0
 
   return (
     <DashboardCard className="gap-3.5 border-0">
@@ -140,14 +137,7 @@ export function BookingTrendCard({ report }: { report: Report }) {
             fontSize={12}
             padding={{ left: 24, right: 24 }}
           />
-          <YAxis
-            domain={[0, axisMax]}
-            ticks={ticks}
-            tickLine={false}
-            axisLine={false}
-            width={44}
-            fontSize={12}
-          />
+          <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={44} fontSize={12} />
           <ChartTooltip
             cursor={{ stroke: "var(--color-stroke)" }}
             content={<ChartTooltipContent indicator="line" />}
@@ -173,7 +163,7 @@ export function BookingTrendCard({ report }: { report: Report }) {
               <TrendDot
                 key={key}
                 {...props}
-                peakIndex={peak.index}
+                peakIndex={hasBookings ? peak.index : -1}
                 peakValue={trend[peak.index].current}
               />
             )}
@@ -182,8 +172,14 @@ export function BookingTrendCard({ report }: { report: Report }) {
       </ChartContainer>
 
       <p className="mx-(--card-spacing) flex flex-wrap gap-x-2.5 gap-y-1 rounded-[8px] bg-background px-3.5 py-2.5 text-sm leading-[1.3]">
-        <span className="text-ink-strong">Peak period: {peak.label}</span>
-        <span className="text-muted-foreground">{peak.summary}</span>
+        {hasBookings ? (
+          <>
+            <span className="text-ink-strong">Peak period: {peak.label}</span>
+            <span className="text-muted-foreground">{peak.summary}</span>
+          </>
+        ) : (
+          <span className="text-muted-foreground">No bookings were made in this period.</span>
+        )}
       </p>
     </DashboardCard>
   )

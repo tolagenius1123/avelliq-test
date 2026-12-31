@@ -7,7 +7,7 @@ export const formatCount = (value: number) => countFormat.format(value)
 export const formatCompactCount = (value: number) => compactFormat.format(value)
 
 /** Admin records are always shown in Central Time, so every admin reads the same timestamp. */
-const ADMIN_TIME_ZONE = "America/Chicago"
+export const ADMIN_TIME_ZONE = "America/Chicago"
 const centralDateFormat = new Intl.DateTimeFormat("en-US", {
   dateStyle: "medium",
   timeZone: ADMIN_TIME_ZONE,
@@ -34,7 +34,9 @@ export const formatPercent = (value: number) => `${value.toFixed(1)}%`
 /** The method is empty until a client enters a card. */
 export const formatPaymentMethod = (method: string) => method || "No card charged"
 
-/** Growth points name a calendar day, which UTC reads back unchanged. */
+/** The API names calendar days, e.g. "2026-12-31", which UTC reads back unchanged. */
+export const parseCalendarDay = (day: string) => new Date(`${day}T00:00:00Z`)
+
 const calendarDayFormat = (options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat("en-US", { ...options, timeZone: "UTC" })
 const monthDayFormat = calendarDayFormat({ month: "short", day: "numeric" })
@@ -47,4 +49,4 @@ const GROWTH_LABEL_FORMATS: Record<OverviewPeriod, Intl.DateTimeFormat> = {
 }
 
 export const formatGrowthLabel = (start: string, period: OverviewPeriod) =>
-  GROWTH_LABEL_FORMATS[period].format(new Date(`${start}T00:00:00Z`))
+  GROWTH_LABEL_FORMATS[period].format(parseCalendarDay(start))

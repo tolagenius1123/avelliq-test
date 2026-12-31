@@ -31,6 +31,7 @@ const PAYMENT_STATUS: Record<StatusOf<"payment">, StatusPill> = {
 const REGISTRATION_STATUS: Record<StatusOf<"registration">, StatusPill> = {
   active: { status: "Verified", tone: "positive" },
   pending: { status: "Unverified", tone: "muted" },
+  suspended: { status: "Suspended", tone: "negative" },
 }
 
 const APPLICATION_STATUS: Record<StatusOf<"application">, StatusPill> = {

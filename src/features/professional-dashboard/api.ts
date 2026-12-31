@@ -10,6 +10,7 @@ import type {
   Membership,
   MembershipPayment,
   MembershipPlanId,
+  PayoutAccount,
   ProfessionalListing,
   ProfessionalListingUpdate,
   Subscription,
@@ -139,6 +140,23 @@ export async function getMyEarnings(timeZone: string): Promise<Earnings> {
       description: `${getCategoryLabel(serviceCategory)} - ${clientName}`,
     })),
   }
+}
+
+const PAYOUTS_PATH = "/v1/professional/payouts"
+
+export async function getPayoutAccount() {
+  const { data } = await apiClient.get<PayoutAccount>(`${PAYOUTS_PATH}/account`)
+  return data
+}
+
+export async function getPayoutSetupUrl() {
+  const { data } = await apiClient.post<{ url: string }>(`${PAYOUTS_PATH}/setup`)
+  return data.url
+}
+
+export async function getPayoutDashboardUrl() {
+  const { data } = await apiClient.post<{ url: string }>(`${PAYOUTS_PATH}/dashboard`)
+  return data.url
 }
 
 const MEMBERSHIP_PATH = "/v1/professional/membership"

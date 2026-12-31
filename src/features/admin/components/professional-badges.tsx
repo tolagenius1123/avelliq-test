@@ -24,6 +24,7 @@ const CREDENTIAL_STYLE: Record<CredentialStatus, { label: string; className: str
 const AVAILABILITY_STYLE: Record<ProfessionalAvailability, { label: string; className: string }> = {
   available: { label: "Available", className: "text-primary" },
   "not-listed": { label: "Not listed", className: "text-muted-foreground" },
+  suspended: { label: "Suspended", className: "text-error" },
 }
 
 export const availabilityLabel = (availability: ProfessionalAvailability) =>

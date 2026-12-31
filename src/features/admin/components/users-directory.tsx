@@ -32,6 +32,7 @@ const COLUMNS = ["User", "Email", "User type", "Date joined", "Status"]
 interface UsersDirectoryProps {
   directory: AdminDirectory<UserFilters, AdminUser>
   onViewDetails: (user: AdminUser) => void
+  onToggleSuspension: (user: AdminUser) => void
 }
 
 function UserNameButton({
@@ -49,7 +50,11 @@ function UserNameButton({
   )
 }
 
-export function UsersDirectory({ directory, onViewDetails }: UsersDirectoryProps) {
+export function UsersDirectory({
+  directory,
+  onViewDetails,
+  onToggleSuspension,
+}: UsersDirectoryProps) {
   const { filters, update, slice } = directory
   const selection = useRowSelection(slice?.items.map(({ id }) => id) ?? [])
 
@@ -102,7 +107,11 @@ export function UsersDirectory({ directory, onViewDetails }: UsersDirectoryProps
                       Joined <JoinedDate date={user.joinedAt} />
                     </p>
                   </div>
-                  <UserActionsMenu user={user} onViewDetails={onViewDetails} />
+                  <UserActionsMenu
+                    user={user}
+                    onViewDetails={onViewDetails}
+                    onToggleSuspension={onToggleSuspension}
+                  />
                 </li>
               ))}
             </ul>
@@ -159,7 +168,11 @@ export function UsersDirectory({ directory, onViewDetails }: UsersDirectoryProps
                         <UserStatusBadge status={user.status} />
                       </TableCell>
                       <TableCell className="pr-5 text-center">
-                        <UserActionsMenu user={user} onViewDetails={onViewDetails} />
+                        <UserActionsMenu
+                          user={user}
+                          onViewDetails={onViewDetails}
+                          onToggleSuspension={onToggleSuspension}
+                        />
                       </TableCell>
                     </TableRow>
                   ))}

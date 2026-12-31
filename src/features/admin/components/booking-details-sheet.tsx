@@ -9,6 +9,7 @@ import { formatHours } from "@/lib/date"
 
 import { useAdminBooking } from "../hooks/use-admin-queries"
 import { SERVICE_LABELS } from "../lib/filter-professionals"
+import { isCancellable } from "../lib/filter-records"
 import { formatPaymentMethod } from "../lib/format"
 import type { AdminBooking, AdminBookingDetail } from "../types"
 import {
@@ -24,7 +25,7 @@ import { BookingBadge } from "./status-badges"
 function describePayment({ status, paidAt, refundedAt }: AdminBookingDetail) {
   if (!paidAt) return "The payment didn't go through, so nothing was charged."
   if (refundedAt) return "The full amount was returned to the client's card."
-  if (status === "cancelled") return "Cancelled too late for a refund, so the payment was kept."
+  if (status === "cancelled") return "Cancelled without a refund, so the payment was kept."
   return "Paid in full by card."
 }
 
@@ -94,9 +95,15 @@ interface BookingDetailsSheetProps {
   booking: AdminBooking | null
   open: boolean
   onOpenChange: (open: boolean) => void
+  onCancel: (booking: AdminBooking) => void
 }
 
-export function BookingDetailsSheet({ booking, open, onOpenChange }: BookingDetailsSheetProps) {
+export function BookingDetailsSheet({
+  booking,
+  open,
+  onOpenChange,
+  onCancel,
+}: BookingDetailsSheetProps) {
   const detail = useAdminBooking(open ? booking?.id : undefined)
 
   return (
@@ -107,11 +114,25 @@ export function BookingDetailsSheet({ booking, open, onOpenChange }: BookingDeta
       open={open && booking !== null}
       onOpenChange={onOpenChange}
       actions={
-        <SheetClose
-          render={<Button size="pill" className="w-full px-8 text-base sm:ml-auto sm:w-auto" />}
-        >
-          Done
-        </SheetClose>
+        <>
+          {booking && isCancellable(booking) && (
+            <Button
+              variant="outline-primary"
+              size="pill"
+              onClick={() => onCancel(booking)}
+              className="flex-1 px-8 text-base sm:flex-none"
+            >
+              Cancel booking
+            </Button>
+          )}
+          <SheetClose
+            render={
+              <Button size="pill" className="flex-1 px-8 text-base sm:ml-auto sm:flex-none" />
+            }
+          >
+            Done
+          </SheetClose>
+        </>
       }
     >
       <SheetQueryContent

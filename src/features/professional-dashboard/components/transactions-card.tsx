@@ -21,12 +21,14 @@ const STATUS_CLASS: Record<TransactionStatus, string> = {
   completed: "bg-mint text-primary",
   upcoming: "bg-warning/12 text-warning",
   cancelled: "bg-support/10 text-support",
+  "paid-out": "bg-primary text-primary-foreground",
 }
 
 const STATUS_LABEL: Record<TransactionStatus, string> = {
   completed: "Completed",
   upcoming: "Upcoming",
   cancelled: "Late cancellation",
+  "paid-out": "Paid out",
 }
 
 function TransactionStatusBadge({ status }: { status: TransactionStatus }) {

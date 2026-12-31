@@ -16,11 +16,13 @@ import type { AdminProfessional } from "../types"
 interface ProfessionalActionsMenuProps {
   professional: AdminProfessional
   onViewDetails: (professional: AdminProfessional) => void
+  onToggleSuspension: (professional: AdminProfessional) => void
 }
 
 export function ProfessionalActionsMenu({
   professional,
   onViewDetails,
+  onToggleSuspension,
 }: ProfessionalActionsMenuProps) {
   const isVerified = professional.verification === "verified"
 
@@ -42,8 +44,12 @@ export function ProfessionalActionsMenu({
         <DropdownMenuItem onClick={() => onViewDetails(professional)}>
           View details
         </DropdownMenuItem>
-        {isVerified ? (
-          <DropdownMenuItem variant="destructive" onClick={notifyComingSoon}>
+        {professional.availability === "suspended" ? (
+          <DropdownMenuItem onClick={() => onToggleSuspension(professional)}>
+            Reactivate professional
+          </DropdownMenuItem>
+        ) : isVerified ? (
+          <DropdownMenuItem variant="destructive" onClick={() => onToggleSuspension(professional)}>
             Suspend professional
           </DropdownMenuItem>
         ) : (

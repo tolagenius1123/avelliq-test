@@ -35,7 +35,16 @@ export interface BlockedTime extends TimeRange {
   isFullDay: boolean
 }
 
-export type TransactionStatus = "completed" | "upcoming" | "cancelled"
+/** Paid out replaces completed or cancelled once the money is sent. */
+export type TransactionStatus = "completed" | "upcoming" | "cancelled" | "paid-out"
+
+export type PayoutAccountStatus = "not-started" | "incomplete" | "in-review" | "ready" | "rejected"
+
+export interface PayoutAccount {
+  status: PayoutAccountStatus
+  /** Earned from finished care and not paid out yet. */
+  awaitingPayout: number
+}
 
 export interface Transaction {
   id: string

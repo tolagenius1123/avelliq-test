@@ -10,10 +10,11 @@ import { DashboardCard } from "@/features/dashboard/components/dashboard-card"
 import { CardHeading } from "@/features/professional-dashboard/components/card-heading"
 import { formatCompactCurrency } from "@/lib/currency"
 
-import type { Report } from "../lib/build-report"
+import { countBookings, type Report } from "../lib/build-report"
 import { SERVICE_LABELS } from "../lib/filter-professionals"
 import { formatCount, formatPercent } from "../lib/format"
 
+const NO_BOOKINGS = "No services were booked in this period."
 const HEAD_CLASS = "font-normal text-muted-foreground first:pl-5 last:pr-5"
 
 function ShareBar({ share }: { share: number }) {
@@ -41,13 +42,16 @@ export function ServicePerformanceCard({ report }: { report: Report }) {
       />
 
       <ol className="flex flex-col divide-y divide-stroke-muted/30 border-t border-stroke-muted/30 @2xl/page:hidden">
+        {report.services.length === 0 && (
+          <li className="px-5 py-4 text-sm text-muted-foreground">{NO_BOOKINGS}</li>
+        )}
         {report.services.map(({ service, bookings, share, grossValue }) => (
           <li key={service} className="flex flex-col gap-2 px-5 py-4 text-sm leading-[1.3]">
             <div className="flex justify-between gap-3 text-ink-strong">
               <span>{SERVICE_LABELS[service]}</span>
               <span className="tabular-nums">{formatCompactCurrency(grossValue)}</span>
             </div>
-            <p className="text-muted-foreground">{formatCount(bookings)} bookings</p>
+            <p className="text-muted-foreground">{countBookings(bookings)}</p>
             <ShareBar share={share} />
           </li>
         ))}
@@ -64,6 +68,13 @@ export function ServicePerformanceCard({ report }: { report: Report }) {
             </TableRow>
           </TableHeader>
           <TableBody className="text-ink-strong">
+            {report.services.length === 0 && (
+              <TableRow className="h-12.25 border-stroke-muted/30 hover:bg-transparent">
+                <TableCell colSpan={4} className="px-5 text-muted-foreground">
+                  {NO_BOOKINGS}
+                </TableCell>
+              </TableRow>
+            )}
             {report.services.map(({ service, bookings, share, grossValue }) => (
               <TableRow key={service} className="h-12.25 border-stroke-muted/30">
                 <TableCell className="pl-5">{SERVICE_LABELS[service]}</TableCell>
@@ -83,7 +94,7 @@ export function ServicePerformanceCard({ report }: { report: Report }) {
       </div>
 
       <div className="-mt-4 flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-stroke-muted/30 px-5 py-3.5 text-sm leading-[1.3] text-muted-foreground">
-        <p>Gross booking value is before refunds and fees.</p>
+        <p>Gross booking value is what clients paid, before refunds.</p>
         <p>Changes compare with {report.comparedWith}</p>
       </div>
     </DashboardCard>

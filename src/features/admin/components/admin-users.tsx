@@ -11,7 +11,8 @@ import { notifyComingSoon } from "@/lib/coming-soon"
 
 import { useAdminUserMetrics, useAdminUsers } from "../hooks/use-admin-queries"
 import { formatCount } from "../lib/format"
-import type { AdminUser, UserMetrics } from "../types"
+import type { AdminUser, SuspensionTarget, UserMetrics } from "../types"
+import { SuspensionDialog } from "./suspension-dialog"
 import { UserDetailsSheet } from "./user-details-sheet"
 import { UsersDirectory } from "./users-directory"
 
@@ -27,10 +28,19 @@ export function AdminUsers() {
   const { data: metrics } = useAdminUserMetrics()
   const [viewing, setViewing] = useState<AdminUser | null>(null)
   const [isDetailsOpen, setIsDetailsOpen] = useState(false)
+  const [suspending, setSuspending] = useState<SuspensionTarget | null>(null)
+  const [isSuspensionOpen, setIsSuspensionOpen] = useState(false)
 
   const viewDetails = (user: AdminUser) => {
     setViewing(user)
     setIsDetailsOpen(true)
+  }
+
+  /** The prompt replaces the details drawer, whose row is out of date once the change is saved. */
+  const toggleSuspension = ({ id, name, type, status }: AdminUser) => {
+    setIsDetailsOpen(false)
+    setSuspending({ id, name, type, isSuspended: status === "suspended" })
+    setIsSuspensionOpen(true)
   }
 
   return (
@@ -63,9 +73,24 @@ export function AdminUsers() {
 
       <StatGrid aria-label="User totals" stats={metrics ? toUserStats(metrics) : null} />
 
-      <UsersDirectory directory={directory} onViewDetails={viewDetails} />
+      <UsersDirectory
+        directory={directory}
+        onViewDetails={viewDetails}
+        onToggleSuspension={toggleSuspension}
+      />
 
-      <UserDetailsSheet user={viewing} open={isDetailsOpen} onOpenChange={setIsDetailsOpen} />
+      <UserDetailsSheet
+        user={viewing}
+        open={isDetailsOpen}
+        onOpenChange={setIsDetailsOpen}
+        onToggleSuspension={toggleSuspension}
+      />
+
+      <SuspensionDialog
+        target={suspending}
+        open={isSuspensionOpen}
+        onOpenChange={setIsSuspensionOpen}
+      />
     </>
   )
 }

@@ -137,3 +137,7 @@ export const filterContents = (contents: AdminContent[], { query, type, status }
       (status === "all" || content.status === status) &&
       matchesQuery(query, [content.title, content.path])
   )
+
+/** Mirrors the server: a booking can be cancelled until it is over. */
+export const isCancellable = ({ status }: { status: AdminBookingStatus }) =>
+  status === "upcoming" || status === "in-progress"

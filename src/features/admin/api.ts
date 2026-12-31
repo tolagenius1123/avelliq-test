@@ -1,6 +1,7 @@
 import { toReview, type ReviewResponse } from "@/features/reviews/lib/to-review"
 import { apiClient } from "@/lib/api/api-client"
 
+import { parseCalendarDay } from "./lib/format"
 import type {
   AdminActivity,
   AdminBooking,
@@ -9,6 +10,7 @@ import type {
   AdminPayment,
   AdminProfessional,
   AdminProfessionalDetail,
+  AdminReport,
   AdminReview,
   AdminUser,
   AdminUserDetail,
@@ -24,9 +26,11 @@ import type {
   PaymentMetrics,
   ProfessionalFilters,
   ProfessionalMetrics,
+  ReportPeriod,
   ReviewFilters,
   ReviewMetrics,
   ReviewStatus,
+  ServicePerformance,
   TopService,
   UserFilters,
   UserMetrics,
@@ -112,6 +116,10 @@ export async function getAdminUser(id: string): Promise<AdminUserDetail> {
     },
     activity: data.activity.map(withDate),
   }
+}
+
+export async function setSuspension(id: string, suspended: boolean) {
+  await apiClient.put(`${ADMIN_PATH}/users/${id}/suspension`, { suspended })
 }
 
 export async function getAdminProfessionals(
@@ -218,6 +226,10 @@ export async function getAdminBooking(id: string): Promise<AdminBookingDetail> {
     paidAt: toOptionalDate(data.paidAt),
     refundedAt: toOptionalDate(data.refundedAt),
   }
+}
+
+export async function cancelAdminBooking(id: string, refund: boolean) {
+  await apiClient.post(`${ADMIN_PATH}/bookings/${id}/cancel`, { refund })
 }
 
 type PaymentDates = "createdAt" | "paidAt" | "refundedAt" | "failedAt"
@@ -346,4 +358,29 @@ export async function getAdminActivity(): Promise<AdminActivity[]> {
     const { amountCents, ...payment } = item
     return { ...withDate(payment), amount: toDollars(amountCents) }
   })
+}
+
+type ReportPeriodResponse = Omit<ReportPeriod, "start" | "end" | "services"> & {
+  start: string
+  end: string
+  services: (Omit<ServicePerformance, "grossValue"> & { grossCents: number })[]
+}
+
+const toReportPeriod = ({ start, end, services, ...period }: ReportPeriodResponse) => ({
+  ...period,
+  start: parseCalendarDay(start),
+  end: parseCalendarDay(end),
+  services: services.map(({ grossCents, ...service }) => ({
+    ...service,
+    grossValue: toDollars(grossCents),
+  })),
+})
+
+/** `end` is the report's last day in Central Time, e.g. "2026-12-31". */
+export async function getAdminReport(end: string): Promise<AdminReport> {
+  const { data } = await apiClient.get<Record<keyof AdminReport, ReportPeriodResponse>>(
+    `${ADMIN_PATH}/reports`,
+    { params: { end } }
+  )
+  return { current: toReportPeriod(data.current), prior: toReportPeriod(data.prior) }
 }

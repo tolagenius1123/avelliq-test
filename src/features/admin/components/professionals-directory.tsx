@@ -33,6 +33,7 @@ const COLUMNS = ["Professional", "Service", "Verification", "Availability", "Dat
 interface ProfessionalsDirectoryProps {
   directory: AdminDirectory<ProfessionalFilters, AdminProfessional>
   onViewDetails: (professional: AdminProfessional) => void
+  onToggleSuspension: (professional: AdminProfessional) => void
 }
 
 function ProfessionalIdentity({
@@ -53,7 +54,11 @@ function ProfessionalIdentity({
   )
 }
 
-export function ProfessionalsDirectory({ directory, onViewDetails }: ProfessionalsDirectoryProps) {
+export function ProfessionalsDirectory({
+  directory,
+  onViewDetails,
+  onToggleSuspension,
+}: ProfessionalsDirectoryProps) {
   const { filters, update: onFiltersChange, slice } = directory
   const selection = useRowSelection(slice?.items.map(({ id }) => id) ?? [])
 
@@ -125,6 +130,7 @@ export function ProfessionalsDirectory({ directory, onViewDetails }: Professiona
                   <ProfessionalActionsMenu
                     professional={professional}
                     onViewDetails={onViewDetails}
+                    onToggleSuspension={onToggleSuspension}
                   />
                 </li>
               ))}
@@ -199,6 +205,7 @@ export function ProfessionalsDirectory({ directory, onViewDetails }: Professiona
                         <ProfessionalActionsMenu
                           professional={professional}
                           onViewDetails={onViewDetails}
+                          onToggleSuspension={onToggleSuspension}
                         />
                       </TableCell>
                     </TableRow>

@@ -12,7 +12,8 @@ import { EARNINGS_PERIODS, toEarningsStats, type EarningsPeriod } from "../lib/e
 import { EarningsChart } from "./earnings-chart"
 import { JobsLoadError } from "./jobs-load-error"
 import { OptionSelect } from "./option-select"
-import { PayoutHelpCard, PayoutMethodCard } from "./payout-cards"
+import { PayoutHelpCard } from "./payout-help-card"
+import { PayoutMethodCard } from "./payout-method-card"
 import { TransactionsCard } from "./transactions-card"
 import { UpcomingEarningsCard } from "./upcoming-earnings-card"
 
